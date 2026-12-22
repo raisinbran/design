@@ -70,6 +70,19 @@ describe("homePage", () => {
     expect(html.indexOf("home-entries")).toBeLessThan(html.indexOf("home-hero"));
   });
 
+  it("loads only the leading image at high priority and defers later ones", () => {
+    const image = home.blocks.find((block) => block.type === "image")!;
+    const html = homePage(
+      page,
+      { ...home, blocks: [...home.blocks, { ...image, id: "second", src: "images/Home/2.jpg" }] },
+      photography,
+    );
+
+    expect(html.match(/fetchpriority="high"/g)).toHaveLength(1);
+    expect(html).toMatch(/images\/Home\/h\.jpg"[^>]*fetchpriority="high"/);
+    expect(html).toMatch(/images\/Home\/2\.jpg"[^>]*loading="lazy" decoding="async"/);
+  });
+
   it("rejects a page whose first block is not the only intro", () => {
     const [intro, ...rest] = home.blocks;
 

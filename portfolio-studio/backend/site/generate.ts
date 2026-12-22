@@ -150,10 +150,14 @@ export function archivePage(page: string, catalog: Archive): string {
 
 type HomeBlock = Home["blocks"][number];
 
-function homeBlock(block: HomeBlock, photography: Catalogs["photography"]): string[] {
+function homeBlock(
+  block: HomeBlock,
+  photography: Catalogs["photography"],
+  leading: boolean,
+): string[] {
   if (block.type === "image")
     return [
-      `<figure class="home-hero"><img src="${escapeAttribute(block.src)}" alt="${escapeAttribute(block.alt)}" width="${block.width}" height="${block.height}" style="object-position:${escapeAttribute(block.position)}" fetchpriority="high"></figure>`,
+      `<figure class="home-hero"><img src="${escapeAttribute(block.src)}" alt="${escapeAttribute(block.alt)}" width="${block.width}" height="${block.height}" style="object-position:${escapeAttribute(block.position)}" ${leading ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'}></figure>`,
     ];
   if (block.type === "cards")
     return [
@@ -180,10 +184,12 @@ export function homePage(
           `\n</header>`,
       ]
     : [];
+  // Only the first image is likely above the fold, so only it loads at high priority.
+  const firstImage = catalog.blocks.find((block) => block.type === "image");
   return replaceRegion(page, "home", "data/home-catalog.json", [
     ...header,
     `<main id="main" class="pilot-main home-main">`,
-    ...catalog.blocks.flatMap((block) => homeBlock(block, photography)),
+    ...catalog.blocks.flatMap((block) => homeBlock(block, photography, block === firstImage)),
     `</main>`,
   ]);
 }
