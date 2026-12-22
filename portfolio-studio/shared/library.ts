@@ -339,7 +339,7 @@ export function moveItem(catalogs: Catalogs, from: string, to: string): Catalogs
   };
 }
 
-/** Points every Engineering and Design use of `from` (media, covers, posters) at `to`. */
+/** Points every Engineering, Design and Home use of `from` (media, covers, posters, hero, previews) at `to`. */
 export function repointUses(catalogs: Catalogs, from: string, to: string): Catalogs {
   if (from === to) return catalogs;
   const swap = (src: string) => (src === from ? to : src);
@@ -364,6 +364,15 @@ export function repointUses(catalogs: Catalogs, from: string, to: string): Catal
         cover: swap(project.cover),
         media: project.media.map((media) => ({ ...media, src: swap(media.src) })),
       })),
+    },
+    home: {
+      ...catalogs.home,
+      hero: { ...catalogs.home.hero, src: swap(catalogs.home.hero.src) },
+      entries: catalogs.home.entries.map((entry) =>
+        entry.preview.type === "fixed"
+          ? { ...entry, preview: { ...entry.preview, images: entry.preview.images.map(swap) } }
+          : entry,
+      ),
     },
   };
 }
