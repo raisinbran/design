@@ -1,19 +1,16 @@
-import {
-  ActionIcon,
-  Button,
-  Checkbox,
-  Group,
-  Select,
-  Stack,
-  Text,
-  TextInput,
-  Title,
-} from "@mantine/core";
+import { Button, Checkbox, Group, Select, Stack, Text, TextInput, Title } from "@mantine/core";
 import { useState } from "react";
 import type { Catalogs } from "../../backend/api/api";
 import { editCatalogs, useEditor } from "../app/editor";
 import { EditorColumns } from "../app/EditorColumns";
-import { ItemList, moveItem, newId, removeItem } from "../app/ItemList";
+import {
+  ItemList,
+  ReorderButtons,
+  moveItem,
+  newId,
+  removeItem,
+  shiftTarget,
+} from "../app/ItemList";
 import { siteImage } from "../app/portfolio";
 import { LibraryPicker } from "../media/LibraryPicker";
 import { describeSource, setAlt } from "../../shared/library";
@@ -84,8 +81,8 @@ export function ArchiveView({ catalog }: ArchiveViewProps) {
   }
 
   const shift = (direction: -1 | 1) => {
-    const next = selected + direction;
-    if (next < 0 || next >= catalog.collections.length) return;
+    const next = shiftTarget(selected, catalog.collections.length, direction);
+    if (next === null) return;
     editCollections((items) => moveItem(items, selected, next));
     setSelected(next);
   };
@@ -105,26 +102,13 @@ export function ArchiveView({ catalog }: ArchiveViewProps) {
             <Button variant="default" disabled={!title.trim()} onClick={addCollection}>
               Add
             </Button>
-            <ActionIcon
-              size="lg"
-              variant="default"
-              aria-label="Move selected project up"
-              title="Move up"
-              disabled={selected <= 0}
-              onClick={() => shift(-1)}
-            >
-              ▲
-            </ActionIcon>
-            <ActionIcon
-              size="lg"
-              variant="default"
-              aria-label="Move selected project down"
-              title="Move down"
-              disabled={selected >= catalog.collections.length - 1}
-              onClick={() => shift(1)}
-            >
-              ▼
-            </ActionIcon>
+            <ReorderButtons
+              noun="project"
+              canMove={(direction) =>
+                shiftTarget(selected, catalog.collections.length, direction) !== null
+              }
+              onMove={shift}
+            />
           </Group>
           <ItemList
             items={catalog.collections.map((item) => ({
