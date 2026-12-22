@@ -8,10 +8,14 @@ const loaded: Catalogs = {
   archive: { schemaVersion: 1, collections: [] },
   home: {
     schemaVersion: 1,
-    title: "Home",
-    tagline: "",
-    hero: { src: "images/Home/hero.jpg", alt: "Hero", width: 2, height: 1, position: "50% 50%" },
-    entries: [],
+    blocks: [
+      { id: "intro", type: "intro", title: "Home", tagline: "" },
+      {
+        id: "hero",
+        type: "image",
+        ...{ src: "images/Home/hero.jpg", alt: "Hero", width: 2, height: 1, position: "50% 50%" },
+      },
+    ],
   },
   library: { schemaVersion: 1, items: [] },
 };

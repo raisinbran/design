@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Catalogs } from "../catalogs/schema";
+import { Catalogs, HomeCatalog } from "../catalogs/schema";
 import { homePage } from "./generate";
 
 const START =
@@ -7,28 +7,41 @@ const START =
 const page = `<body>\n${START}\nold\n<!-- portfolio-studio:home end -->\n<footer></footer>`;
 const home: Catalogs["home"] = {
   schemaVersion: 1,
-  title: "A & B",
-  tagline: "Tagline",
-  hero: { src: "images/Home/h.jpg", alt: "Hero", width: 4, height: 3, position: "50% 40%" },
-  entries: [
+  blocks: [
+    { id: "intro", type: "intro", title: "A & B", tagline: "Tagline" },
     {
-      id: "one",
-      title: "One",
-      description: "First",
-      href: "one.html",
-      preview: {
-        type: "fixed",
-        images: ["images/a b.jpg", "images/c.jpg"],
-        position: "50% 50%",
-        crossfade: true,
-      },
+      id: "hero",
+      type: "image",
+      src: "images/Home/h.jpg",
+      alt: "Hero",
+      width: 4,
+      height: 3,
+      position: "50% 40%",
     },
     {
-      id: "two",
-      title: "Two",
-      description: "",
-      href: "two.html",
-      preview: { type: "photography", crossfade: false },
+      id: "explore",
+      type: "cards",
+      entries: [
+        {
+          id: "one",
+          title: "One",
+          description: "First",
+          href: "one.html",
+          preview: {
+            type: "fixed",
+            images: ["images/a b.jpg", "images/c.jpg"],
+            position: "50% 50%",
+            crossfade: true,
+          },
+        },
+        {
+          id: "two",
+          title: "Two",
+          description: "",
+          href: "two.html",
+          preview: { type: "photography", crossfade: false },
+        },
+      ],
     },
   ],
 };
@@ -49,6 +62,27 @@ const photography: Catalogs["photography"] = {
 };
 
 describe("homePage", () => {
+  it("keeps the blocks in order inside main and the intro above it", () => {
+    const [first, second] = home.blocks.slice(1);
+    const html = homePage(page, { ...home, blocks: [home.blocks[0], second, first] }, photography);
+
+    expect(html.indexOf("<h1>")).toBeLessThan(html.indexOf("<main"));
+    expect(html.indexOf("home-entries")).toBeLessThan(html.indexOf("home-hero"));
+  });
+
+  it("rejects a page whose first block is not the only intro", () => {
+    const [intro, ...rest] = home.blocks;
+
+    expect(HomeCatalog.safeParse({ ...home, blocks: rest }).success).toBe(false);
+    expect(
+      HomeCatalog.safeParse({ ...home, blocks: [intro, ...rest, { ...intro, id: "x" }] }).success,
+    ).toBe(false);
+    expect(HomeCatalog.safeParse({ ...home, blocks: [intro, ...rest, rest[0]] }).success).toBe(
+      false,
+    );
+    expect(HomeCatalog.safeParse(home).success).toBe(true);
+  });
+
   it("writes the intro, hero and one banner link per entry between the markers", () => {
     const html = homePage(page, home, photography);
 

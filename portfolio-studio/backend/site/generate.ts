@@ -4,6 +4,7 @@ import { photoSrc } from "../../shared/library";
 type Engineering = Catalogs["engineering"];
 type Archive = Catalogs["archive"];
 type Home = Catalogs["home"];
+type CardsBlock = Extract<Home["blocks"][number], { type: "cards" }>;
 
 const escapeText = (text: string) =>
   text.replace(
@@ -75,7 +76,10 @@ function archiveCollection(collection: Archive["collections"][number]): string {
 }
 
 /** The home page's cards reuse the project banner, as links with a preview in place of the cover. */
-function homeEntry(entry: Home["entries"][number], photography: Catalogs["photography"]): string {
+function homeEntry(
+  entry: CardsBlock["entries"][number],
+  photography: Catalogs["photography"],
+): string {
   const { preview } = entry;
   const first = photography.photos.find((photo) => photo.visible);
   const sources = preview.type === "fixed" ? preview.images : first ? [photoSrc(first)] : [];
@@ -144,27 +148,44 @@ export function archivePage(page: string, catalog: Archive): string {
   );
 }
 
+type HomeBlock = Home["blocks"][number];
+
+function homeBlock(block: HomeBlock, photography: Catalogs["photography"]): string[] {
+  if (block.type === "image")
+    return [
+      `<figure class="home-hero"><img src="${escapeAttribute(block.src)}" alt="${escapeAttribute(block.alt)}" width="${block.width}" height="${block.height}" style="object-position:${escapeAttribute(block.position)}" fetchpriority="high"></figure>`,
+    ];
+  if (block.type === "cards")
+    return [
+      `<nav class="home-entries" aria-label="Explore the portfolio">`,
+      ...block.entries.map((entry) => homeEntry(entry, photography)),
+      `</nav>`,
+    ];
+  return [];
+}
+
+/** The intro is the page title and sits above `<main>`; the other blocks follow in order inside it. */
 export function homePage(
   page: string,
   catalog: Home,
   photography: Catalogs["photography"],
 ): string {
-  const { hero } = catalog;
-  const intro =
-    `<header class="site-section-intro" aria-label="Introduction">\n<h1>${escapeText(catalog.title)}</h1>` +
-    (catalog.tagline
-      ? `\n<p class="site-section-description">${escapeText(catalog.tagline)}</p>`
-      : "") +
-    `\n</header>`;
-  const main = [
+  const intro = catalog.blocks.find((block) => block.type === "intro");
+  const header = intro
+    ? [
+        `<header class="site-section-intro" aria-label="Introduction">\n<h1>${escapeText(intro.title)}</h1>` +
+          (intro.tagline
+            ? `\n<p class="site-section-description">${escapeText(intro.tagline)}</p>`
+            : "") +
+          `\n</header>`,
+      ]
+    : [];
+  return replaceRegion(page, "home", "data/home-catalog.json", [
+    ...header,
     `<main id="main" class="pilot-main home-main">`,
-    `<figure class="home-hero"><img src="${escapeAttribute(hero.src)}" alt="${escapeAttribute(hero.alt)}" width="${hero.width}" height="${hero.height}" style="object-position:${escapeAttribute(hero.position)}" fetchpriority="high"></figure>`,
-    `<nav class="home-entries" aria-label="Explore the portfolio">`,
-    ...catalog.entries.map((entry) => homeEntry(entry, photography)),
-    `</nav>`,
+    ...catalog.blocks.flatMap((block) => homeBlock(block, photography)),
     `</main>`,
-  ];
-  return replaceRegion(page, "home", "data/home-catalog.json", [intro, ...main]);
+  ]);
 }
 
 export function photographyScript(catalog: Catalogs["photography"]): string {
