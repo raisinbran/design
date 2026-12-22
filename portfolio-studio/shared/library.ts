@@ -367,6 +367,21 @@ export function repointUses(catalogs: Catalogs, from: string, to: string): Catal
         media: project.media.map((media) => ({ ...media, src: swap(media.src) })),
       })),
     },
+    home: {
+      ...catalogs.home,
+      blocks: catalogs.home.blocks.map((block) => {
+        if (block.type === "image") return { ...block, src: swap(block.src) };
+        if (block.type !== "cards") return block;
+        return {
+          ...block,
+          entries: block.entries.map((entry) =>
+            entry.preview.type === "fixed"
+              ? { ...entry, preview: { ...entry.preview, images: entry.preview.images.map(swap) } }
+              : entry,
+          ),
+        };
+      }),
+    },
   };
 }
 
