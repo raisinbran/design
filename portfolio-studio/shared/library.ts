@@ -11,6 +11,7 @@ export const PAGE_LABELS: Record<Page, string> = {
   photography: "Photography",
   engineering: "Engineering",
   archive: "Design",
+  home: "Home",
 };
 
 /** One place a file is used. `carriesAlt` is false for covers and posters, which have no description. */
@@ -87,6 +88,16 @@ export function usesByFile(content: Content): Map<string, Use[]> {
     for (const media of project.media)
       add(media.src, { page: "archive", kind: "image", where: project.title, carriesAlt: true });
   }
+  add(content.home.hero.src, {
+    page: "home",
+    kind: "image",
+    where: "Hero",
+    carriesAlt: true,
+  });
+  for (const entry of content.home.entries)
+    if (entry.preview.type === "fixed")
+      for (const src of entry.preview.images)
+        add(src, { page: "home", kind: "cover", where: entry.title, carriesAlt: false });
   return uses;
 }
 
@@ -124,7 +135,7 @@ export function repairLibrary(library: Library, content: Content): Library {
   return { schemaVersion: 1, items };
 }
 
-const PAGE_ORDER: Page[] = ["photography", "engineering", "archive"];
+const PAGE_ORDER: Page[] = ["photography", "engineering", "archive", "home"];
 
 /** The library a folder without `data/media-library.json` has: every used file on its pages. */
 export const deriveLibrary = (content: Content): Library =>
@@ -149,6 +160,7 @@ function describedUses(catalogs: Catalogs, src: string): string[] {
     for (const media of project.media) if (media.src === src) texts.push(media.alt);
   for (const project of catalogs.archive.collections)
     for (const media of project.media) if (media.src === src) texts.push(media.alt);
+  if (catalogs.home.hero.src === src) texts.push(catalogs.home.hero.alt);
   return texts;
 }
 
@@ -184,6 +196,10 @@ export function setAlt(catalogs: Catalogs, src: string, alt: string): Catalogs {
         ...project,
         media: project.media.map((media) => (media.src === src ? { ...media, alt } : media)),
       })),
+    },
+    home: {
+      ...catalogs.home,
+      hero: catalogs.home.hero.src === src ? { ...catalogs.home.hero, alt } : catalogs.home.hero,
     },
   };
 }

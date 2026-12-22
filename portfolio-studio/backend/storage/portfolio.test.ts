@@ -59,6 +59,11 @@ describe("savePortfolio", () => {
       changes: {
         "data/media-catalog.json": ['"visible": true', '"visible": false'],
         "js/photography-catalog.js": ['"visible": true', '"visible": false'],
+        // The home card shows the first listed photo, so unlisting it moves the card on.
+        "index.html": [
+          "photography/thumbnails/DSCF3655_crop.jpg.webp",
+          "photography/thumbnails/DSCF1024_edit_crop.jpg.webp",
+        ],
       },
     },
     {

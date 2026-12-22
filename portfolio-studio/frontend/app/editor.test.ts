@@ -6,6 +6,13 @@ const loaded: Catalogs = {
   photography: { schemaVersion: 1, photoTags: [], photos: [] },
   engineering: { schemaVersion: 1, projects: [] },
   archive: { schemaVersion: 1, collections: [] },
+  home: {
+    schemaVersion: 1,
+    title: "Home",
+    tagline: "",
+    hero: { src: "images/Home/hero.jpg", alt: "Hero", width: 2, height: 1, position: "50% 50%" },
+    entries: [],
+  },
   library: { schemaVersion: 1, items: [] },
 };
 const viewOf = (catalogs: Catalogs): PortfolioView => ({ folder: "/site", revision: {}, catalogs });
