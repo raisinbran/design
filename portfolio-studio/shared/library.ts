@@ -341,7 +341,7 @@ export function moveItem(catalogs: Catalogs, from: string, to: string): Catalogs
   };
 }
 
-/** Points every Engineering and Design use of `from` (media, covers, posters) at `to`. */
+/** Points every Engineering, Design and Home use of `from` (media, covers, posters, hero, previews) at `to`. */
 export function repointUses(catalogs: Catalogs, from: string, to: string): Catalogs {
   if (from === to) return catalogs;
   const swap = (src: string) => (src === from ? to : src);
