@@ -31,6 +31,7 @@ Run these in `portfolio-studio/`:
 - Use one Mantine color scheme throughout the entire app. Expose Light, Dark, System in Settings; all surfaces, scrollbars and tooltips must use theme tokens, never panel-specific light/dark overrides. Any icon-only button requires an accessible label and a theme-aware tooltip with no open/close or transition delay.
 - Crop availability is derived centrally: enable Aspect/W/H/orientation only if Crop mode is active or a crop already exists; Clear crop only with an existing crop. Keep positions fixed while disabled. Distinguish angular Undo/Redo history icons from image-rotation icons.
 - The compact default editor has two toolbars and no visible More/overflow button, standalone tutorial strip, or oversized editor heading. Use icon-only Help for documentation and keyboard shortcuts. If narrow restored windows require overflow, use one responsive strategy, not per-button overrides. Right-align a content-sized OUTPUT group within the details panel.
+- Use the screen words in `docs/261222_glossary.md` for labels, the manual and new screens.
 - Do not commit or push unless asked.
 - Comments are one or two sentences and say what the name and type don't, such as that `visible` shows as "Unlist", so checked means false. Obvious fields and private helpers get no comment.
 - A file over about 400 lines carries a one-line reason at its top.
