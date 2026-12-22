@@ -8,7 +8,13 @@ import { describe, expect, it } from "vitest";
 const packageDir = path.resolve(import.meta.dirname, "..");
 const repositoryDir = path.resolve(packageDir, "..");
 // Loading reads only the catalogs and the files a save writes, so the test skips the website's images.
-const LOADED_ENTRIES = ["data", "js", "engineeringdesign.html", "creativedesign.html"];
+const LOADED_ENTRIES = [
+  "data",
+  "js",
+  "index.html",
+  "engineeringdesign.html",
+  "creativedesign.html",
+];
 
 function launch(userData: string) {
   // Without chromiumSandbox, Playwright turns the sandbox off on Linux.
