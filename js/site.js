@@ -44,3 +44,28 @@
     document.addEventListener("DOMContentLoaded",startObserver,{once:true});
   } else startObserver();
 })();
+
+/* Visitor analytics (PostHog). Runs only on the published site, so local previews are not counted.
+   The token is PostHog's public one, made to be visible in page code. */
+(() => {
+  "use strict";
+  if (location.hostname !== "raisinbran.github.io") return;
+  // European law generally requires consent for tracking cookies and this site shows no banners, so visitors
+  // there are counted without cookies. PostHog's project setting "Cookieless tracking" must stay on,
+  // or their visits are discarded.
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  const inEurope = /^(Europe\/|Arctic\/|Atlantic\/(Azores|Canary|Faroe|Faeroe|Madeira|Reykjavik)$|Asia\/(Nicosia|Famagusta)$)/.test(timeZone);
+  const config = {
+    api_host: "https://us.i.posthog.com",
+    defaults: "2026-08-30",
+    disable_session_recording: true,
+    disable_surveys: true // Surveys are popups, which this site forbids.
+  };
+  if (inEurope) config.cookieless_mode = "always";
+  const script = document.createElement("script");
+  script.async = true;
+  script.crossOrigin = "anonymous";
+  script.src = "https://us-assets.i.posthog.com/static/array.js";
+  script.addEventListener("load", () => window.posthog.init("phc_CT8d79XnQjYB5oUuhXjARMT33VbrctxpQKeuNp2mSkmi", config));
+  document.head.append(script);
+})();

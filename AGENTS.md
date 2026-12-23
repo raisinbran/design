@@ -28,6 +28,7 @@ These apply to every agent and session in this repository. They come from the Ph
 - Quota: an authorized, in-scope task may use up to 99% of a finite weekly allowance, leaving at least 1%. Reaching 100% needs explicit task-specific owner permission and a durable handoff first. This permits no paid overage, reset, subscription, scope expansion or merging.
 - Tests: no owner approval is needed to start a test because of its length. Ask before repeating a failed or inconclusive long run unless the chance of success is clearly higher or it blocks the work, and report planned duration and start and finish times. After a failure re-run only what failed.
 - Placeholder controls: a control that does much less than it seems, or nothing, is greyed out with a one-sentence tooltip that starts with one word saying why ("Placeholder:", "Nonfunctional:"); one with no plan to ever work is removed.
+- No banners or popups on the public website (hard rule), cookie and consent banners included. If a tool or service would need one, configure it so it does not, or choose another.
 - Comments state a needed fact the code does not.
 - Keep unpublished photographs and private originals, location data, private paths and credentials out of the repository, issues and CI.
 - Cleanup: delete your own temporary files, folders and worktrees when done (remove a worktree's `node_modules` too), and delete merged `claude/*` branches. Never run `git worktree prune` from a cloud or sandboxed session.
