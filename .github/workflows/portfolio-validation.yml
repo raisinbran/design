@@ -20,3 +20,11 @@ jobs:
         with:
           node-version: '22'
       - run: git diff --exit-code
+  attribution-script-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -I -W error::ResourceWarning -m unittest discover -s tools -p 'test_strip_attribution.py' -v

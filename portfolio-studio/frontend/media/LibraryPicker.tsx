@@ -88,7 +88,7 @@ export function LibraryPicker({
           })}
           {items.length === 0 && (
             <Text size="sm" c="dimmed">
-              No files are assigned to this page. Tick the page for a file in Media.
+              No files are assigned to this page. Tick the page for a file in the Library.
             </Text>
           )}
         </Stack>

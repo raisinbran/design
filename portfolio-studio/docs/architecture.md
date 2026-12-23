@@ -28,6 +28,18 @@ Engineering project text is HTML. A save passes each body that differs from the 
 
 The photography page and the home page show the visible photos in catalog order, so the order in the app is the order on the site. A lock (`locked`) lives only in the catalog; the generated script leaves it out.
 
+## The project editor
+
+Engineering and Design share one project editor, `frontend/projects/ProjectsView.tsx`: the project list, the common fields and the media list. Each page's own view describes what differs, such as the Engineering body and the Design crop mode, so a new field for one page goes in that page's view.
+
+Design takes no videos today. To allow them, change all of these:
+
+- `backend/catalogs/schema.ts`: add `kind` and `poster` to the Design media. Make `kind` required, so the type check finds code that forgets it, and add it to the items already in `data/archive-catalog.json`.
+- `frontend/archive/ArchiveView.tsx`: set `videos` to true, and set `kind` in `newMedia`.
+- `backend/storage/media.ts`: allow video for Design in `MEDIA_EXTENSIONS` and in the check in `importMedia`.
+- `shared/library.ts`: count Design videos and posters in `usesByFile`, and repoint posters in `repointUses`.
+- `backend/site/generate.ts` and the page's own script and styles: show the video.
+
 ## Unsaved edits and undo
 
 Unsaved edits live in one zustand store, `frontend/app/editor.ts`, with zundo keeping the undo history. Saving or loading clears the history, because git keeps the history of saved work. In a text field, the undo and redo shortcuts act on that field's typing, as the browser does. The Engineering body editor, TipTap, keeps its own undo history while it has focus. Elsewhere the shortcuts step through the app's history, which also holds the field and body edits. A save keeps any edit made while it ran as an unsaved edit.
