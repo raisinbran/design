@@ -275,11 +275,13 @@ body:not(.ed-page):not(.archive-2026) .hero-feature .feature-intro {
   flex-wrap: wrap;
 }
 
+.footer-2026-identity a,
 .footer-2026-links a {
   color: inherit;
   text-decoration: none;
 }
 
+.footer-2026-identity a:hover, .footer-2026-identity a:focus-visible,
 .footer-2026-links a:hover, .footer-2026-links a:focus-visible {
   text-decoration: underline;
 }
