@@ -43,3 +43,12 @@ describe("showSaved", () => {
     expect(isDirty(state)).toBe(true);
   });
 });
+
+describe("isDirty", () => {
+  // Otherwise closing the app before a folder loads asks about unsaved edits that don't exist.
+  it("is false while no folder is loaded", () => {
+    loadView(null);
+
+    expect(isDirty(useEditor.getState())).toBe(false);
+  });
+});
