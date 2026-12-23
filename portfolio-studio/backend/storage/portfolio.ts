@@ -117,7 +117,7 @@ const sameItems = (a: Library, b: Library) => {
 let saving = false;
 
 /**
- * Writes the catalogs and the four generated site files, skipping files whose bytes would not change.
+ * Writes the catalogs and the generated site files, skipping files whose bytes would not change.
  * Writes nothing when the catalogs are `invalid` or any file differs from the loaded `revision`.
  * `images` maps paths in the folder to new image files, which are written first.
  */

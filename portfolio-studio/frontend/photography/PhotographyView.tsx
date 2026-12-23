@@ -1,11 +1,10 @@
-import { DragDropProvider } from "@dnd-kit/react";
-import { isSortable, useSortable } from "@dnd-kit/react/sortable";
-import { ActionIcon, Badge, Button, Menu, Group, Stack, Text, TextInput } from "@mantine/core";
+import { Button, Menu, Group, Stack, Text, TextInput } from "@mantine/core";
 import { useState } from "react";
 import type { Catalogs, PortfolioView } from "../../backend/api/api";
 import { editCatalogs } from "../app/editor";
 import { PhotoFields } from "./PhotoFields";
 import { EditorColumns } from "../app/EditorColumns";
+import { ItemList, ReorderButtons } from "../app/ItemList";
 import { siteImage } from "../app/portfolio";
 import { photoSrc } from "../../shared/library";
 import {
@@ -155,54 +154,35 @@ export function PhotographyView({ catalog, onEditImage, onPhotoSaved }: Photogra
                 </Menu.Item>
               </Menu.Dropdown>
             </Menu>
-            <ActionIcon
-              size="lg"
-              variant="default"
-              aria-label="Move selected photo up"
-              title="Move photo up"
-              disabled={!canMove(-1)}
-              onClick={() => moveSelected(-1)}
-            >
-              ▲
-            </ActionIcon>
-            <ActionIcon
-              size="lg"
-              variant="default"
-              aria-label="Move selected photo down"
-              title="Move photo down"
-              disabled={!canMove(1)}
-              onClick={() => moveSelected(1)}
-            >
-              ▼
-            </ActionIcon>
+            <ReorderButtons noun="photo" canMove={canMove} onMove={moveSelected} />
           </Group>
           {arrangementError && (
             <Text size="xs" c="red">
               {arrangementError}
             </Text>
           )}
-          <DragDropProvider
-            onDragEnd={(event) => {
-              const { source } = event.operation;
-              if (event.canceled || !isSortable(source)) return;
+          <ItemList
+            items={shown.map((item) => ({
+              key: item.file,
+              label: item.alt,
+              image: photoUrl(item),
+              locked: item.locked,
+              badges: [
+                ...(item.visible ? [] : [{ label: "Unlisted", color: "gray" }]),
+                ...(item.locked ? [{ label: "Locked", color: "orange" }] : []),
+              ],
+            }))}
+            selected={shown.findIndex((item) => item.file === selected)}
+            // Drag positions are catalog indexes, so dragging waits until the search is empty.
+            reorderable={!query}
+            onSelect={(index) => setSelected(shown[index].file)}
+            onMove={(from, to) =>
               editPhotography((photography) => ({
                 ...photography,
-                photos: movePhoto(photography.photos, source.initialIndex, source.index),
-              }));
-            }}
-          >
-            {shown.map((item, index) => (
-              <PhotoRow
-                key={item.file}
-                photo={item}
-                index={index}
-                // Drag positions are catalog indexes, so dragging waits until the search is empty.
-                draggable={!query && !item.locked}
-                selected={item.file === selected}
-                onSelect={() => setSelected(item.file)}
-              />
-            ))}
-          </DragDropProvider>
+                photos: movePhoto(photography.photos, from, to),
+              }))
+            }
+          />
         </Stack>
       }
       details={
@@ -228,41 +208,5 @@ export function PhotographyView({ catalog, onEditImage, onPhotoSaved }: Photogra
         )
       }
     />
-  );
-}
-
-interface PhotoRowProps {
-  photo: Photo;
-  index: number;
-  draggable: boolean;
-  selected: boolean;
-  onSelect: () => void;
-}
-
-function PhotoRow({ photo, index, draggable, selected, onSelect }: PhotoRowProps) {
-  const { ref } = useSortable({ id: photo.file, index, disabled: !draggable });
-  return (
-    <Group
-      ref={ref}
-      wrap="nowrap"
-      p={4}
-      bg={selected ? "var(--mantine-color-default-hover)" : undefined}
-      style={{ cursor: draggable ? "grab" : "pointer" }}
-      onClick={onSelect}
-    >
-      <img
-        src={photoUrl(photo)}
-        alt=""
-        width={72}
-        height={48}
-        draggable={false}
-        style={{ objectFit: "cover" }}
-      />
-      <Text size="sm" lineClamp={1} flex={1}>
-        {photo.alt}
-      </Text>
-      {!photo.visible && <Badge color="gray">Unlisted</Badge>}
-      {photo.locked && <Badge color="orange">Locked</Badge>}
-    </Group>
   );
 }

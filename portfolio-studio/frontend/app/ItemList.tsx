@@ -1,23 +1,27 @@
 import { DragDropProvider } from "@dnd-kit/react";
 import { isSortable, useSortable } from "@dnd-kit/react/sortable";
-import { Badge, Group, Stack, Text } from "@mantine/core";
+import { ActionIcon, Badge, Group, Stack, Text, Tooltip } from "@mantine/core";
 
 export interface Item {
   /** Unique within the list; also the drag id. */
   key: string;
   label: string;
   image?: string;
-  hidden?: boolean;
+  badges?: { label: string; color: string }[];
+  /** A locked item cannot be dragged. */
+  locked?: boolean;
 }
 
 interface ItemListProps {
   items: Item[];
   selected: number;
+  /** False while the list is filtered, because drag positions would not be positions in the whole list. */
+  reorderable?: boolean;
   onSelect: (index: number) => void;
   onMove: (from: number, to: number) => void;
 }
 
-export function ItemList({ items, selected, onSelect, onMove }: ItemListProps) {
+export function ItemList({ items, selected, reorderable = true, onSelect, onMove }: ItemListProps) {
   return (
     <DragDropProvider
       onDragEnd={(event) => {
@@ -32,6 +36,7 @@ export function ItemList({ items, selected, onSelect, onMove }: ItemListProps) {
             key={item.key}
             item={item}
             index={index}
+            draggable={reorderable && !item.locked}
             selected={index === selected}
             onSelect={() => onSelect(index)}
           />
@@ -44,19 +49,20 @@ export function ItemList({ items, selected, onSelect, onMove }: ItemListProps) {
 interface RowProps {
   item: Item;
   index: number;
+  draggable: boolean;
   selected: boolean;
   onSelect: () => void;
 }
 
-function Row({ item, index, selected, onSelect }: RowProps) {
-  const { ref } = useSortable({ id: item.key, index });
+function Row({ item, index, draggable, selected, onSelect }: RowProps) {
+  const { ref } = useSortable({ id: item.key, index, disabled: !draggable });
   return (
     <Group
       ref={ref}
       wrap="nowrap"
       p={4}
       bg={selected ? "var(--mantine-color-default-hover)" : undefined}
-      style={{ cursor: "grab" }}
+      style={{ cursor: draggable ? "grab" : "pointer" }}
       onClick={onSelect}
     >
       {item.image ? (
@@ -74,9 +80,57 @@ function Row({ item, index, selected, onSelect }: RowProps) {
       <Text size="sm" lineClamp={1} flex={1}>
         {item.label}
       </Text>
-      {item.hidden && <Badge color="gray">Hidden</Badge>}
+      {item.badges?.map((badge) => (
+        <Badge key={badge.label} color={badge.color}>
+          {badge.label}
+        </Badge>
+      ))}
     </Group>
   );
+}
+
+interface ReorderButtonsProps {
+  /** What is being moved, in the singular, such as "project" or "photo". */
+  noun: string;
+  canMove: (direction: -1 | 1) => boolean;
+  onMove: (direction: -1 | 1) => void;
+}
+
+/** The up and down buttons that move the selected row; the keyboard and pointer-free way to reorder. */
+export function ReorderButtons({ noun, canMove, onMove }: ReorderButtonsProps) {
+  const button = (direction: -1 | 1) => {
+    const word = direction < 0 ? "up" : "down";
+    return (
+      <Tooltip
+        label={`Move ${noun} ${word}`}
+        openDelay={0}
+        closeDelay={0}
+        transitionProps={{ duration: 0 }}
+      >
+        <ActionIcon
+          size="lg"
+          variant="default"
+          aria-label={`Move selected ${noun} ${word}`}
+          disabled={!canMove(direction)}
+          onClick={() => onMove(direction)}
+        >
+          {direction < 0 ? "▲" : "▼"}
+        </ActionIcon>
+      </Tooltip>
+    );
+  };
+  return (
+    <>
+      {button(-1)}
+      {button(1)}
+    </>
+  );
+}
+
+/** The index a selected row moves to, or null when that would leave the list. */
+export function shiftTarget(selected: number, count: number, direction: -1 | 1): number | null {
+  const next = selected + direction;
+  return selected < 0 || next < 0 || next >= count ? null : next;
 }
 
 export function moveItem<T>(items: T[], from: number, to: number): T[] {

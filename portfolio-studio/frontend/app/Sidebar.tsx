@@ -9,7 +9,7 @@ const PAGES: [Page, string][] = [
   ["archive", "Design"],
 ];
 const TOOLS: [Section, string][] = [
-  ["media", "Media"],
+  ["media", "Library"],
   ["photo-editor", "Photo Editor"],
 ];
 
