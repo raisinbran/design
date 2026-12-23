@@ -23,11 +23,19 @@ class CheckAttributionTest(unittest.TestCase):
         for line in (
             "Co-authored-by: Someone <a@b.co>",
             "Claude-Session: x",
+            "Signed-off-by: Someone <a@b.co>",
+            "Assisted-by: a tool",
+            "Generated-by: a tool",
+            "Co-developed-by: Someone <a@b.co>",
             "🤖 Generated with [Claude Code](https://claude.com/claude-code)",
             "_Requested by **BC**_",
             "https://claude.ai/code/session_x",
         ):
             self.assertEqual(len(problems(OWNER, OWNER, OLD, f"Fix\n\n{line}\n")), 1, line)
+
+    def test_dependabot_sign_off_passes(self):
+        line = "Signed-off-by: dependabot[bot] <support@github.com>"
+        self.assertEqual(problems(OWNER, OWNER, NEW, f"Bump x\n\n{line}\n"), [])
 
 
 if __name__ == "__main__":

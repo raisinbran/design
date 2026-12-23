@@ -7,7 +7,9 @@ from datetime import datetime
 IDENTITY_FROM = datetime.fromisoformat("2026-12-23T22:00:00+00:00")
 AGENT = re.compile(r"@(?:anthropic|openai)\.com>|^(?:claude|codex|chatgpt)\b", re.I)
 BYLINE = re.compile(
-    r"^[ \t]*(?:co-authored-by:|claude-session:|(?:🤖\s*)?_?generated (?:by|with) \[?(?:claude|chatgpt|codex)"
+    r"^[ \t]*(?:(?:co-authored|co-developed|assisted|generated)-by:|claude-session:"
+    # Dependabot signs its own commits, which stay in range when someone updates its branch.
+    r"|signed-off-by:(?![ \t]*dependabot\[bot\])|(?:🤖\s*)?_?generated (?:by|with) \[?(?:claude|chatgpt|codex)"
     r"|_?requested by \*\*|<!--\s*claude-projects-attribution|https://claude\.ai/code/)",
     re.I | re.M,
 )
