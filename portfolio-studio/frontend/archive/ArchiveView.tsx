@@ -231,7 +231,7 @@ function CollectionEditor({ collection, index, onRemove }: CollectionEditorProps
               setSelected(collection.media.length);
             }}
           >
-            Import images
+            Import files
           </Button>
         </Group>
       </Group>
@@ -276,7 +276,7 @@ function CollectionEditor({ collection, index, onRemove }: CollectionEditorProps
       <ItemList
         items={collection.media.map((item) => ({
           key: item.id,
-          label: item.caption || item.src || "New image",
+          label: item.caption || item.src || "New media item",
           image: item.src && siteImage(item.src),
         }))}
         selected={selected}
@@ -379,7 +379,7 @@ function ImageEditor({ image, onChange, onReplace, onRemove }: ImageEditorProps)
       />
       <Group>
         <Button color="red" variant="light" onClick={onRemove}>
-          Remove image
+          Remove from project
         </Button>
       </Group>
     </Stack>

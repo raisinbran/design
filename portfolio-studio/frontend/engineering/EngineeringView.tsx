@@ -120,7 +120,7 @@ export function EngineeringView({ catalog }: EngineeringViewProps) {
               key: item.id,
               label: item.title,
               image: item.cover && siteImage(item.cover),
-              badges: item.visible ? [] : [{ label: "Hidden", color: "gray" }],
+              badges: item.visible ? [] : [{ label: "Unlisted", color: "gray" }],
             }))}
             selected={selected}
             onSelect={setSelected}
@@ -249,7 +249,7 @@ function ProjectEditor({ project, index, onRemove }: ProjectEditorProps) {
               setSelected(project.media.length);
             }}
           >
-            Import media
+            Import files
           </Button>
         </Group>
       </Group>
@@ -298,7 +298,7 @@ function ProjectEditor({ project, index, onRemove }: ProjectEditorProps) {
       <ItemList
         items={project.media.map((item, at) => ({
           key: keys[at],
-          label: item.caption || item.src || "New media",
+          label: item.caption || item.src || "New media item",
           image:
             item.kind === "image"
               ? item.src && siteImage(item.src)
@@ -406,7 +406,7 @@ function MediaEditor({ media, onChange, onReplace, onRemove }: MediaEditorProps)
       />
       <Group>
         <Button color="red" variant="light" onClick={onRemove}>
-          Remove media
+          Remove from project
         </Button>
       </Group>
     </Stack>
