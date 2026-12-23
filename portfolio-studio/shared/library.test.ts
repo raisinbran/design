@@ -52,6 +52,13 @@ const base: Catalogs = {
   },
   engineering: { schemaVersion: 1, projects: [project] },
   archive: { schemaVersion: 1, collections: [] },
+  home: {
+    schemaVersion: 1,
+    title: "Home",
+    tagline: "",
+    hero: { src: "images/Home/hero.jpg", alt: "Hero", width: 2, height: 1, position: "50% 50%" },
+    entries: [],
+  },
   library: { schemaVersion: 1, items: [] },
 };
 
@@ -65,6 +72,7 @@ describe("library", () => {
       "photography/published/old.jpg",
       "images/cover.webp",
       "images/a.webp",
+      "images/Home/hero.jpg",
     ]);
     expect(items[0]).toEqual({
       src: "photography/thumbnails/x.webp",
@@ -243,7 +251,10 @@ describe("library", () => {
     );
 
     expect(left.photography.photos).toEqual([]);
-    expect(left.library.items).toEqual([{ src: "images/Cat/a.jpg", pages: [], alt: "a cat" }]);
+    expect(left.library.items).toEqual([
+      { src: "images/Cat/a.jpg", pages: [], alt: "a cat" },
+      { src: "images/Home/hero.jpg", pages: ["home"] },
+    ]);
   });
 
   it("refuses a file Photography cannot take", () => {

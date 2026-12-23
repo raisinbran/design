@@ -1,7 +1,9 @@
 import type { Catalogs } from "../catalogs/schema";
+import { photoSrc } from "../../shared/library";
 
 type Engineering = Catalogs["engineering"];
 type Archive = Catalogs["archive"];
+type Home = Catalogs["home"];
 
 const escapeText = (text: string) =>
   text.replace(
@@ -72,6 +74,35 @@ function archiveCollection(collection: Archive["collections"][number]): string {
   ].join("\n");
 }
 
+/** The home page's cards reuse the project banner, as links with a preview in place of the cover. */
+function homeEntry(entry: Home["entries"][number], photography: Catalogs["photography"]): string {
+  const { preview } = entry;
+  const first = photography.photos.find((photo) => photo.visible);
+  const sources = preview.type === "fixed" ? preview.images : first ? [photoSrc(first)] : [];
+  const position =
+    preview.type === "fixed"
+      ? ` style="--preview-position:${escapeAttribute(preview.position)}"`
+      : "";
+  const slides =
+    preview.crossfade && preview.type === "fixed"
+      ? ` data-slides="${escapeAttribute(JSON.stringify(preview.images))}"`
+      : "";
+  return [
+    `<a class="project-header home-entry" href="${escapeAttribute(entry.href)}">`,
+    `<span class="home-entry-preview project-header-bg" data-home-preview="${preview.type === "photography" ? "photography" : "fixed"}"${preview.crossfade ? " data-crossfade" : ""}${slides}${position} aria-hidden="true">` +
+      (sources[0]
+        ? `<img src="${escapeAttribute(sources[0])}" alt="" loading="lazy" decoding="async">`
+        : "") +
+      `</span>`,
+    `<span class="project-header-shade" aria-hidden="true"></span>`,
+    `<span class="project-header-text">${escapeText(entry.title)}` +
+      (entry.description ? `<small>${escapeText(entry.description)}</small>` : "") +
+      `</span>`,
+    `<span class="home-entry-arrow" aria-hidden="true">\u2192</span>`,
+    `</a>`,
+  ].join("\n");
+}
+
 /** Rebuilds the text between the page's two markers for `name` and keeps every other byte. */
 function replaceRegion(page: string, name: string, source: string, items: string[]): string {
   const start = `<!-- portfolio-studio:${name} start: generated from ${source}; edits here are replaced on save -->`;
@@ -111,6 +142,29 @@ export function archivePage(page: string, catalog: Archive): string {
     "data/archive-catalog.json",
     catalog.collections.map(archiveCollection),
   );
+}
+
+export function homePage(
+  page: string,
+  catalog: Home,
+  photography: Catalogs["photography"],
+): string {
+  const { hero } = catalog;
+  const intro =
+    `<header class="site-section-intro" aria-label="Introduction">\n<h1>${escapeText(catalog.title)}</h1>` +
+    (catalog.tagline
+      ? `\n<p class="site-section-description">${escapeText(catalog.tagline)}</p>`
+      : "") +
+    `\n</header>`;
+  const main = [
+    `<main id="main" class="pilot-main home-main">`,
+    `<figure class="home-hero"><img src="${escapeAttribute(hero.src)}" alt="${escapeAttribute(hero.alt)}" width="${hero.width}" height="${hero.height}" style="object-position:${escapeAttribute(hero.position)}" fetchpriority="high"></figure>`,
+    `<nav class="home-entries" aria-label="Explore the portfolio">`,
+    ...catalog.entries.map((entry) => homeEntry(entry, photography)),
+    `</nav>`,
+    `</main>`,
+  ];
+  return replaceRegion(page, "home", "data/home-catalog.json", [intro, ...main]);
 }
 
 export function photographyScript(catalog: Catalogs["photography"]): string {
