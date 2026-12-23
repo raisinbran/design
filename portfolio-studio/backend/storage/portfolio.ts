@@ -9,6 +9,7 @@ import {
   archivePage,
   archiveSettingsScript,
   engineeringPage,
+  homePage,
   photographyScript,
 } from "../site/generate";
 import { sanitizeBody } from "../site/sanitize";
@@ -18,12 +19,14 @@ const CATALOG_FILES = {
   photography: "data/media-catalog.json",
   engineering: "data/engineering-catalog.json",
   archive: "data/archive-catalog.json",
+  home: "data/home-catalog.json",
 } as const;
 const FILE_NAMES = { ...CATALOG_FILES, library: "data/media-library.json" };
 const SITE_FILES = {
   photographyScript: "js/photography-catalog.js",
   engineeringPage: "engineeringdesign.html",
   archivePage: "creativedesign.html",
+  homePage: "index.html",
   archiveSettings: "js/archive-photo-settings.js",
 } as const;
 const FILES = [...Object.values(CATALOG_FILES), ...Object.values(SITE_FILES)];
@@ -114,7 +117,7 @@ const sameItems = (a: Library, b: Library) => {
 let saving = false;
 
 /**
- * Writes the catalogs and the four generated site files, skipping files whose bytes would not change.
+ * Writes the catalogs and the generated site files, skipping files whose bytes would not change.
  * Writes nothing when the catalogs are `invalid` or any file differs from the loaded `revision`.
  * `images` maps paths in the folder to new image files, which are written first.
  */
@@ -184,7 +187,7 @@ export async function savePortfolio(
       return { ok: false, error: { code: "changed-outside", message } };
     }
     const { library: unrepaired, ...content } = parsed.data;
-    const { photography, archive } = content;
+    const { photography, archive, home } = content;
     const library = repairLibrary(unrepaired, content);
     const libraryText = toJson(library);
     // An absent file is created only when the library says more than the catalogs do.
@@ -201,12 +204,14 @@ export async function savePortfolio(
       [CATALOG_FILES.photography]: toJson(photography),
       [CATALOG_FILES.engineering]: toJson(engineering),
       [CATALOG_FILES.archive]: toJson(archive),
+      [CATALOG_FILES.home]: toJson(home),
       [SITE_FILES.photographyScript]: photographyScript(photography),
       [SITE_FILES.engineeringPage]: engineeringPage(
         current[SITE_FILES.engineeringPage],
         engineering,
       ),
       [SITE_FILES.archivePage]: archivePage(current[SITE_FILES.archivePage], archive),
+      [SITE_FILES.homePage]: homePage(current[SITE_FILES.homePage], home, photography),
       [SITE_FILES.archiveSettings]: archiveSettingsScript(archive),
       [LIBRARY_FILE]: libraryText,
     };

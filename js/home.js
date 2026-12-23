@@ -1,19 +1,7 @@
-/* Decorative homepage previews; photography shows the first visible catalog photos. */
+/* Decorative homepage previews: fixed cards read data-slides, photography cards the published catalog. */
 (() => {
   "use strict";
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const engineering = [
-    "images/PCJPB/IMG_1242_edit.jpg",
-    "assets/homepage-2026/engineering-field.jpg",
-    "images/PCJPB/IMG_0355_edit.jpg"
-  ];
-
-  const design = [
-    "images/Creative/The%20Cost%20v.1.0_th.jpg",
-    "images/Creative/Brantor%2C%20Arnaskor%20icon_sd.jpg",
-    "images/Creative/IMG_3092_edit-B_sd.jpg",
-    "images/Creative/IMG_3036_edit.jpg"
-  ];
   const desiredCount = 12;
   const catalog = (window.PORTFOLIO_PHOTOS || []).filter(photo =>
     photo.visible !== false && photo.file && photo.alt);
@@ -28,12 +16,13 @@
   };
 
   document.querySelectorAll("[data-home-preview]").forEach(stage => {
-    const previewType = stage.dataset.homePreview;
-    const isPhotography = previewType === "photography";
+    const isPhotography = stage.dataset.homePreview === "photography";
     const card = stage.closest("a");
+    // A card without data-crossfade keeps its one static image.
+    if (!("crossfade" in stage.dataset)) return;
     const pool = isPhotography
       ? catalog.map(photoUrl)
-      : previewType === "design" ? design : engineering;
+      : JSON.parse(stage.dataset.slides || "[]");
     const slides = [];
     let nextCandidate = 0;
     let current = 0;

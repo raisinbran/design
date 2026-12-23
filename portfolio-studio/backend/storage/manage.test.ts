@@ -274,6 +274,42 @@ describe("published photo management", () => {
     });
   });
 
+  // The home page shows a photo as a card preview, so a rename must reach the catalog and the page.
+  it("renames a photo a home preview uses, in the catalog and the generated page", async () => {
+    const view = await loadPortfolio(folder);
+    const old = "photography/thumbnails/DSCF4154_crop.webp";
+    const [first, ...rest] = view.catalogs.home.entries;
+    const preview = {
+      type: "fixed" as const,
+      images: [old],
+      position: "50% 50%",
+      crossfade: false,
+    };
+    const saved = await savePortfolio(folder, view.revision, {
+      ...view.catalogs,
+      home: { ...view.catalogs.home, entries: [{ ...first, preview }, ...rest] },
+    });
+    if (!saved.ok) throw new Error(saved.error.message);
+
+    const renamed = await renamePhoto(
+      folder,
+      saved.value.revision,
+      "DSCF4154_crop.heic",
+      "DSCF4154_fix.heic",
+      toTrash,
+    );
+
+    expect(renamed.ok).toBe(true);
+    const { catalogs } = await loadPortfolio(folder);
+    expect(catalogs.home.entries[0].preview).toMatchObject({
+      images: ["photography/thumbnails/DSCF4154_fix.webp"],
+    });
+    const page = readFileSync(path.join(folder, "index.html"), "utf8");
+    expect(page).toContain("photography/thumbnails/DSCF4154_fix.webp");
+    expect(page).not.toContain("DSCF4154_crop.webp");
+    expect(readFileSync(thumbnail("DSCF4154_fix.webp")).length).toBeGreaterThan(0);
+  });
+
   // Once the library file exists, a renamed or deleted photo must not leave a stale item behind.
   it.each(["rename", "delete"])("keeps the library in step on %s", async (action) => {
     const first = await loadPortfolio(folder);

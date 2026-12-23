@@ -127,7 +127,52 @@ export const ArchiveCatalog = z
   .object({ schemaVersion: z.literal(1), collections: z.array(ArchiveCollection) })
   .strict();
 
-export const PAGES = ["photography", "engineering", "archive"] as const;
+const HomeImage = z
+  .object({
+    src: z.string().min(1),
+    alt: description,
+    width: z.number().int().positive(),
+    height: z.number().int().positive(),
+    /** CSS object-position, used where the image is cropped to the page width. */
+    position,
+  })
+  .strict();
+
+const HomeEntry = z
+  .object({
+    id: z.string().regex(/^[A-Za-z][A-Za-z0-9_-]*$/, "must be a page anchor"),
+    title: z.string().min(1),
+    description: z.string(),
+    /** The page this entry opens, such as engineeringdesign.html. */
+    href: z.string().min(1),
+    /** Fixed shows these site paths in order; photography shows the first listed photos. */
+    preview: z.discriminatedUnion("type", [
+      z
+        .object({
+          type: z.literal("fixed"),
+          images: z.array(z.string().min(1)).min(1),
+          /** The crop position of every image in the card. */
+          position,
+          /** Cross-fades through the images while the card is on screen. */
+          crossfade: z.boolean(),
+        })
+        .strict(),
+      z.object({ type: z.literal("photography"), crossfade: z.boolean() }).strict(),
+    ]),
+  })
+  .strict();
+
+export const HomeCatalog = z
+  .object({
+    schemaVersion: z.literal(1),
+    title: z.string().min(1),
+    tagline: z.string(),
+    hero: HomeImage,
+    entries: z.array(HomeEntry),
+  })
+  .strict();
+
+export const PAGES = ["photography", "engineering", "archive", "home"] as const;
 
 const LibraryItem = z
   .object({
@@ -149,6 +194,7 @@ export const Catalogs = z.object({
   photography: PhotoCatalog,
   engineering: EngineeringCatalog,
   archive: ArchiveCatalog,
+  home: HomeCatalog,
   library: MediaLibrary,
 });
 export type Catalogs = z.infer<typeof Catalogs>;
