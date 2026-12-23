@@ -13,7 +13,7 @@ const repository = path.resolve(scriptDirectory, "../..");
 const temporary = mkdtempSync(path.join(os.tmpdir(), "portfolio-packaged-smoke-"));
 const site = path.join(temporary, "site");
 const profiles = path.join(temporary, "profiles");
-const siteFiles = ["data", "js", "engineeringdesign.html", "creativedesign.html"];
+const siteFiles = ["data", "js", "index.html", "engineeringdesign.html", "creativedesign.html"];
 
 // Keep every test in a disposable site and profile, never in an owner's checkout.
 for (const entry of siteFiles) {
