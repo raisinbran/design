@@ -40,7 +40,8 @@ This measures how much is shown, not how good it is.
 ### First impressions
 
 - People formed a view of a page's looks within 50 milliseconds. Pages that were visually simple and typical of their kind were rated the most appealing. [S2]
-- Limits: the study used screenshots of company websites, and its participants were mostly young students. [S3] It did not test personal portfolios.
+- Being simple helped mainly when a page already looked typical of its kind. Among untypical pages it made little consistent difference, and those pages were generally rated unattractive either way. [S3]
+- Limits: people looked at screenshots of company websites and did not use them. The participants were rather young, and the first of the two experiments used mainly psychology students. The authors did not analyze which features, such as color or form, make a page look simple or typical. [S3] The study did not test personal portfolios or count the items on a page.
 
 ### How portfolios are reviewed
 
@@ -60,8 +61,11 @@ This measures how much is shown, not how good it is.
 
 ### Color
 
-- Two laboratory studies found that a site's colors can affect emotion, trust and perceived quality. [S7] [S8]
-- [S8] did not compare a warm background with a white one, and its authors call the work exploratory. It gives no direct support for changing the background.
+- The evidence on background color is weak and does not agree. Two laboratory experiments by the same four authors, both using a mock CD shop and student volunteers, reached opposite results. [S7] [S8]
+- In the 2010 experiment, a more saturated background made people feel more energetic, but that feeling had no significant effect on overall trust. Background brightness had no significant effect. The authors call the results exploratory and the sample small. [S8]
+- In the 2013 experiment, a more saturated background made people feel less aroused, and higher arousal went with higher trust. Background brightness again had no significant effect. The color measures explained about 4% of the differences in arousal, and they were significant only when contrast was included in the analysis. [S7]
+- The 2010 paper concludes that brighter, more saturated sites will seem higher in quality. Its own results table shows no significant effect of brightness. [S8]
+- The 2010 experiment kept the hue fixed and used only light yellow backgrounds, so it did not compare a warm background with a white one. [S8] The 2013 paper does not report such a comparison either. [S7] Neither supports changing this site's background.
 
 ## What other portfolios do
 
@@ -110,22 +114,23 @@ The owner asked for an objective view of this site, without assuming that it or 
 
 | Direction | Supported by | Counts against it |
 |---|---|---|
-| A: three big photos | Removes the decorative banner [S1] and is simple [S2] | Names no project, though cards should say what a project is [S4] |
+| A: three big photos | Removes the decorative banner [S1]. It is also the simplest option, which helps if the page looks typical of its kind [S3] | Names no project, though cards should say what a project is [S4] |
 | B: edge-to-edge photo | Large opening images are common [P2] [P3] [P4] [P7] | Its photo has no caption and belongs to no listed project [O1], so it risks being ignored as decoration [S1] |
-| C: wall of nine pieces | Shows the most work before scrolling [O1], in a familiar grid form [P1] [P2] | It is the busiest option, and simpler pages rated better [S2]. Captions such as "Cat" explain little, and tiles open a section, not a project [O1] |
+| C: wall of nine pieces | Shows the most work before scrolling [O1], in a familiar grid form [P1] [P2] | It is the busiest option, and simpler pages rated better when they looked typical of their kind [S3]. Captions such as "Cat" explain little, and tiles open a section, not a project [O1] |
 
 ## Recommendation: a trimmed C
 
 1. Remove the banner. [S1]
 2. Open with one line, in the owner's own words, saying who they are and what they do. [S1] [S5]
-3. Show about six pieces instead of nine. Fewer is supported by [S2]. The number six is a judgment.
+3. Show about six pieces instead of nine. [S2] and [S3] give this only indirect support, because they rated overall visual complexity and did not count items. The number six is a judgment.
 4. Name each piece and link it to its own project. [S4]
 5. Put the strongest or most relevant work first. About a third of reviewers open the first case study listed. [S4]
-6. Try a warmer background. This is a judgment.
+6. Try a warmer background. This is a judgment. The color studies we read do not support it. [S7] [S8]
 
 ### What is judgment, not evidence
 
 - That six is the right number. The three-to-five guidance is about full case studies, not home page tiles. [S4] [S5] [S6]
+- That fewer pieces will look better on this page. [S2] and [S3] support simplicity only in general, and mainly for pages that look typical.
 - That a warm background will make the page feel less sterile.
 - That mixing hobby photographs with engineering work helps. No source or portfolio here supports it, and [S5] advises choosing the most relevant work.
 - That the current page looks sterile. This is the owner's view, and it was not tested with visitors.
@@ -136,14 +141,16 @@ A cheap check before building would be to show the current page and the trimmed 
 
 Accessed 2026-12-23.
 
+**Revision.** The first version of this document relied on automated summaries for [S3], [S7] and [S8]. We then read the relevant sections of all three papers. That narrowed the claim about simple pages and removed the claim that color studies support a link between background color and trust or quality.
+
 - **[S1]** Jakob Nielsen, "Photos as Web Content", Nielsen Norman Group, 2010, last reviewed 2026. <https://www.nngroup.com/articles/photos-as-web-content/>
 - **[S2]** Tuch, Presslaber, Stoecklin, Opwis and Bargas-Avila, "The role of visual complexity and prototypicality regarding first impression of websites", International Journal of Human-Computer Studies 70(11), 2012, abstract. <https://research.google/pubs/the-role-of-visual-complexity-and-prototypicality-regarding-first-impression-of-websites-working-towards-understanding-aesthetic-judgments/>
-- **[S3]** Full text of [S2], for participants and limits. Read through an automated summary, not in full. <https://research.google.com/pubs/archive/38315.pdf>
+- **[S3]** Full text of [S2]. We read the methods, results, discussion and limits directly. <https://research.google.com/pubs/archive/38315.pdf>
 - **[S4]** "What happens to your UX portfolio after you hit send", UXfolio, 2026. Survey of more than 100 hiring decision-makers and 8 interviews. <https://blog.uxfol.io/how-hiring-managers-review-ux-portfolios/>
 - **[S5]** "Portfolio", MIT Mechanical Engineering Communication Lab. <https://mitcommlab.mit.edu/meche/commkit/portfolio/>
 - **[S6]** Rachel Krause, "5 Steps to Creating a UX-Design Portfolio", Nielsen Norman Group, 2019. Draws on a survey of 204 people who hire. <https://www.nngroup.com/articles/ux-design-portfolios/>
-- **[S7]** Pelet, Conway, Papadopoulou and Limayem, "Chromatic Scales on Our Eyes: How User Trust in a Website Can Be Altered by Color via Emotion", 2013. Read through an automated summary of the abstract. <https://link.springer.com/doi/10.1007/978-3-642-37317-6_10>
-- **[S8]** Conway, Pelet, Papadopoulou and Limayem, "Coloring in the Lines: Using Color to Change the Perception of Quality in E-Commerce Sites", 2010. Read through an automated summary. <https://core.ac.uk/download/301349825.pdf>
+- **[S7]** Pelet, Conway, Papadopoulou and Limayem, "Chromatic Scales on Our Eyes: How User Trust in a Website Can Be Altered by Color via Emotion", 2013. We read the abstract, method, results and conclusion directly in the authors' copy. Published version: <https://link.springer.com/doi/10.1007/978-3-642-37317-6_10>. Copy read: <https://innovation-regulation.telecom-paris.fr/wp-content/uploads/2017/12/DEDM13_Chromatic-Scales-on-our-Eyes-How-User-Chromatic-Scales-on-our-Eyes-How-User-Chromatic-Scales-on-our-Eyes-How-User-.pdf>
+- **[S8]** Conway, Pelet, Papadopoulou and Limayem, "Coloring in the Lines: Using Color to Change the Perception of Quality in E-Commerce Sites", International Conference on Information Systems, 2010. We read the abstract, method, results, limits and conclusion directly. <https://aisel.aisnet.org/icis2010_submissions/224>
 - **[S9]** Site Builder Report, engineer portfolios. Source of [P4], [P5] and [P7]. <https://www.sitebuilderreport.com/inspiration/engineer-portfolios>
 - **[S10]** Site Builder Report, industrial design portfolios. Source of [P1], [P2], [P3] and [P6]. <https://www.sitebuilderreport.com/inspiration/industrial-design-portfolios>
 - **[S11]** W3C, "Understanding Success Criterion 1.4.3: Contrast (Minimum)". <https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html>
