@@ -50,15 +50,18 @@
 (() => {
   "use strict";
   if (location.hostname !== "raisinbran.github.io") return;
+  // European law generally requires consent for tracking cookies and this site shows no banners, so visitors
+  // there are counted without cookies. PostHog's project setting "Cookieless tracking" must stay on,
+  // or their visits are discarded.
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  const inEurope = /^(Europe\/|Arctic\/|Atlantic\/(Azores|Canary|Faroe|Faeroe|Madeira|Reykjavik)$|Asia\/(Nicosia|Famagusta)$)/.test(timeZone);
   const config = {
     api_host: "https://us.i.posthog.com",
     defaults: "2026-08-30",
-    // No cookies or browser storage, so no consent banner is needed. PostHog's project setting
-    // "Cookieless tracking" must stay on, or every visit is discarded.
-    cookieless_mode: "always",
     disable_session_recording: true,
     disable_surveys: true // Surveys are popups, which this site forbids.
   };
+  if (inEurope) config.cookieless_mode = "always";
   const script = document.createElement("script");
   script.async = true;
   script.crossOrigin = "anonymous";
