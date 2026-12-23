@@ -16,7 +16,7 @@ These apply to every agent and session in this repository. They come from the Ph
 - Merge mode. This is the one place it is set; other docs point here.
   MERGE_MODE: manual
   Allowed values: `manual` or `auto`. Only the owner changes this line.
-  Independent review is required in both modes: a review comment starting `APPROVED`, stated for the PR's current head, plus passing CI and not a draft. An approval also covers a newer head reached only by a clean update merge from the target branch (see `docs/261222_pr-review-standard.md`). `CONDITIONALLY APPROVED — CI PENDING` is never enough to merge.
+  Independent review is required in both modes: a review comment starting `APPROVED`, stated for the PR's current head, plus passing CI and not a draft. An approval also covers a newer head reached only by a clean update merge from the target branch (see `docs/261222_pr-review-standard.md`). A `CONDITIONALLY APPROVED — CI PENDING` review counts as `APPROVED` once all CI passes at the head it names, with no further review comment needed; until then it is not enough to merge.
   - `manual` (default): the owner performs every merge; agents and threads never merge.
   - `auto`: Claude and the Claude threads in this project may merge a PR that meets the conditions above, without a separate go-ahead. Update the branch first when it is behind, merge only at the approved head, and still state the merge type used. This does not override a task-specific instruction not to merge or branch protection.
 - Merge advice names the method and the branch. Whenever you tell the owner to merge a PR, state its exact merge type (merge commit, squash and merge, or rebase and merge) and whether to delete its branch afterwards, each with a short reason. For more than one PR use a table (PR, merge type, delete branch, why).
@@ -40,7 +40,7 @@ These apply to every agent and session in this repository. They come from the Ph
 
 These apply to every session that reports PR status to the owner, planners included.
 
-1. Call a PR "ready", or list it as a merge for the owner, only after checking GitHub live in that session for all of: an `APPROVED` review at the PR's current head SHA, passing CI at that head, a branch that is up to date, and not a draft. "Conditionally approved", an approval at an older head, or pending CI is not ready. The one exception is an approval carried by a clean update merge, which the report names.
+1. Call a PR "ready", or list it as a merge for the owner, only after checking GitHub live in that session for all of: an `APPROVED` review at the PR's current head SHA, passing CI at that head, a branch that is up to date, and not a draft. A conditional approval counts once all CI passes at its head; an approval at an older head, or pending CI, is not ready. The one exception is an approval carried by a clean update merge, which the report names.
 2. Every status list shows each PR's live state taken from GitHub in that session: open or merged, the latest review verdict with its head SHA, and CI. Never take it from memory, earlier chat, a handoff or another agent's summary.
 3. Anything not checked live is labelled "unverified" and is never listed as ready.
 4. A PR waiting on review goes only under "Waiting on review", not under ready.
