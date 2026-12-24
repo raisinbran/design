@@ -1,5 +1,5 @@
-<!-- Reviews of this PR begin with exactly one of: APPROVED, CONDITIONALLY APPROVED — CI PENDING,
-REJECTED. The conditional status is never merge-ready. A review must be posted on the PR as a comment;
+<!-- Reviews of this PR begin with exactly one of: APPROVED, APPROVED PENDING CHECKS,
+REJECTED. APPROVED PENDING CHECKS counts only once every check at its SHA has passed. A review must be posted on the PR as a comment;
 a verdict given anywhere else does not count. See AGENTS.md. -->
 
 ## Overview

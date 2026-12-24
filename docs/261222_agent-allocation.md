@@ -9,7 +9,7 @@ Maximize useful, independently verified progress per scarce credit, not the numb
 ## Assignment routing
 
 **ChatGPT Chat: cloud-safe work and all independent reviews.**
-- Does every independent PR and plan review. Every review has exactly one status (`APPROVED`, `CONDITIONALLY APPROVED — CI PENDING` or `REJECTED`, first words of the comment) for the exact head reviewed. Non-blocking notes go after the status.
+- Does every independent PR and plan review. Every review has exactly one status (`APPROVED`, `APPROVED PENDING CHECKS` or `REJECTED`, first words of the comment) for the exact head reviewed. Non-blocking notes go after the status.
 - Best at: reviews, research, design docs, specs, audits and documentation drafts.
 - Cannot run the Studio checks (`npm test`) and writes weaker code. If it must write code, treat it as unrun: a Claude or Codex session runs all checks before review. It does not edit CI, workflows or controlling plans without review by another agent, and never adds a per-PR exception to a check.
 - Hand it only tasks judged safe for it; if none is, write no brief. Small jobs stay with Claude. Stay in Chat; never autonomously switch to ChatGPT Work.
