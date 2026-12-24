@@ -184,6 +184,20 @@ window.PORTFOLIO_PHOTOS = [
     "thumbnailHeight": 450
   },
   {
+    "file": "DSCF4154_crop.heic",
+    "alt": "LAX SkyLink people mover viaduct",
+    "visible": true,
+    "displayPriority": "normal",
+    "tags": [
+      "Dusk",
+      "Concrete Jungle"
+    ],
+    "thumbnail": "images/Photography/DSCF4154_crop.webp",
+    "thumbnailVersion": "1981012db02f",
+    "thumbnailWidth": 800,
+    "thumbnailHeight": 800
+  },
+  {
     "file": "DSCF1520_crop.jpg",
     "alt": "sunrise",
     "visible": true,
@@ -285,6 +299,20 @@ window.PORTFOLIO_PHOTOS = [
     "thumbnailHeight": 800
   },
   {
+    "file": "DSCF1972_crop.jpg",
+    "alt": "dusk sky",
+    "visible": true,
+    "displayPriority": "normal",
+    "tags": [
+      "Sky",
+      "Dusk"
+    ],
+    "thumbnail": "images/Photography/DSCF1972_crop.jpg.webp",
+    "thumbnailVersion": "27d890c793f5",
+    "thumbnailWidth": 800,
+    "thumbnailHeight": 450
+  },
+  {
     "file": "R0000753_crop.jpg",
     "alt": "wind town",
     "visible": true,
@@ -377,34 +405,6 @@ window.PORTFOLIO_PHOTOS = [
     "thumbnail": "images/Photography/DSCF1359_crop.jpg.webp",
     "thumbnailVersion": "79d0fdc40109",
     "thumbnailWidth": 533,
-    "thumbnailHeight": 800
-  },
-  {
-    "file": "DSCF1972_crop.jpg",
-    "alt": "dusk sky",
-    "visible": true,
-    "displayPriority": "normal",
-    "tags": [
-      "Sky",
-      "Dusk"
-    ],
-    "thumbnail": "images/Photography/DSCF1972_crop.jpg.webp",
-    "thumbnailVersion": "27d890c793f5",
-    "thumbnailWidth": 800,
-    "thumbnailHeight": 450
-  },
-  {
-    "file": "DSCF4154_crop.heic",
-    "alt": "LAX SkyLink people mover viaduct",
-    "visible": true,
-    "displayPriority": "normal",
-    "tags": [
-      "Dusk",
-      "Concrete Jungle"
-    ],
-    "thumbnail": "images/Photography/DSCF4154_crop.webp",
-    "thumbnailVersion": "1981012db02f",
-    "thumbnailWidth": 800,
     "thumbnailHeight": 800
   }
 ];

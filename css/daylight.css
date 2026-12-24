@@ -1,0 +1,303 @@
+/* Daylight to night theme for Engineering and Photography. Load after css/site.css.
+   js/daylight.js sets --sky, --ink and --tone; the values here are the day state. */
+@property --sky {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e9eef1;
+}
+
+:root {
+  --sky: #e9eef1;
+  --ink: #17131f;
+  --tone: 0;
+  --line: color-mix(in srgb, var(--ink) 28%, transparent);
+  --site-canvas: var(--sky);
+  background: var(--sky);
+}
+
+/* Only Engineering changes color in steps, so only it needs a fade. */
+:root:has(.slices) {
+  transition: --sky .4s linear;
+}
+
+:root:has(.slices) .daylight-bar i {
+  transition: left .4s linear;
+}
+
+body {
+  color: var(--ink) !important;
+}
+
+/* Navigation and position bar */
+.site-nav-2026 {
+  background: var(--sky);
+  border-bottom: 0;
+}
+
+.site-nav-2026 .nav-brand,
+.site-nav-2026 .nav-links a,
+.site-nav-2026 .nav-links a:hover,
+.site-nav-2026 .nav-links a[aria-current=page] {
+  color: var(--ink);
+}
+
+/* The grape logo is dark, so it keeps a white disc behind it. */
+.site-nav-2026 .nav-logo {
+  background: #fff;
+  border-radius: 50%;
+}
+
+.site-nav-2026 .nav-logo img {
+  padding: 12%;
+}
+
+.daylight-bar {
+  position: relative;
+  height: 6px;
+  background: linear-gradient(90deg, #e9eef1, #e3b993 33.33%, #4f2a7f 66.67%, #0b0a12);
+}
+
+.daylight-bar i {
+  position: absolute;
+  top: -1px;
+  left: calc(2px + var(--tone) * (100% - 26px));
+  width: 22px;
+  height: 8px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 0 0 2px #17131f;
+}
+
+/* Shared text, lines and footer */
+html body .site-section-intro > .site-section-description {
+  color: var(--ink) !important;
+}
+
+.site-nav-2026 a:focus-visible,
+.project-header:focus-visible,
+.footer-2026 .footer-2026-links a.footer-2026-social:focus-visible,
+.photography-page .photo-filter-chip:focus-visible {
+  outline-color: var(--ink);
+}
+
+.footer-2026 {
+  background: var(--sky);
+  color: var(--ink);
+  border-top-color: var(--line);
+}
+
+.footer-2026 a.footer-2026-social {
+  opacity: 1;
+}
+
+.footer-2026 a.footer-2026-social img {
+  filter: brightness(0);
+}
+
+[data-ink=light] .footer-2026 a.footer-2026-social img {
+  filter: brightness(0) invert(1);
+}
+
+/* Photography */
+.photography-page .photo-filter-bar {
+  border-bottom-color: var(--line);
+}
+
+.photography-page .photo-filter-chip,
+.photography-page .photo-filter-chip:hover {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.photography-page .photo-filter-chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--sky);
+  border-color: var(--ink);
+}
+
+.photography-page .photo-gallery .photo-tile,
+.project-media {
+  background: rgba(128, 128, 128, .2);
+}
+
+/* The run ends on one narrow night photo; centered, it reads as an ending instead of a gap. */
+.photography-page .photo-final-row {
+  justify-content: center;
+}
+
+/* Engineering accordion */
+.project-prose,
+.project-body .lead,
+.project-prose a {
+  color: var(--ink);
+}
+
+.project[open] {
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+.project-title-divider {
+  border-top-color: var(--line);
+}
+
+/* Engineering slices */
+.slices {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  height: min(58vh, 560px);
+  min-height: 280px;
+  margin-bottom: 32px;
+}
+
+.slice-group {
+  display: flex;
+  flex: 6 1 0;
+  flex-direction: column;
+  min-width: 0;
+  background: #0b0a12;
+  color: #fff;
+}
+
+.slice-group-name {
+  margin: 0;
+  padding: 9px 12px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.slice-group-name small {
+  margin-left: 6px;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.slice-row {
+  display: flex;
+  flex: 1 1 0;
+  gap: 4px;
+  min-height: 0;
+}
+
+.slice {
+  --rest: 2;
+  --wide: 4;
+  position: relative;
+  flex: var(--rest) 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: #fff;
+  text-decoration: none;
+  transition: flex-grow .5s cubic-bezier(.3, .7, .2, 1), width .3s ease;
+}
+
+.slice-group .slice {
+  --rest: 1;
+  --wide: 3;
+}
+
+.slice[aria-current],
+.slice:focus-visible {
+  flex-grow: var(--wide);
+}
+
+.slice:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -5px;
+}
+
+.slice-cover {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  transition: filter .5s;
+}
+
+/* Older work is dimmed until it is pointed at or selected. */
+.slice-group .slice:not([aria-current], :focus-visible) .slice-cover {
+  filter: brightness(.6) saturate(.5);
+}
+
+.slice-text {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 72px 12px 14px;
+  font-size: 13px;
+  line-height: 1.35;
+  background: linear-gradient(0deg, rgba(8, 6, 14, .92), rgba(8, 6, 14, .72) calc(100% - 72px), transparent);
+}
+
+.slice-text b {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+.slices > .slice b {
+  font-size: 20px;
+}
+
+@media (hover: hover) {
+  .slices:has(.slice:hover) .slice:not(:hover) {
+    flex-grow: var(--rest);
+  }
+
+  .slice.slice:hover {
+    flex-grow: var(--wide);
+  }
+
+  .slice-group .slice.slice:hover .slice-cover {
+    filter: none;
+  }
+}
+
+/* Seven slices do not fit side by side here, so they become a strip that swipes sideways. */
+@media (max-width: 1023px) {
+  .slices {
+    height: min(52vh, 420px);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .slice-group {
+    flex: none;
+  }
+
+  .slices > .slice b {
+    font-size: 17px;
+  }
+
+  .slice-group-name {
+    position: sticky;
+    left: 0;
+    width: max-content;
+  }
+
+  .slice,
+  .slice-group .slice {
+    flex: none;
+    width: clamp(150px, 44vw, 240px);
+    scroll-snap-align: start;
+  }
+
+  .slice[aria-current],
+  .slice-group .slice[aria-current] {
+    width: clamp(210px, 62vw, 340px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:has(.slices),
+  :root:has(.slices) .daylight-bar i,
+  .slice,
+  .slice-cover {
+    transition: none;
+  }
+}

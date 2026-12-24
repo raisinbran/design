@@ -82,6 +82,10 @@ const EngineeringProject = z
     coverPosition: position,
     /** CSS background-size of the cover, such as "145% auto". */
     coverSize: z.string().optional(),
+    /** The crop of the tall slice. Banner covers are framed for a wide strip, so slices need their own. */
+    slicePosition: position.optional(),
+    /** Shown in the slice instead of the cover, for a cover too short to fill one. */
+    sliceImage: z.string().optional(),
     media: z.array(EngineeringMedia),
     visible: z.boolean(),
     expanded: z.boolean(),

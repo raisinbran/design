@@ -48,6 +48,68 @@ function engineeringProject(project: Engineering["projects"][number]): string {
   );
 }
 
+// Tone runs from 0 (day) to 1 (night). Each row is the last year of work and its tone; years between
+// rows are blended. 2024 is gold and 2021 is grape, the two middle colors of css/daylight.css.
+const YEAR_TONES: [number, number][] = [
+  [2026, 0],
+  [2024, 1 / 3],
+  [2021, 2 / 3],
+  [2016, 1],
+];
+const FIRST_RECENT_YEAR = 2017;
+
+/** The years on the project's "Year" line, or null for a project without one. */
+function projectYears(project: Engineering["projects"][number]) {
+  const line = /<strong>Year<\/strong>[^<]*/.exec(project.bodyHtml)?.[0] ?? "";
+  const years = line.match(/\d{4}/g);
+  return years && { label: years.join("-"), last: Number(years.at(-1)) };
+}
+
+function yearTone(year: number): number {
+  if (year < FIRST_RECENT_YEAR) return 1;
+  const next = YEAR_TONES.findIndex(([from]) => from <= year);
+  if (next === 0) return 0;
+  const [newerYear, newerTone] = YEAR_TONES[next - 1];
+  const [olderYear, olderTone] = YEAR_TONES[next];
+  return olderTone + ((year - olderYear) / (newerYear - olderYear)) * (newerTone - olderTone);
+}
+
+/** The selector above the projects: newest first, with all work before FIRST_RECENT_YEAR in one group. */
+function engineeringSlices(projects: Engineering["projects"]): string {
+  // A project without a Year line sorts last and joins the older group.
+  const dated = projects
+    .map((project) => ({ project, years: projectYears(project) }))
+    .sort((a, b) => (b.years?.last ?? 0) - (a.years?.last ?? 0));
+  const slice = ({ project, years }: (typeof dated)[number]) => {
+    const cover = `background-image: url('${project.sliceImage ?? project.cover}'); background-position: ${project.slicePosition ?? project.coverPosition}`;
+    return (
+      `<a class="slice" href="#${project.id}" data-tone="${yearTone(years?.last ?? 0).toFixed(3)}"${project.expanded ? ' aria-current="true"' : ""} draggable="false">` +
+      `<span class="slice-cover" style="${escapeAttribute(cover)}" aria-hidden="true"></span>` +
+      `<span class="slice-text"><b>${escapeText(project.title)}</b>${years ? escapeText(years.label) : ""}</span></a>`
+    );
+  };
+  const isRecent = ({ years }: (typeof dated)[number]) =>
+    years !== null && years.last >= FIRST_RECENT_YEAR;
+  const older = dated.filter((entry) => !isRecent(entry));
+  const name = `Before ${FIRST_RECENT_YEAR}`;
+  const count = `${older.length} ${older.length === 1 ? "project" : "projects"}`;
+  return [
+    `<nav class="slices" aria-label="Projects, newest first">`,
+    ...dated.filter(isRecent).map(slice),
+    ...(older.length
+      ? [
+          `<div class="slice-group" role="group" aria-label="${name}, ${count}">`,
+          `<p class="slice-group-name" aria-hidden="true">${name} <small>${count}</small></p>`,
+          `<div class="slice-row">`,
+          ...older.map(slice),
+          `</div>`,
+          `</div>`,
+        ]
+      : []),
+    `</nav>`,
+  ].join("\n");
+}
+
 function archiveCollection(collection: Archive["collections"][number]): string {
   const cover = `background-image:url("${collection.cover}");background-position:${collection.coverPosition};background-size:${collection.coverSize}`;
   const figures = collection.media.map((media) => {
@@ -127,12 +189,11 @@ function replaceRegion(page: string, name: string, source: string, items: string
 
 export function engineeringPage(page: string, catalog: Engineering): string {
   const visible = catalog.projects.filter((project) => project.visible);
-  return replaceRegion(
-    page,
-    "engineering",
-    "data/engineering-catalog.json",
-    visible.map(engineeringProject),
-  );
+  const source = "data/engineering-catalog.json";
+  const withSlices = replaceRegion(page, "engineering-slices", source, [
+    engineeringSlices(visible),
+  ]);
+  return replaceRegion(withSlices, "engineering", source, visible.map(engineeringProject));
 }
 
 export function archivePage(page: string, catalog: Archive): string {

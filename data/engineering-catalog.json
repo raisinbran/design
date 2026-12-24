@@ -9,6 +9,7 @@
       "bodyHtml": "<p class=\"card-text\">​<strong>The Rail Safety Improvement Act of 2008</strong> mandated the use of PTC (positive train control) technology to prevent accidents on US railroads. In September 2019, Caltrain began the Revenue Service Demonstration phase, operating PTC on regular passenger trains, on the San Francisco Peninsula. PTC interoperability work continues with the adjacent Union Pacific, Altamont Corridor Express, and Amtrak railways.</p><p class=\"card-text\"><strong>Year</strong> &rtrif; 2019-2021</p><p class=\"card-text\"><strong>Signals and Crossings</strong><br>&rtrif; Updated signal diagram drawings systemwide<br>&rtrif; Worked with client in conjunction with the upcoming track and train electrification, positive train control, and ongoing construction projects<br>&rtrif; Assigned tasks to other engineers as needed</p><p class=\"card-text\"><strong>\"I-EMTS\" PTC System</strong><br>&rtrif; Represented client as a witness and test engineer during contractor field equipment verification</p>",
       "cover": "images/PCJPB/IMG_1242_edit.jpg",
       "coverPosition": "50% 40%",
+      "slicePosition": "50% 40%",
       "media": [
         {
           "kind": "video",
@@ -59,6 +60,8 @@
       "cover": "images/Filtran/160803 Ford 6F35 Helical 2 wide.jpg",
       "coverPosition": "70% 25.5%",
       "coverSize": "145% auto",
+      "slicePosition": "46% 50%",
+      "sliceImage": "images/Filtran/160803 Ford 6F35 Helical 2.jpg",
       "media": [
         {
           "kind": "image",
@@ -127,6 +130,7 @@
       "cover": "images/Bolt/Bolt Final C Render A_sd.jpg",
       "coverPosition": "0% 55%",
       "coverSize": "125%",
+      "slicePosition": "41% 50%",
       "media": [
         {
           "kind": "video",
@@ -249,6 +253,7 @@
       "cover": "images/ford-motor-company-engineering-design-center.jpg",
       "coverPosition": "50% 65%",
       "coverSize": "100%",
+      "slicePosition": "44% 50%",
       "media": [
         {
           "kind": "image",
@@ -320,6 +325,7 @@
       "cover": "images/Segal Intern/10_edit_sd.jpg",
       "coverPosition": "0% 55%",
       "coverSize": "100%",
+      "slicePosition": "62% 50%",
       "media": [
         {
           "kind": "image",
@@ -370,6 +376,7 @@
       "cover": "images/Sombrero/20160314_155323.jpg",
       "coverPosition": "50% 26%",
       "coverSize": "100%",
+      "slicePosition": "56% 50%",
       "media": [
         {
           "kind": "video",
@@ -434,6 +441,7 @@
       "cover": "images/HCPD/13410515_10154350748446414_1352083497_o.jpg",
       "coverPosition": "0% 35%",
       "coverSize": "100%",
+      "slicePosition": "24% 50%",
       "media": [
         {
           "kind": "image",

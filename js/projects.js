@@ -1,10 +1,10 @@
 // Only user-triggered project expansion scrolls; initial page load does not.
 let r62UserAction=false;
 document.addEventListener("pointerdown",e=>{
- if(e.target.closest("details.project > summary"))r62UserAction=true;
+ if(e.target.closest("details.project > summary, .slice"))r62UserAction=true;
 },true);
 document.addEventListener("keydown",e=>{
- if((e.key==="Enter"||e.key===" ")&&e.target.closest("details.project > summary"))r62UserAction=true;
+ if((e.key==="Enter"||e.key===" ")&&e.target.closest("details.project > summary, .slice"))r62UserAction=true;
 },true);
 /* R51 standalone gallery. No fetch of engineeringdesign.html and no Bootstrap dependency. */
 (() => {

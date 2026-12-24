@@ -67,6 +67,13 @@ export function usesByFile(content: Content): Map<string, Use[]> {
       where: project.title,
       carriesAlt: false,
     });
+    if (project.sliceImage)
+      add(project.sliceImage, {
+        page: "engineering",
+        kind: "cover",
+        where: project.title,
+        carriesAlt: false,
+      });
     for (const media of project.media) {
       add(media.src, {
         page: "engineering",
@@ -350,6 +357,7 @@ export function repointUses(catalogs: Catalogs, from: string, to: string): Catal
       projects: catalogs.engineering.projects.map((project) => ({
         ...project,
         cover: swap(project.cover),
+        ...(project.sliceImage ? { sliceImage: swap(project.sliceImage) } : {}),
         media: project.media.map((media) => ({
           ...media,
           src: swap(media.src),
