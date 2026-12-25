@@ -86,13 +86,6 @@ export function usesByFile(content: Content): Map<string, Use[]> {
     }
   }
   for (const block of content.home.blocks) {
-    if (block.type === "projects")
-      add(block.archive.image, {
-        page: "home",
-        kind: "cover",
-        where: block.archive.title,
-        carriesAlt: false,
-      });
     if (block.type === "image")
       add(block.src, { page: "home", kind: "image", where: "Image", carriesAlt: true });
     if (block.type === "cards")
@@ -361,8 +354,6 @@ export function repointUses(catalogs: Catalogs, from: string, to: string): Catal
       ...catalogs.home,
       blocks: catalogs.home.blocks.map((block) => {
         if (block.type === "image") return { ...block, src: swap(block.src) };
-        if (block.type === "projects")
-          return { ...block, archive: { ...block.archive, image: swap(block.archive.image) } };
         if (block.type !== "cards") return block;
         return {
           ...block,

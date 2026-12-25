@@ -105,9 +105,35 @@
   flex-grow: 2;
 }
 
-.bookmark--archive,
 .bookmark--photography {
   flex: 0 0 72px;
+}
+
+/* One slim bookmark for each archive project, under one heading. */
+.bookmarks-archive {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 4px;
+  margin-left: 8px;
+}
+
+.bookmarks-archive-title {
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  color: #56656d;
+}
+
+.bookmarks-archive-row {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+}
+
+.bookmarks-archive .bookmark {
+  flex: none;
+  width: 56px;
 }
 
 .bookmark img {
@@ -156,8 +182,24 @@
     height: auto;
   }
 
+  .bookmarks-archive {
+    margin-left: 0;
+  }
+
+  .bookmarks-archive-title {
+    margin-top: 8px;
+    text-align: left;
+  }
+
+  .bookmarks-archive-row {
+    flex-direction: column;
+  }
+
+  .bookmarks-archive .bookmark {
+    width: auto;
+  }
+
   .bookmark,
-  .bookmark--archive,
   .bookmark--photography {
     display: flex;
     flex: none;

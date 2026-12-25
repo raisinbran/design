@@ -82,12 +82,12 @@ const project = (id: string, place: "main" | "archive", visible: boolean) => ({
 });
 
 describe("homePage", () => {
-  // The row is the main page's menu, so a hidden or archived project must not get a bookmark.
-  it("gives each listed main project a bookmark in list order, then Archive", () => {
+  // The row is the main page's menu: no hidden project, and archive projects only in their group.
+  it("gives each listed main project a bookmark in list order, then the archive group", () => {
     const row = {
       id: "row",
       type: "projects" as const,
-      archive: { title: "Archive", text: "", image: "", position: "50% 50%" },
+      archiveTitle: "Archival Work",
       photography: false,
     };
     const html = homePage(page, { ...home, blocks: [home.blocks[0], row] }, photography, {
@@ -101,7 +101,7 @@ describe("homePage", () => {
 
     expect([...html.matchAll(/href="([^"]+)"/g)].map((match) => match[1])).toEqual([
       "engineeringdesign.html#new",
-      "creativedesign.html",
+      "creativedesign.html#old",
     ]);
     expect(html).toContain("new<small>2019\u20132021</small>");
   });

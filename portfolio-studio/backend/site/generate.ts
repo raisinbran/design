@@ -156,34 +156,30 @@ function bookmark(
 const yearsText = ({ years }: Project) =>
   !years ? "" : years.first === years.last ? `${years.first}` : `${years.first}\u2013${years.last}`;
 
-/** Main projects in list order, the first twice as wide, then Archive and Photography. */
+/** Main projects in list order, the first twice as wide, then Photography and the archive group. */
 function bookmarkRow(
   block: ProjectsBlock,
   photography: Catalogs["photography"],
   projects: Projects,
 ): string[] {
-  const shown = projects.projects.filter((project) => project.place === "main" && project.visible);
+  const listed = (place: Project["place"]) =>
+    projects.projects.filter((project) => project.place === place && project.visible);
+  const shown = listed("main");
+  const archived = listed("archive");
   const photo = photography.photos.find((each) => each.visible);
-  const { archive } = block;
+  const projectBookmark = (project: Project, kind: string, page: string) =>
+    bookmark(
+      kind,
+      `${page}#${project.id}`,
+      project.bookmark?.image || project.cover,
+      project.bookmark?.position || project.coverPosition,
+      project.bookmark?.title || project.title,
+      project.bookmark?.text || yearsText(project),
+    );
   return [
     `<nav class="bookmarks" aria-label="Projects">`,
     ...shown.map((project, at) =>
-      bookmark(
-        at === 0 ? " bookmark--first" : "",
-        `engineeringdesign.html#${project.id}`,
-        project.bookmark?.image || project.cover,
-        project.bookmark?.position || project.coverPosition,
-        project.bookmark?.title || project.title,
-        project.bookmark?.text || yearsText(project),
-      ),
-    ),
-    bookmark(
-      " bookmark--archive",
-      "creativedesign.html",
-      archive.image,
-      archive.position,
-      archive.title,
-      archive.text,
+      projectBookmark(project, at === 0 ? " bookmark--first" : "", "engineeringdesign.html"),
     ),
     ...(block.photography
       ? [
@@ -195,6 +191,18 @@ function bookmarkRow(
             "Photography \u2192",
             "",
           ),
+        ]
+      : []),
+    ...(archived.length
+      ? [
+          `<div class="bookmarks-archive" role="group" aria-label="${escapeAttribute(block.archiveTitle)}">`,
+          `<span class="bookmarks-archive-title" aria-hidden="true">${escapeText(block.archiveTitle)}</span>`,
+          `<div class="bookmarks-archive-row">`,
+          ...archived.map((project) =>
+            projectBookmark(project, " bookmark--archive", "creativedesign.html"),
+          ),
+          `</div>`,
+          `</div>`,
         ]
       : []),
     `</nav>`,
