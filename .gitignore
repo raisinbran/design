@@ -8,6 +8,7 @@ tools/portfolio-studio/originals/
 node_modules/
 .vite/
 out/
+vendor/
 
 # Python bytecode caches are generated locally and must not be committed
 __pycache__/

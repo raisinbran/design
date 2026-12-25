@@ -54,6 +54,13 @@ jobs:
       - run: npm run make
         env:
           DEBUG: ${{ runner.os == 'macOS' && 'electron-osx-sign*,electron-packager*' || '' }}
+      - name: The packaged app runs its own ffmpeg
+        shell: bash
+        run: |
+          exe=$(find out -type f -ipath '*/resources/ffmpeg/ffmpeg*' -print -quit)
+          test -n "$exe"
+          "$exe" -version
+          "$exe" -v error -f lavfi -i testsrc -t 1 -c:v libx264 -pix_fmt yuv420p -f null -
       # Exercise the exact Forge package and installer payload, not just the Vite source app.
       - name: Windows packaged repeated-launch diagnostics
         if: runner.os == 'Windows'

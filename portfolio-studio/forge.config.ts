@@ -9,6 +9,8 @@ const mainAppEntitlements = join(__dirname, "scripts", "macos-adhoc-main-entitle
 const config: ForgeConfig = {
   packagerConfig: {
     executableName: "portfolio-studio",
+    // Copied to resources/ffmpeg/; `npm run ffmpeg` fills it.
+    extraResource: [join(__dirname, "vendor", "ffmpeg")],
     // Ad-hoc CI signing does not require a keychain identity. Never ship an unsealed bundle.
     // Developer ID distribution and notarization require separately provisioned credentials.
     osxSign: {

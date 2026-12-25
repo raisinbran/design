@@ -60,6 +60,21 @@ jobs:
         with:
           path: installers
           merge-multiple: true
+      # The installers carry a GPL ffmpeg, so its source goes out with them.
+      - name: FFmpeg source beside the installers
+        run: |
+          cd installers
+          for version in 6.1.1 7.0.2; do
+            curl -sSfL -o "ffmpeg-$version-source.tar.gz" \
+              "https://codeload.github.com/FFmpeg/FFmpeg/tar.gz/refs/tags/n$version"
+          done
+          curl -sSfL -o jellyfin-ffmpeg-8.1.3-2-source.tar.gz \
+            https://codeload.github.com/jellyfin/jellyfin-ffmpeg/tar.gz/refs/tags/v8.1.3-2
+          sha256sum -c <<EOF
+          7c1ebea95d815e49c1e60c7ee816410dec73a81b8ac002b276780d2f9048e598  ffmpeg-6.1.1-source.tar.gz
+          5eb46d18d664a0ccadf7b0adee03bd3b7fa72893d667f36c69e202a807e6d533  ffmpeg-7.0.2-source.tar.gz
+          f8fefe98e57cb02b884bc67b843712071b7c652822b86786fd64da7e015e4078  jellyfin-ffmpeg-8.1.3-2-source.tar.gz
+          EOF
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
