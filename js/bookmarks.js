@@ -1,5 +1,5 @@
-// The Home page's bookmark row: opens a project below it, keeps a slim bar in view and follows
-// Back. Without this script the bookmarks are links and the projects a plain accordion.
+// The Home page's bookmark row: opens a project below it, keeps a shorter copy of the row in view
+// (a line of names on phones and short screens) and follows Back. Without this script the bookmarks are links and the projects a plain accordion.
 (() => {
 "use strict";
 const row = document.querySelector(".bookmarks");
@@ -20,13 +20,15 @@ const current = document.createElement("button");
 current.type = "button";
 current.setAttribute("aria-expanded", "false");
 const list = document.createElement("div");
+list.className = "bookmark-list";
 for (const link of row.querySelectorAll("a.bookmark")) {
   const copy = document.createElement("a");
   copy.href = link.getAttribute("href");
   copy.textContent = link.querySelector(".bookmark-text").firstChild.textContent;
   list.append(copy);
 }
-bar.append(current, list);
+const strip = row.cloneNode(true);
+bar.append(strip, current, list);
 document.body.append(bar);
 
 const setOpen = open => {
@@ -42,7 +44,7 @@ function select(id) {
   const project = here(id);
   if (!project) return false;
   project.open = true;
-  for (const link of [...row.querySelectorAll("a"), ...list.children]) {
+  for (const link of [...row.querySelectorAll("a"), ...strip.querySelectorAll("a"), ...list.children]) {
     if (idOf(link) === id) link.setAttribute("aria-current", "true");
     else link.removeAttribute("aria-current");
   }
@@ -57,7 +59,10 @@ const navHeight = () => {
 };
 function update() {
   bar.style.top = navHeight() + "px";
-  bar.hidden = row.getBoundingClientRect().bottom > navHeight();
+  strip.style.width = row.offsetWidth + "px";
+  // The copy takes over once the row's lower edge reaches where the copy's would be.
+  bar.hidden = false;
+  bar.hidden = row.getBoundingClientRect().bottom > navHeight() + bar.offsetHeight;
   if (bar.hidden) setOpen(false);
   // Keeps a focused or linked element from landing behind the two bars.
   document.documentElement.style.scrollPaddingTop = navHeight() + (bar.hidden ? 0 : bar.offsetHeight) + 8 + "px";
@@ -65,7 +70,7 @@ function update() {
 addEventListener("scroll", update, { passive: true });
 addEventListener("resize", update, { passive: true });
 
-for (const container of [row, list]) {
+for (const container of [row, strip, list]) {
   container.addEventListener("click", event => {
     const link = event.target.closest("a");
     if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -74,7 +79,7 @@ for (const container of [row, list]) {
     event.preventDefault();
     setOpen(false);
     if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);
-    if (container === list) mount.scrollIntoView();
+    if (container !== row) mount.scrollIntoView();
     update();
   });
 }

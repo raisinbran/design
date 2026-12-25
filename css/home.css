@@ -88,6 +88,10 @@
   gap: 4px;
   height: clamp(300px, 52vh, 460px);
   margin-bottom: 32px;
+  /* Fills the gaps in the navigation bar's colour, with a thin stripe of it below. */
+  padding-bottom: 6px;
+  background: #f8f8f6;
+  border-bottom: 1px solid #dce1e2;
 }
 
 .bookmark {
@@ -224,6 +228,11 @@
 }
 
 /* With js/bookmarks.js, the row and the bar replace the project headers. */
+/* The script's scroll padding already clears both bars. */
+.has-bookmarks #pilot-projects {
+  scroll-margin-top: 0;
+}
+
 .has-bookmarks .bookmark-projects summary {
   display: none;
 }
@@ -276,14 +285,42 @@
   display: none;
 }
 
-.bookmark-bar > div {
-  display: flex;
+.bookmark-bar > .bookmarks {
+  height: clamp(160px, 25vh, 210px);
+  margin: 0 auto;
+  padding-block: 6px;
+  border: 0;
+}
+
+.bookmark-bar .bookmark-text {
+  gap: 2px;
+  font-size: 13px;
+}
+
+.bookmark-bar .bookmark small {
+  display: none;
+}
+
+@container (min-width: 141px) {
+  .bookmark-bar .bookmark-text {
+    padding: 24px 10px 8px;
+  }
+}
+
+@container (max-width: 140px) {
+  .bookmark-bar .bookmark-text {
+    padding: 6px 4px;
+  }
+}
+
+.bookmark-bar > .bookmark-list {
+  display: none;
   justify-content: center;
   gap: 4px;
   padding: 6px 12px;
 }
 
-.bookmark-bar a {
+.bookmark-list a {
   flex: 0 1 auto;
   overflow: hidden;
   padding: 8px 10px;
@@ -296,14 +333,24 @@
 }
 
 /* Archive and Photography stay readable; the project titles give way. */
-.bookmark-bar a:nth-last-child(-n+2) {
+.bookmark-list a:nth-last-child(-n+2) {
   flex-shrink: 0;
 }
 
-.bookmark-bar a[aria-current] {
+.bookmark-list a[aria-current] {
   flex-shrink: 0;
   color: #fff;
   background: #24333c;
+}
+
+@media (max-width: 720px), (max-height: 500px) {
+  .bookmark-bar > .bookmarks {
+    display: none;
+  }
+
+  .bookmark-bar > .bookmark-list {
+    display: flex;
+  }
 }
 
 @media (max-width: 720px) {
@@ -322,18 +369,18 @@
     content: " \25BE";
   }
 
-  .bookmark-bar > div {
+  .bookmark-bar > .bookmark-list {
     display: none;
     flex-direction: column;
     max-height: 70vh;
     overflow-y: auto;
   }
 
-  .bookmark-bar.is-open > div {
+  .bookmark-bar.is-open > .bookmark-list {
     display: flex;
   }
 
-  .bookmark-bar a {
+  .bookmark-list a {
     flex-shrink: 0;
     padding: 12px 10px;
   }
