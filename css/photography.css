@@ -182,21 +182,6 @@ body > main {
   transform: none;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .photography-page .photo-gallery .photo-tile:hover {
-    outline: none !important;
-    box-shadow: 0 7px 22px rgba(16,36,42,.24), 0 0 0 2px rgba(65,106,115,.18) !important;
-    transform: none !important;
-    filter: none !important;
-  }
-
-  .photography-page .photo-gallery .photo-tile:hover img {
-    transform: none !important;
-    filter: none !important;
-    opacity: 1 !important;
-  }
-}
-
 .photography-page .photo-gallery .photo-tile:focus-visible {
   outline: 3px solid #1c677c;
   outline-offset: 3px;
@@ -234,69 +219,11 @@ body > main {
 }
 
 :root {
-  --r38-body-font: Inter,"Segoe UI",Arial,sans-serif;
-  --r38-body-size: 16px;
-  --r38-title-size: clamp(36px,5vw,58px);
-  --r38-subtitle-size: clamp(15px,1.45vw,17px);
-}
-
-body.archive-2026,body.photography-page {
-  font-family: var(--r38-body-font);
-}
-
-body.photography-page .photo-intro {
-  padding-top: clamp(32px,4vw,52px) !important;
-  padding-bottom: clamp(22px,2.8vw,34px) !important;
-  margin-top: 0 !important;
-}
-
-body.photography-page .photo-intro h1 {
-  font-family: var(--r38-body-font) !important;
-  font-size: var(--r38-title-size) !important;
-  font-weight: 350 !important;
-  letter-spacing: -.025em !important;
-  line-height: 1.15 !important;
-  margin: 0 0 12px !important;
-}
-
-body.photography-page .photo-intro .photo-deck {
-  font-family: var(--r38-body-font) !important;
-  font-size: var(--r38-subtitle-size) !important;
-  font-weight: 400 !important;
-  letter-spacing: 0 !important;
-  line-height: 1.5 !important;
-  max-width: 740px;
-  margin-top: 0 !important;
-}
-
-:root {
   --site-prose-family: Inter, "Segoe UI", Arial, sans-serif;
-  --site-prose-size: 15px;
-  --site-prose-line-height: 1.5;
 }
 
 body.archive-2026, body.photography-page {
-  font-family: var(--site-prose-family) !important;
-}
-
-body.photography-page .photo-intro {
-  padding-top: clamp(32px,4vw,52px) !important;
-  padding-bottom: clamp(22px,2.8vw,34px) !important;
-}
-
-body.photography-page .photo-intro h1 {
-  font-family: var(--site-prose-family) !important;
-  font-weight: 350 !important;
-  font-size: clamp(36px,5vw,58px) !important;
-  letter-spacing: -.025em !important;
-  line-height: 1.15 !important;
-}
-
-body.photography-page .photo-intro .photo-deck {
-  font-family: var(--site-prose-family) !important;
-  font-size: 15px !important;
-  font-weight: 400 !important;
-  line-height: 1.5 !important;
+  font-family: var(--site-prose-family);
 }
 
 @media (max-width:680px) {

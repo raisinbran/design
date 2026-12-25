@@ -14,11 +14,18 @@ Condensed from the Photo-Mapper review standard and the Scribe review rules, whi
 
 ## Reviewing
 
-**Status.** The comment's first words are exactly `APPROVED`, `CONDITIONALLY APPROVED — CI PENDING` or `REJECTED`, then the full head SHA reviewed. Anything else ("looks good", "approved with notes") is not a status and authorizes nothing. Non-blocking notes go after the status, under their own heading, and never turn into blockers later. `CONDITIONALLY APPROVED — CI PENDING` is for a finished source review whose only open item is named checks still pending; once all CI passes at that head it counts as `APPROVED`, with no further review comment needed. Until then it is not merge-ready. A failed or cancelled check, a changed head or a later `REJECTED` voids it, except for a clean update merge, and it cannot cover missing evidence.
+**Status.** The comment's first words are exactly `APPROVED`, `APPROVED PENDING CHECKS` or `REJECTED`, then the full head SHA reviewed. Anything else ("looks good", "approved with notes", "conditionally approved") is not a status and authorizes nothing. Non-blocking notes go after the status, under their own heading, and never turn into blockers later.
+
+**Approved pending checks.** `APPROVED PENDING CHECKS <full head SHA>` is for a review finished while checks at that head are still queued or running. Do not use it if a check has already failed or been cancelled.
+
+- It counts as `APPROVED` once every check at that same SHA has passed, with no second review. Until then it approves nothing.
+- A check that fails or is cancelled voids it until that check passes at the same SHA.
+- Unfinished checks are the only condition allowed. An approval that depends on anything else, such as a fix, an answer or missing evidence, is not a status.
+- It applies to reviews posted after this rule is on `master`. Earlier conditional reviews stay invalid.
 
 **Posting.** Post it on the PR as a review with the `COMMENT` event, or failing that a PR comment, with the reviewed SHA as the commit ID where the API allows. Read the text back after writing it. A verdict in chat, a report or a file is not a review; if posting fails, report the review as unposted. Never withhold the comment because GitHub refused an Approve or Request changes event on your own PR. Never include private paths, credentials or attribution lines.
 
-**When.** Review after the PR's checks pass at that head. Green checks at an older head do not count. Reread the remote head, target and checks just before and just after posting; if the head changed, review the new delta before issuing a status.
+**When.** `APPROVED` is given only after the PR's checks have passed at that head. Green checks at an older head do not count. Reread the remote head, target and checks just before and just after posting; if the head changed, review the new delta before issuing a status.
 
 **Scope.** Review the whole PR: every changed file (deletions, renames, config, lockfiles, generated files, docs), plus callers, shared helpers and tests of changed code, and the claims in its body. Follow a user action through state changes, async completion and what the user sees afterward. Do not add scope to reach `APPROVED`: a missing feature, wider plan requirement, refactor or style preference outside the PR is an optional note or follow-up issue, not a blocker. A defect the PR introduces elsewhere, such as a broken caller, is in scope.
 
@@ -32,7 +39,7 @@ Condensed from the Photo-Mapper review standard and the Scribe review rules, whi
 
 ## Clean update merge keeps an approval
 
-An `APPROVED` status carries to a newer head without a new review when all of these hold, checked live by whoever reports the PR as ready:
+An `APPROVED` status carries to a newer head without a new review when all of these hold, checked live by whoever reports the PR as ready. An `APPROVED PENDING CHECKS` status carries only if every check had passed at the head it names; otherwise the new head needs a new review.
 
 1. Every commit added since the approved head is a merge of the PR's target branch into it (GitHub's Update branch), with no conflict resolved and nothing else changed.
 2. The PR still targets the same branch.
@@ -45,4 +52,4 @@ Anything else (a new commit, a conflict resolution, a retarget or a failed check
 
 ## Readiness
 
-A verdict is not merge readiness. Readiness is checked live and needs a current `APPROVED` at the current head (or carried by the section above), passing exact-head checks, an up-to-date branch and not a draft. When a PR is ready, state the merge type and whether to delete the branch. The "Status reporting rules" in `AGENTS.md` govern every status list.
+A verdict is not merge readiness. Readiness is checked live and needs a current `APPROVED` at the current head (or an `APPROVED PENDING CHECKS` whose checks have all passed at that SHA, or either carried by the section above), passing exact-head checks, an up-to-date branch and not a draft. When a PR is ready, state the merge type and whether to delete the branch. The "Status reporting rules" in `AGENTS.md` govern every status list.

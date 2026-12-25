@@ -7,7 +7,6 @@ On 2026-12-22 the agent and PR rules of `raisinbran/Photo-Mapper` and `raisinbra
 | Rule | Change | Reason |
 | --- | --- | --- |
 | Review standard | Condensed from about 33 KB to one page; kept authors' duties, statuses, scope, late-finding classes, re-review, owner overrule and clean update merge | Small PR. The Scribe review rules are the short form and agree with it. |
-| Conditional approval | Counts as `APPROVED` once all CI passes at its head, with no second review comment | Owner decision, 2026-12-23. Photo-Mapper's text asks the reviewer to post a new `APPROVED` |
 | Pre-review record | Dropped the "Lessons read" and "Admission (renderer call, handler, COMMANDS, capability)" items | No `review-lessons.md` exists here and the admission list is Tauri-specific. |
 | Opus for critical work | Examples changed to Electron main process, IPC, saves, deletes and packaging | Studio is Electron, not Tauri and Rust. |
 | Placeholder controls | Kept the greyed-out rule without the link to a design guide section | Photo-Mapper and Scribe both cite their own design guides, which do not apply here. |
