@@ -98,6 +98,7 @@
   color: #fff;
   background: #24333c;
   text-decoration: none;
+  container-type: inline-size;
 }
 
 .bookmark--first {
@@ -127,7 +128,6 @@
   background: linear-gradient(0deg, rgba(10, 18, 23, .82), rgba(10, 18, 23, 0));
   font-size: 17px;
   line-height: 1.25;
-  overflow-wrap: anywhere;
 }
 
 .bookmark small {
@@ -135,13 +135,16 @@
   opacity: .88;
 }
 
-.bookmark--archive .bookmark-text,
-.bookmark--photography .bookmark-text {
-  inset: 0;
-  justify-content: flex-end;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  padding: 14px 24px;
+/* A title turns sideways where its bookmark is too narrow to hold its longest word. */
+@container (max-width: 140px) {
+  .bookmark-text {
+    inset: 0;
+    justify-content: flex-end;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    padding: 14px 10px;
+    background: linear-gradient(180deg, rgba(10, 18, 23, .82), rgba(10, 18, 23, 0) 70%);
+  }
 }
 
 /* A list on phones: one row for each bookmark, the picture beside its title. */
@@ -167,9 +170,7 @@
     height: 64px;
   }
 
-  .bookmark-text,
-  .bookmark--archive .bookmark-text,
-  .bookmark--photography .bookmark-text {
+  .bookmark-text {
     position: static;
     writing-mode: horizontal-tb;
     transform: none;
