@@ -329,8 +329,48 @@ body.engineering-option-a {
   margin-top: 22px;
 }
 
-.project-media video::-webkit-media-controls {
+/* js/projects.js replaces the browser's controls with .media-toggle; without it they stay. */
+.project-media video:not([controls])::-webkit-media-controls {
   display: none !important;
+}
+
+.media-toggle {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(8,16,20,.62);
+  cursor: pointer;
+}
+
+.media-toggle:hover {
+  background: rgba(8,16,20,.85);
+}
+
+.media-toggle:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -5px;
+}
+
+.media-toggle::before {
+  content: "";
+  width: 12px;
+  height: 14px;
+  background: linear-gradient(90deg,currentColor 4px,transparent 4px 8px,currentColor 8px);
+}
+
+.media-toggle[data-paused]::before {
+  margin-left: 3px;
+  background: currentColor;
+  clip-path: polygon(0 0,100% 50%,0 100%);
 }
 
 @media (max-width:720px) {

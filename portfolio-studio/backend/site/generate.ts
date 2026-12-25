@@ -33,7 +33,7 @@ function engineeringProject(project: Engineering["projects"][number]): string {
     const content =
       media.kind === "image"
         ? image(media.src, media.alt)
-        : `<video muted autoplay loop playsinline preload="metadata"${poster}><source src="${escapeAttribute(media.src)}" type="video/mp4"></video>`;
+        : `<video controls muted loop playsinline preload="none"${poster}><source src="${escapeAttribute(media.src)}" type="video/mp4"></video>`;
     const variant = media.variant ? ` ${escapeAttribute(media.variant)}` : "";
     return `<figure class="project-media${variant}"${style}>${content}${figcaption(media.caption, media.credit)}</figure>`;
   });
