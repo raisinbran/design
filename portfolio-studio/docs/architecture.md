@@ -5,7 +5,7 @@ Portfolio Studio is one Electron app. The backend in `backend/` runs in the main
 ## Using the app
 
 1. In Settings, press Choose folder and pick the website folder, the one that holds `data/` and `index.html`. The app opens it at every launch.
-2. Edit Home, Photography, Engineering or Design, then press Save or Ctrl+S (Cmd+S on macOS). Preview opens the saved page in the default browser.
+2. Edit Home, Projects or Photography, then press Save or Ctrl+S (Cmd+S on macOS). Preview opens the saved page in the default browser.
 3. To add a photo, open the Photo Editor, press Import originals (several can be chosen at once), rotate, straighten and crop it, then fill in its name, description and tags and press Add to Photo Catalog. Edit Image in Photography reopens an added photo.
 4. To publish, commit and push in GitHub Desktop. The app never commits.
 5. After a pull or a discard in GitHub Desktop, press Reload.
@@ -38,14 +38,7 @@ To add a block type, change `HomeBlock` in `backend/catalogs/schema.ts`, `homeBl
 
 ## The project editor
 
-Engineering and Design share one project editor, `frontend/projects/ProjectsView.tsx`: the project list, the common fields and the media list. Each page's own view describes what differs, such as the Engineering body and the Design crop mode, so a new field for one page goes in that page's view. Both pages' projects have one shape in the schema, so a move between pages loses nothing; rules that apply to one page are checked by `place`.
-
-Design takes no videos today. To allow them, change all of these:
-
-- `backend/catalogs/schema.ts`: remove the image-only rule for the `archive` place.
-- `frontend/archive/ArchiveView.tsx`: set `videos` to true, and take `kind` from the file in `newMedia`.
-- `backend/storage/media.ts`: allow video for Design in `MEDIA_EXTENSIONS` and in the check in `importMedia`.
-- `backend/site/generate.ts` and the page's own script and styles: show the video.
+`frontend/projects/ProjectsView.tsx` lists every project under the page that shows it and edits the selected one; `frontend/projects/media.ts` holds the changes it makes. A project has the same fields in either place. Moving one changes `place`, repoints the Home cards that link to it and moves its files' page assignment in the Library.
 
 ## Unsaved edits and undo
 

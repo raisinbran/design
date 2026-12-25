@@ -12,8 +12,6 @@ interface LibraryPickerProps {
   taken: string[];
   /** Picks exactly one file, as when replacing a media path. */
   single?: boolean;
-  /** Design shows no video. */
-  images?: boolean;
   onClose: () => void;
   onPick: (sources: string[]) => void;
 }
@@ -24,7 +22,6 @@ export function LibraryPicker({
   opened,
   taken,
   single,
-  images,
   onClose,
   onPick,
 }: LibraryPickerProps) {
@@ -35,7 +32,6 @@ export function LibraryPicker({
   const items = (catalogs?.library.items ?? []).filter(
     (item) =>
       (!page || item.pages.includes(page)) &&
-      !(images && isVideo(item.src)) &&
       (!query ||
         item.src.toLowerCase().includes(query) ||
         (catalogs && descriptionOf(catalogs, item).toLowerCase().includes(query))),

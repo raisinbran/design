@@ -135,7 +135,7 @@ export function photoHandlers(
     async "media.import"(section, ownerId) {
       const choice = await dialog.showOpenDialog(window()!, {
         properties: ["openFile", "multiSelections"],
-        filters: [{ name: "Images and videos", extensions: MEDIA_EXTENSIONS[section] }],
+        filters: [{ name: "Images and videos", extensions: MEDIA_EXTENSIONS }],
       });
       if (choice.canceled) return ok(null);
       const settings = readSettings();

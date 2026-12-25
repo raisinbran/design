@@ -1,6 +1,7 @@
 import { DragDropProvider } from "@dnd-kit/react";
 import { isSortable, useSortable } from "@dnd-kit/react/sortable";
 import { ActionIcon, Badge, Group, Stack, Text, Tooltip } from "@mantine/core";
+import { Fragment } from "react";
 
 export interface Item {
   /** Unique within the list; also the drag id. */
@@ -10,6 +11,8 @@ export interface Item {
   badges?: { label: string; color: string }[];
   /** A locked item cannot be dragged. */
   locked?: boolean;
+  /** Shown above the row, where a group of rows starts. */
+  heading?: string;
 }
 
 interface ItemListProps {
@@ -32,14 +35,20 @@ export function ItemList({ items, selected, reorderable = true, onSelect, onMove
     >
       <Stack gap={0}>
         {items.map((item, index) => (
-          <Row
-            key={item.key}
-            item={item}
-            index={index}
-            draggable={reorderable && !item.locked}
-            selected={index === selected}
-            onSelect={() => onSelect(index)}
-          />
+          <Fragment key={item.key}>
+            {item.heading && (
+              <Text size="xs" fw={700} c="dimmed" tt="uppercase" mt="xs">
+                {item.heading}
+              </Text>
+            )}
+            <Row
+              item={item}
+              index={index}
+              draggable={reorderable && !item.locked}
+              selected={index === selected}
+              onSelect={() => onSelect(index)}
+            />
+          </Fragment>
         ))}
       </Stack>
     </DragDropProvider>

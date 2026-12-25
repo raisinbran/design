@@ -104,17 +104,12 @@ export const ProjectCatalog = z
   .strict()
   .superRefine(({ projects }, context) => {
     projects.forEach((project, index) => {
-      const problem = (message: string, ...path: (string | number)[]) =>
-        context.addIssue({ code: "custom", path: ["projects", index, ...path], message });
       if (projects.findIndex((other) => other.id === project.id) !== index)
-        problem("is used by another project", "id");
-      if (project.place !== "archive") return;
-      // The Design page requires a description and can't show video.
-      project.media.forEach((media, at) => {
-        if (media.alt.trim() === "") problem("description is required", "media", at, "alt");
-        if (media.kind !== "image")
-          problem("the Design page takes images only", "media", at, "kind");
-      });
+        context.addIssue({
+          code: "custom",
+          path: ["projects", index, "id"],
+          message: "is used by another project",
+        });
     });
   });
 

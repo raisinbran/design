@@ -3,81 +3,86 @@ import {
   Checkbox,
   Group,
   SegmentedControl,
+  Select,
   Stack,
   Text,
   TextInput,
   Title,
 } from "@mantine/core";
-import { useState, type ReactNode } from "react";
-import type { MediaSection } from "../../backend/api/api";
-import { describeSource, setAlt } from "../../shared/library";
+import { useState } from "react";
+import { describeSource, PLACE_PAGE, setAlt } from "../../shared/library";
 import { editCatalogs, useEditor } from "../app/editor";
 import { EditorColumns } from "../app/EditorColumns";
-import {
-  ItemList,
-  ReorderButtons,
-  moveItem,
-  newId,
-  removeItem,
-  shiftTarget,
-  type Item,
-} from "../app/ItemList";
+import { ItemList, ReorderButtons, moveItem, newId, removeItem } from "../app/ItemList";
 import { siteImage } from "../app/portfolio";
+import { RichText } from "../app/RichText";
 import { LibraryPicker } from "../media/LibraryPicker";
 import {
   addMedia,
+  grouped,
   mediaKeys,
+  moveProject,
+  newProject,
   replaceSource,
-  type MediaBase,
-  type MediaRules,
-  type ProjectBase,
+  shiftProject,
+  type Media,
+  type Place,
+  type Project,
 } from "./media";
 
-/** What one page adds to the shared project editor. */
-export interface ProjectPage<P, M> extends MediaRules<P, M> {
-  page: MediaSection;
-  contextHint: string;
-  altHint: string;
-  newProject: (id: string, title: string) => P;
-  badges?: (project: P) => Item["badges"];
-  /** The page's own project fields, shown between the cover and the media. */
-  projectFields: (project: P, edit: (values: Partial<P>) => void) => ReactNode;
-  /** The page's own media fields, shown after the shared ones. */
-  mediaFields?: (media: M, edit: (values: Partial<M>) => void) => ReactNode;
-  /** The stored position of a media item whose Position box is empty. */
-  emptyPosition: "" | undefined;
+const PLACE_HEADINGS: Record<Place, string> = {
+  main: "Main · Engineering page",
+  archive: "Archive · Design page",
+};
+
+const PROMINENCES = [
+  { value: "low", label: "Low" },
+  { value: "normal", label: "Normal" },
+  { value: "portraitBoost", label: "Portrait boost" },
+  { value: "featured", label: "Featured" },
+];
+
+interface ProjectsViewProps {
+  projects: Project[];
+  /** Tells the app which page Preview opens. */
+  onPlace: (place: Place) => void;
 }
 
-interface ProjectsViewProps<P, M> {
-  page: ProjectPage<P, M>;
-  projects: P[];
-  /** Every project's id, including the other page's, because ids are unique across both. */
-  takenIds: string[];
-  onEdit: (change: (projects: P[]) => P[]) => void;
-}
-
-/** The project list and editor that Engineering and Design share. */
-export function ProjectsView<M extends MediaBase, P extends ProjectBase<M>>({
-  page,
-  projects,
-  takenIds,
-  onEdit,
-}: ProjectsViewProps<P, M>) {
+/** One list of every project, grouped by the page that shows it, and the selected one's editor. */
+export function ProjectsView({ projects, onPlace }: ProjectsViewProps) {
   const [selected, setSelected] = useState(0);
   const [title, setTitle] = useState("");
-  const project = projects[selected];
+  const list = grouped(projects);
+  const project = list[selected];
+  const change = (next: (all: Project[]) => Project[]) =>
+    editCatalogs((catalogs) => ({
+      ...catalogs,
+      projects: { ...catalogs.projects, projects: next(grouped(catalogs.projects.projects)) },
+    }));
 
-  function addProject() {
-    const id = newId(title, takenIds);
-    onEdit((items) => [...items, page.newProject(id, title.trim())]);
-    setSelected(projects.length);
-    setTitle("");
+  function select(index: number, place: Place | undefined = list[index]?.place) {
+    setSelected(index);
+    if (place) onPlace(place);
   }
 
-  const move = (from: number, to: number) => {
-    onEdit((items) => moveItem(items, from, to));
-    setSelected(to);
-  };
+  function move(from: number, to: number, place: Place) {
+    editCatalogs((catalogs) => moveProject(catalogs, from, to, place));
+    select(to, place);
+  }
+
+  function addProject() {
+    const id = newId(
+      title,
+      projects.map((item) => item.id),
+    );
+    // A new project joins the group of the selected one, at its end.
+    const place = project?.place ?? "main";
+    const end = list.filter((item) => item.place === "main" || place === "archive").length;
+    const added = newProject(id, title.trim(), place);
+    change((all) => [...all.slice(0, end), added, ...all.slice(end)]);
+    select(end, place);
+    setTitle("");
+  }
 
   return (
     <EditorColumns
@@ -96,23 +101,25 @@ export function ProjectsView<M extends MediaBase, P extends ProjectBase<M>>({
             </Button>
             <ReorderButtons
               noun="project"
-              canMove={(direction) => shiftTarget(selected, projects.length, direction) !== null}
+              canMove={(direction) => shiftProject(list, selected, direction) !== null}
               onMove={(direction) => {
-                const next = shiftTarget(selected, projects.length, direction);
-                if (next !== null) move(selected, next);
+                const next = shiftProject(list, selected, direction);
+                if (next) move(selected, next.to, next.place);
               }}
             />
           </Group>
           <ItemList
-            items={projects.map((item) => ({
+            items={list.map((item, at) => ({
               key: item.id,
               label: item.title,
               image: item.cover && siteImage(item.cover),
-              badges: page.badges?.(item),
+              badges: item.visible ? [] : [{ label: "Unlisted", color: "gray" }],
+              heading: list[at - 1]?.place === item.place ? undefined : PLACE_HEADINGS[item.place],
             }))}
             selected={selected}
-            onSelect={setSelected}
-            onMove={move}
+            onSelect={select}
+            // A dragged row joins the group of the row it is dropped on.
+            onMove={(from, to) => move(from, to, list[to].place)}
           />
         </Stack>
       }
@@ -120,14 +127,18 @@ export function ProjectsView<M extends MediaBase, P extends ProjectBase<M>>({
         project && (
           <ProjectEditor
             key={project.id}
-            page={page}
             project={project}
-            onEdit={(change) =>
-              onEdit((items) => items.map((item, at) => (at === selected ? change(item) : item)))
+            onPlace={(place) => {
+              const mains = list.filter((item) => item.place === "main").length;
+              // The project moves to the edge of the other group nearest its old one.
+              move(selected, place === "archive" ? mains - 1 : mains, place);
+            }}
+            onEdit={(edit) =>
+              change((all) => all.map((item, at) => (at === selected ? edit(item) : item)))
             }
             onRemove={() => {
-              onEdit((items) => removeItem(items, selected));
-              setSelected(Math.max(0, selected - 1));
+              change((all) => removeItem(all, selected));
+              select(Math.max(0, selected - 1));
             }}
           />
         )
@@ -136,39 +147,33 @@ export function ProjectsView<M extends MediaBase, P extends ProjectBase<M>>({
   );
 }
 
-interface ProjectEditorProps<P, M> {
-  page: ProjectPage<P, M>;
-  project: P;
-  onEdit: (change: (project: P) => P) => void;
+interface ProjectEditorProps {
+  project: Project;
+  onPlace: (place: Place) => void;
+  onEdit: (change: (project: Project) => Project) => void;
   onRemove: () => void;
 }
 
-function ProjectEditor<M extends MediaBase, P extends ProjectBase<M>>({
-  page,
-  project,
-  onEdit,
-  onRemove,
-}: ProjectEditorProps<P, M>) {
+function ProjectEditor({ project, onPlace, onEdit, onRemove }: ProjectEditorProps) {
   const [selected, setSelected] = useState(0);
   const [importError, setImportError] = useState<string | null>(null);
   const [picking, setPicking] = useState<"add" | "replace" | null>(null);
-  const edit = (values: Partial<P> | Partial<ProjectBase<M>>) =>
-    onEdit((current) => ({ ...current, ...values }));
-  const editMedia = (change: (media: M[]) => M[]) =>
+  const edit = (values: Partial<Project>) => onEdit((current) => ({ ...current, ...values }));
+  const editMedia = (change: (media: Media[]) => Media[]) =>
     onEdit((current) => ({ ...current, media: change(current.media) }));
-  const editSelected = (change: (item: M) => M) =>
+  const editSelected = (change: (item: Media) => Media) =>
     editMedia((items) => items.map((item, at) => (at === selected ? change(item) : item)));
   const describe = (src: string) => describeSource(useEditor.getState().catalogs, src);
   const keys = mediaKeys(project.media);
   const media = project.media[selected];
 
   function add(sources: string[]) {
-    onEdit((current) => addMedia(page, current, sources, describe));
+    onEdit((current) => addMedia(current, sources, describe));
     setSelected(project.media.length);
   }
 
   async function importFiles() {
-    const result = await window.portfolio["media.import"](page.page, project.id);
+    const result = await window.portfolio["media.import"](PLACE_PAGE[project.place], project.id);
     if (!result.ok) return setImportError(result.error.message);
     setImportError(null);
     if (result.value?.length) add(result.value.map((item) => item.src));
@@ -179,6 +184,27 @@ function ProjectEditor<M extends MediaBase, P extends ProjectBase<M>>({
       <Text size="sm" c="dimmed">
         Page anchor: #{project.id}
       </Text>
+      <Group align="flex-end">
+        <Stack gap={4}>
+          <Text size="sm" fw={500}>
+            Place
+          </Text>
+          <SegmentedControl
+            data={[
+              { value: "main", label: "Main" },
+              { value: "archive", label: "Archive" },
+            ]}
+            value={project.place}
+            onChange={(place) => onPlace(place as Place)}
+          />
+        </Stack>
+        <Checkbox
+          label="Unlist"
+          description="Hidden from the page; the website's files stay public"
+          checked={!project.visible}
+          onChange={(event) => edit({ visible: !event.currentTarget.checked })}
+        />
+      </Group>
       <TextInput
         label="Title"
         value={project.title}
@@ -191,7 +217,7 @@ function ProjectEditor<M extends MediaBase, P extends ProjectBase<M>>({
       />
       <TextInput
         label="Context"
-        description={page.contextHint}
+        description="The line under the heading, such as the employer"
         value={project.context}
         onChange={(event) => edit({ context: event.currentTarget.value })}
       />
@@ -207,7 +233,21 @@ function ProjectEditor<M extends MediaBase, P extends ProjectBase<M>>({
         value={project.coverPosition}
         onChange={(event) => edit({ coverPosition: event.currentTarget.value })}
       />
-      {page.projectFields(project, edit)}
+      <Group>
+        <Checkbox
+          label="Expanded"
+          description="Open when the page loads"
+          checked={project.expanded}
+          onChange={(event) => edit({ expanded: event.currentTarget.checked })}
+        />
+        <Checkbox
+          label="Hero"
+          description="A taller header with a darker shade"
+          checked={project.hero}
+          onChange={(event) => edit({ hero: event.currentTarget.checked })}
+        />
+      </Group>
+      <RichText label="Body" value={project.bodyHtml} onChange={(bodyHtml) => edit({ bodyHtml })} />
       <Group justify="space-between">
         <Title order={5}>Media</Title>
         <Group gap="xs">
@@ -220,15 +260,14 @@ function ProjectEditor<M extends MediaBase, P extends ProjectBase<M>>({
         </Group>
       </Group>
       <LibraryPicker
-        page={page.page}
-        images={!page.videos}
+        page={PLACE_PAGE[project.place]}
         opened={picking !== null}
         single={picking === "replace"}
         taken={picking === "add" ? project.media.map((item) => item.src) : []}
         onClose={() => setPicking(null)}
         onPick={(sources) => {
           if (picking === "replace")
-            editSelected((item) => replaceSource(page, item, sources[0], describe(sources[0])));
+            editSelected((item) => replaceSource(item, sources[0], describe(sources[0])));
           else add(sources);
         }}
       />
@@ -240,6 +279,10 @@ function ProjectEditor<M extends MediaBase, P extends ProjectBase<M>>({
             key: keys[at],
             label: item.caption || item.src || "New media item",
             image: image && siteImage(image),
+            badges:
+              item.kind === "image" && !item.alt.trim()
+                ? [{ label: "No description", color: "yellow" }]
+                : [],
           };
         })}
         selected={selected}
@@ -251,7 +294,6 @@ function ProjectEditor<M extends MediaBase, P extends ProjectBase<M>>({
       />
       {media && (
         <MediaEditor
-          page={page}
           media={media}
           onReplace={() => setPicking("replace")}
           onChange={(values) => editSelected((item) => ({ ...item, ...values }))}
@@ -273,37 +315,28 @@ function ProjectEditor<M extends MediaBase, P extends ProjectBase<M>>({
   );
 }
 
-interface MediaEditorProps<P, M> {
-  page: ProjectPage<P, M>;
-  media: M;
-  onChange: (values: Partial<M> | Partial<MediaBase>) => void;
+interface MediaEditorProps {
+  media: Media;
+  onChange: (values: Partial<Media>) => void;
   onReplace: () => void;
   onRemove: () => void;
 }
 
-function MediaEditor<M extends MediaBase, P>({
-  page,
-  media,
-  onChange,
-  onReplace,
-  onRemove,
-}: MediaEditorProps<P, M>) {
+function MediaEditor({ media, onChange, onReplace, onRemove }: MediaEditorProps) {
   const video = media.kind === "video";
   return (
     <Stack gap="xs">
-      {page.videos && (
-        <SegmentedControl
-          data={[
-            { value: "image", label: "Image" },
-            { value: "video", label: "Video" },
-          ]}
-          value={media.kind}
-          // Images have no poster.
-          onChange={(kind) =>
-            onChange(kind === "image" ? { kind: "image", poster: undefined } : { kind: "video" })
-          }
-        />
-      )}
+      <SegmentedControl
+        data={[
+          { value: "image", label: "Image" },
+          { value: "video", label: "Video" },
+        ]}
+        value={media.kind}
+        // Images have no poster.
+        onChange={(kind) =>
+          onChange(kind === "image" ? { kind: "image", poster: undefined } : { kind: "video" })
+        }
+      />
       <Group align="flex-end" wrap="nowrap">
         <TextInput
           flex={1}
@@ -325,7 +358,7 @@ function MediaEditor<M extends MediaBase, P>({
       ) : (
         <TextInput
           label="Alt text"
-          description={page.altHint}
+          description="Read aloud by screen readers; the same on every page that uses this file"
           value={media.alt}
           onChange={(event) =>
             editCatalogs((catalogs) => setAlt(catalogs, media.src, event.currentTarget.value))
@@ -347,28 +380,36 @@ function MediaEditor<M extends MediaBase, P>({
         description="The point kept in view when the gallery crops the media item"
         placeholder="50% 50%"
         value={media.position ?? ""}
-        onChange={(event) =>
-          onChange({ position: event.currentTarget.value || page.emptyPosition })
+        onChange={(event) => onChange({ position: event.currentTarget.value || undefined })}
+      />
+      <Select
+        label="Prominence"
+        description="How much space the gallery gives the image"
+        data={PROMINENCES}
+        value={media.prominence ?? "normal"}
+        allowDeselect={false}
+        onChange={(value) => value && onChange({ prominence: value as Media["prominence"] })}
+      />
+      <Select
+        label="Crop mode"
+        data={[
+          { value: "natural", label: "Natural shape" },
+          { value: "square", label: "Square" },
+        ]}
+        value={media.cropMode ?? "natural"}
+        allowDeselect={false}
+        // The gallery reads the shape from displayRatio, so square sets 1 and natural clears it.
+        onChange={(value) =>
+          value === "square"
+            ? onChange({ cropMode: "square", displayRatio: 1 })
+            : onChange({ cropMode: "natural", displayRatio: null })
         }
       />
-      {page.mediaFields?.(media, onChange)}
       <Group>
         <Button color="red" variant="light" onClick={onRemove}>
           Remove from project
         </Button>
       </Group>
     </Stack>
-  );
-}
-
-/** Opens the project when the page loads; each page places it among its own checkboxes. */
-export function ExpandedCheckbox(props: { checked: boolean; onChange: (on: boolean) => void }) {
-  return (
-    <Checkbox
-      label="Expanded"
-      description="Open when the page loads"
-      checked={props.checked}
-      onChange={(event) => props.onChange(event.currentTarget.checked)}
-    />
   );
 }

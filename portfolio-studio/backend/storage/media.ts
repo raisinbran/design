@@ -8,11 +8,12 @@ const VIDEO = /\.(mp4|webm)$/i;
 const RESERVED_NAME = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
 const OWNER_ID = /^[A-Za-z][A-Za-z0-9_-]*$/;
 
-/** The file types the open dialog offers for a section; only Engineering takes video. */
-export const MEDIA_EXTENSIONS: Record<MediaSection, string[]> = {
-  engineering: ["jpg", "jpeg", "png", "webp", "tif", "tiff", "heic", "heif", "avif", "mp4", "webm"],
-  archive: ["jpg", "jpeg", "png", "webp", "tif", "tiff", "heic", "heif", "avif"],
-};
+/** The file types the open dialog offers for a project. */
+export const MEDIA_EXTENSIONS = [
+  ..."jpg jpeg png webp tif tiff heic heif avif".split(" "),
+  "mp4",
+  "webm",
+];
 
 /**
  * Puts each chosen file under the site, in `images/<owner>/` (re-encoded by `encode` with the same
@@ -30,7 +31,7 @@ export async function importMedia(
   if (!OWNER_ID.test(ownerId)) throw new Error(`"${ownerId}" is not a valid ${section} id`);
   // Check every file first, so a bad one late in the list does not leave earlier files behind.
   for (const file of files) {
-    if (!IMAGE.test(file) && !(VIDEO.test(file) && section === "engineering"))
+    if (!IMAGE.test(file) && !VIDEO.test(file))
       throw new Error(`${path.basename(file)} is not a file type this ${section} page can use`);
   }
   const imported: ImportedMedia[] = [];

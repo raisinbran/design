@@ -132,7 +132,8 @@ function Detail({ catalogs, item }: { catalogs: Catalogs; item: LibraryItem }) {
   const [tagging, setTagging] = useState(false);
   const [tags, setTags] = useState<string[]>([]);
   const [joinError, setJoinError] = useState<string | null>(null);
-  const needsDescription = inUse.some((page) => page !== "engineering");
+  // Project images may go without; the Projects list marks them "No description".
+  const needsDescription = inUse.some((page) => page !== "engineering" && page !== "archive");
   return (
     <Stack gap="sm" pl="xs" maw={640}>
       <Text fw={600}>{nameOf(item.src)}</Text>

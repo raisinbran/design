@@ -2,13 +2,14 @@ import { AppShell, Button, Group, Modal, Text } from "@mantine/core";
 import { useHotkeys } from "@mantine/hooks";
 import { useEffect, useState } from "react";
 import type { ApiError, PortfolioView, SitePage } from "../../backend/api/api";
-import { ArchiveView } from "../archive/ArchiveView";
-import { EngineeringView } from "../engineering/EngineeringView";
+import { PLACE_PAGE } from "../../shared/library";
 import { HomeView } from "../home/HomeView";
 import { PhotoEditor } from "../photo-editor/PhotoEditor";
 import { PhotographyView } from "../photography/PhotographyView";
 import { HelpView } from "../help/HelpView";
 import { MediaView } from "../media/MediaView";
+import type { Place } from "../projects/media";
+import { ProjectsView } from "../projects/ProjectsView";
 import { Settings } from "../settings/Settings";
 import { confirmDiscard, isDirty, loadView, redo, showSaved, undo, useEditor } from "./editor";
 import { call, runShowingErrors } from "./portfolio";
@@ -24,6 +25,7 @@ export function App() {
   const [section, setSection] = useState<Section>("settings");
   const [error, setError] = useState<Pick<ApiError, "message" | "problems"> | null>(null);
   const [saving, setSaving] = useState(false);
+  const [projectPlace, setProjectPlace] = useState<Place>("main");
   const [savedMessage, setSavedMessage] = useState(false);
   const [changedOutside, setChangedOutside] = useState<string | null>(null);
   const [editImage, setEditImage] = useState<{ photoKey: string } | null>(null);
@@ -33,6 +35,10 @@ export function App() {
     setSavedMessage(false);
     await runShowingErrors(action, (message) => setError({ message }));
   }
+
+  // The Projects section previews the page of the selected project.
+  const previewPage =
+    section === "projects" ? PLACE_PAGE[projectPlace] : isPage(section) ? section : null;
 
   function show(next: PortfolioView | null) {
     loadView(next);
@@ -87,8 +93,8 @@ export function App() {
             {view ? view.folder : "No portfolio folder"}
           </Text>
           <Group gap="xs" wrap="nowrap">
-            {isPage(section) && view && (
-              <Button variant="default" onClick={() => preview(section)}>
+            {previewPage && view && (
+              <Button variant="default" onClick={() => preview(previewPage)}>
                 Preview
               </Button>
             )}
@@ -120,8 +126,9 @@ export function App() {
             }}
           />
         )}
-        {catalogs && section === "engineering" && <EngineeringView catalog={catalogs.projects} />}
-        {catalogs && section === "archive" && <ArchiveView catalog={catalogs.projects} />}
+        {catalogs && section === "projects" && (
+          <ProjectsView projects={catalogs.projects.projects} onPlace={setProjectPlace} />
+        )}
         {catalogs && section === "media" && <MediaView catalogs={catalogs} />}
         {/* Hidden rather than unmounted, so switching sections keeps the photo being edited. */}
         {view && (
