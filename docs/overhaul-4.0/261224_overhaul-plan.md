@@ -9,7 +9,7 @@ This plan turns the [design record](261224_design-record.md) into a page structu
 - **Structure (decided 2026-12-24).** One main page. Newest projects are bookmarks on the left, an Archive bookmark sits at the far right, and Photography keeps its own page.
 - **Strongest objection.** Do not publish that page yet. Only one project newer than 2016 has any material, and the owner has decided that project must stay small. The structure can be built now, but it should go live only when at least two newer projects have real content.
 - **Data.** One list of projects, each with a `place` of `main` or `archive`. This works for every structure option, so it stays valid if the structure is ever reopened.
-- **Delivery.** Four pull requests go straight to `master` and do not change how the site looks. Six more go to a feature branch, which reaches `master` as one final pull request.
+- **Delivery.** Four pull requests go straight to `master` and keep today's page structure. The only visible change in them is a pause button on videos. Six more go to a feature branch, which reaches `master` as one final pull request.
 - **Do first.** One Caltrain video is 76 MB for 6 seconds and sits in the project that opens on page load.
 
 ## How to read this
@@ -29,8 +29,9 @@ This plan turns the [design record](261224_design-record.md) into a page structu
 
 ### Where the design record is out of date
 
-The record should be updated in its own change.
+The record should be updated in its own change. Until then, this plan is the current one on these points.
 
+- **Page structure.** Line 23 lists it as open, lines 88-90 say the owner has not decided it, and lines 97, 101 and 106 leave Photography's place open. The owner has since decided: one main page, on 2026-12-24 (section 1.1). Line 113, on what the home page should be, is answered by the same choice.
 - Lines 21 and 69 list PR 92 as open and the repository rename as still to do. Both are done: PR 92 is commit `3239e7e`, and the repository is now `raisinbran.github.io`.
 - Line 112 describes the prototype's phone behavior as a strip only. Photography now has the suggested slim bar with a list, while Engineering still has the strip (*Proto* `css/daylight.css:435-525` and `300-335`).
 
@@ -311,11 +312,11 @@ Sizes are **estimates** of changed code and tests, without moved data or generat
 
 ### 5.1 Straight to `master`
 
-The site looks the same after each of these.
+The page structure stays the same after each of these. Number 1 adds a pause button to every video. Numbers 2 to 4 change nothing a visitor can see.
 
 | # | Content | Size | Needs | Done when |
 |---|---|---|---|---|
-| 1 | **Video weight.** Re-encode the two large Caltrain clips. Load a project's video only when it opens. Add a pause control | About 80, plus 2 videos | The owner approves the new clips by eye | Opening Engineering downloads under 15 MB (a target, **judgment**). Closed projects download no video |
+| 1 | **Video weight.** Re-encode the two large Caltrain clips. Load a project's video only when it opens. Add a pause control | About 80, plus 2 videos | The owner approves the new clips by eye | The videos that open with Engineering total under 20 MB, down from 113 MB (a target, **judgment**). Closed projects download no video |
 | 2 | **One projects catalog.** The new file, the migration, and all code that reads the old two. Studio keeps its two screens for now | About 700, plus about 730 moved data lines | PR 91 merged | Pages are byte-identical. Every existing test passes |
 | 3 | **One project template.** Both pages use the same generated markup. Display size is written on each image | About 350 | 2 | Pages look the same at 1440 and 390 px, before and after |
 | 4 | **Projects section in Studio.** Grouped list, Place, Unlist for every project, updated manual and glossary | About 750 | 3 | A project with text and video moves to Archive and back with no change to the files |
