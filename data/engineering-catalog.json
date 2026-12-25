@@ -503,6 +503,48 @@
       "visible": true,
       "expanded": false,
       "hero": false
+    },
+    {
+      "id": "collapseLaxApm",
+      "title": "LAX APM",
+      "heading": "",
+      "context": "",
+      "bodyHtml": "<p class=\"card-text\"><strong>Placeholder.</strong> Material to come.</p>",
+      "cover": "",
+      "coverPosition": "50% 50%",
+      "media": [],
+      "visible": true,
+      "expanded": false,
+      "hero": false,
+      "placeholder": true
+    },
+    {
+      "id": "collapseSeaTacApm",
+      "title": "SeaTac APM",
+      "heading": "",
+      "context": "",
+      "bodyHtml": "<p class=\"card-text\"><strong>Placeholder.</strong> Material to come.</p>",
+      "cover": "",
+      "coverPosition": "50% 50%",
+      "media": [],
+      "visible": true,
+      "expanded": false,
+      "hero": false,
+      "placeholder": true
+    },
+    {
+      "id": "collapseChangiT5Apm",
+      "title": "Changi Airport Terminal 5 APM",
+      "heading": "",
+      "context": "",
+      "bodyHtml": "<p class=\"card-text\"><strong>Placeholder.</strong> Material to come.</p>",
+      "cover": "",
+      "coverPosition": "50% 50%",
+      "media": [],
+      "visible": true,
+      "expanded": false,
+      "hero": false,
+      "placeholder": true
     }
   ]
 }

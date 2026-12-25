@@ -86,6 +86,8 @@ const EngineeringProject = z
     slicePosition: position.optional(),
     /** Shown in the slice instead of the cover, for a cover too short to fill one. */
     sliceImage: z.string().optional(),
+    /** A newer project that has no material yet. Its slice comes first and carries no picture or year. */
+    placeholder: z.boolean().optional(),
     media: z.array(EngineeringMedia),
     visible: z.boolean(),
     expanded: z.boolean(),

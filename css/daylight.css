@@ -15,11 +15,7 @@
   background: var(--sky);
 }
 
-/* Only Engineering changes color in steps, so only it needs a fade. */
-:root:has(.slices) {
-  transition: --sky .4s linear;
-}
-
+/* Only Engineering's marker moves in steps, so only it needs a glide. */
 :root:has(.slices) .daylight-bar i {
   transition: left .4s linear;
 }
@@ -162,11 +158,11 @@ html body .site-section-intro > .site-section-description {
 
 /* Engineering slices */
 .slices {
+  --full: max(260px, min(44vh, 420px));
   position: relative;
   display: flex;
   gap: 4px;
-  height: min(44vh, 420px);
-  min-height: 260px;
+  height: var(--full);
   margin-bottom: 28px;
 }
 
@@ -240,9 +236,29 @@ html body .site-section-intro > .site-section-description {
   transition: filter .5s;
 }
 
+/* A slice too narrow for its title turns the title sideways, like the spine of a book. */
+.slice {
+  container-type: inline-size;
+}
+
+@container (max-width: 120px) {
+  .slices:not([data-compact]) .slice-text {
+    top: 0;
+    padding: 14px 10px;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    background: linear-gradient(180deg, rgba(8, 6, 14, .92), rgba(8, 6, 14, .4));
+  }
+}
+
 /* Older work is dimmed until it is pointed at or selected. */
 .slice-group .slice:not([aria-current], :focus-visible) .slice-cover {
   filter: brightness(.6) saturate(.5);
+}
+
+/* A project with no material yet: stripes where its picture will go. */
+.slice[data-placeholder] .slice-cover {
+  background: repeating-linear-gradient(135deg, #55525f 0 12px, #615e6b 12px 24px);
 }
 
 .slice-text {
@@ -284,7 +300,8 @@ html body .site-section-intro > .site-section-description {
 /* Seven slices do not fit side by side here, so they become a strip that swipes sideways. */
 @media (max-width: 1023px) {
   .slices {
-    height: min(38vh, 320px);
+    /* Small viewport units, so a phone's address bar sliding away does not resize the slices. */
+    --full: min(38svh, 320px);
     overflow-x: auto;
     scroll-snap-type: x proximity;
     -webkit-overflow-scrolling: touch;
@@ -317,8 +334,91 @@ html body .site-section-intro > .site-section-description {
   }
 }
 
+/* The slices stick under the navigation bar and lose height as the page scrolls, down to a thin strip.
+   js/daylight.js sets --dock-top (the navigation bar's height) and --past (how far past the slices'
+   place the page has scrolled). Height plus bottom margin stays the same, so nothing below jumps. */
+[data-slices] .slices {
+  --h: clamp(48px, calc(var(--full) - var(--past, 0px)), var(--full));
+  position: sticky;
+  top: var(--dock-top, 0px);
+  z-index: 1040;
+  height: var(--h);
+  margin-bottom: calc(28px + var(--full) - var(--h));
+  background: #f8f8f6;
+  overflow-anchor: none;
+}
+
+[data-slices] .slices[data-stuck] {
+  box-shadow: 0 4px 12px rgba(8, 6, 14, .22);
+}
+
+[data-slices] .project {
+  scroll-margin-top: var(--landing, 0px);
+}
+
+/* The strip is always in view. Without this, focusing it scrolls the page to clear the padding that
+   css/site.css keeps for the navigation bar. */
+html:has(.slices:focus-within) {
+  scroll-padding-top: 0;
+}
+
+/* Opened again, the slices cover the project instead of pushing it down. */
+[data-slices] .slices[data-open] {
+  --h: var(--full);
+}
+
+[data-slices] .slices[data-ease] {
+  transition: height .22s ease, margin-bottom .22s ease;
+}
+
+/* A scrollbar would cover a third of the strip. */
+.slices[data-compact] {
+  scrollbar-width: none;
+}
+
+.slices[data-compact] .slice-band {
+  display: none;
+}
+
+.slices[data-compact] .slice-text {
+  top: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  background: rgba(8, 6, 14, .62);
+  /* Hides the year, which is bare text beside the title. */
+  font-size: 0;
+}
+
+.slices[data-compact] .slice b,
+.slices[data-compact] > .slice b {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 12px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.slices[data-compact] .slice[aria-current] .slice-text {
+  background: rgba(8, 6, 14, .55);
+  box-shadow: inset 0 -4px 0 #fff;
+  text-shadow: 0 0 4px #000, 0 0 4px #000;
+}
+
+@media (max-width: 1023px) {
+  .slices[data-compact] .slice,
+  .slices[data-compact] .slice-group .slice {
+    width: 130px;
+  }
+
+  .slices[data-compact] .slice[aria-current],
+  .slices[data-compact] .slice-group .slice[aria-current] {
+    width: 200px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  :root:has(.slices),
+  [data-slices] .slices[data-ease],
   :root:has(.slices) .daylight-bar i,
   .slice,
   .slice-cover {

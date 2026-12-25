@@ -1,5 +1,6 @@
-/* Daylight to night theme for Engineering and Photography. Sets the page color from a tone, 0 (day) to
-   1 (night): the selected project's on Engineering, the scroll position on Photography. */
+/* Daylight to night theme for Engineering and Photography. A tone runs from 0 (day) to 1 (night).
+   Photography's page color follows the scroll position. Engineering's page stays on the day color:
+   only the project's label and the position marker show its tone. */
 (() => {
   "use strict";
   // Day, gold, grape, night: the same stops as the bar in css/daylight.css.
@@ -38,8 +39,6 @@
   if (nav) {
     // Without this script the projects stay a plain accordion under the slices.
     root.dataset.slices = "";
-    // To compare: engineeringdesign.html?light keeps the page on the day color.
-    const staysLight = new URLSearchParams(location.search).has("light");
     const slices = [...nav.querySelectorAll(".slice")];
     const behavior = () =>
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
@@ -57,24 +56,108 @@
       slices.forEach(other => other.removeAttribute("aria-current"));
       slice.setAttribute("aria-current", "true");
       const tone = Number(slice.dataset.tone);
-      setTone(tone, staysLight ? 0 : tone);
-      // On narrow screens the slices are a sideways strip, so keep the selected one in view.
-      nav.scrollTo({ left: slice.offsetLeft - 16, behavior: behavior() });
+      setTone(tone, 0);
+      keepInView(slice);
     };
-    // Opens the project; js/projects.js then closes the others. The page moves so that the slices and
-    // the start of the project are both on screen.
+    // On narrow screens the slices are a sideways strip, so keep the selected one in view.
+    const keepInView = slice => nav.scrollTo({ left: slice.offsetLeft - 16, behavior: behavior() });
+    const current = () => nav.querySelector("[aria-current]");
+
+    // The slices stick under the navigation bar and shrink to a thin strip as the page scrolls. The
+    // strip opens to full height for a mouse over it, keyboard focus, or a first tap.
+    const STRIP = 48;
+    const GAP = 28;
+    // Stays where the slices sit in the page, however far the slices themselves have stuck.
+    const anchor = document.createElement("div");
+    nav.before(anchor);
+    let covered = 0;
+    let past = 0;
+    let openedAt = 0;
+    let hover = 0;
+    let ease = 0;
+    let pointer = "";
+    // Set after a choice, so the strip does not reopen under a pointer that has not left it.
+    let held = false;
+    const fullHeight = () => nav.offsetHeight + parseFloat(getComputedStyle(nav).marginBottom) - GAP;
+    const dock = () => {
+      const bar = document.querySelector(".site-nav-2026");
+      covered = getComputedStyle(bar).position === "sticky" ? bar.offsetHeight : 0;
+      past = Math.max(0, covered - anchor.getBoundingClientRect().top);
+      nav.style.setProperty("--dock-top", `${covered}px`);
+      nav.style.setProperty("--past", `${past}px`);
+      // The browser makes its own jump to a linked project. This margin makes it land with the full
+      // slices above the project, where show() goes too.
+      const padding = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+      root.style.setProperty("--landing", `${covered + fullHeight() + GAP - padding}px`);
+      const compact = !("open" in nav.dataset) && fullHeight() - past < 150;
+      const changed = compact !== "compact" in nav.dataset;
+      nav.toggleAttribute("data-stuck", past > 0);
+      nav.toggleAttribute("data-compact", compact);
+      if (changed && current()) keepInView(current());
+    };
+    const setOpen = (open, target = current()) => {
+      clearTimeout(hover);
+      if (open === "open" in nav.dataset || (open && !past)) return;
+      nav.dataset.ease = "";
+      clearTimeout(ease);
+      ease = setTimeout(() => delete nav.dataset.ease, 260);
+      nav.toggleAttribute("data-open", open);
+      openedAt = window.scrollY;
+      dock();
+      if (target) keepInView(target);
+    };
+    nav.addEventListener("pointerenter", event => {
+      if (event.pointerType !== "mouse" || held) return;
+      // A short wait, so a pointer on its way to the navigation bar does not open the strip.
+      hover = setTimeout(() => setOpen(true), 120);
+    });
+    nav.addEventListener("pointerleave", event => {
+      if (event.pointerType !== "mouse") return;
+      held = false;
+      setOpen(false);
+    });
+    nav.addEventListener("pointerdown", event => { pointer = event.pointerType; });
+    nav.addEventListener("keydown", () => { pointer = ""; });
+    nav.addEventListener("focusin", event => {
+      if (event.target.matches(":focus-visible")) setOpen(true, event.target);
+    });
+    nav.addEventListener("focusout", event => {
+      if (!nav.contains(event.relatedTarget)) setOpen(false);
+    });
+    document.addEventListener("pointerdown", event => {
+      if (!nav.contains(event.target)) setOpen(false);
+    });
+    nav.addEventListener("keydown", event => {
+      if (event.key === "Escape") setOpen(false);
+    });
+    window.addEventListener("scroll", () => {
+      if ("open" in nav.dataset && Math.abs(window.scrollY - openedAt) > 40) setOpen(false);
+      else dock();
+    }, { passive: true });
+    window.addEventListener("resize", dock, { passive: true });
+    // Opens the project; js/projects.js then closes the others. The page moves to the start of the
+    // project, below the full slices near the top of the page and below the thin strip further down.
     const show = slice => {
       document.getElementById(slice.hash.slice(1)).open = true;
-      const bar = document.querySelector(".site-nav-2026");
-      const covered = getComputedStyle(bar).position === "sticky" ? bar.offsetHeight : 0;
-      const top = window.scrollY + nav.getBoundingClientRect().top - covered;
-      window.scrollTo({ top, behavior: behavior() });
+      dock();
+      const shrink = fullHeight() - STRIP;
+      const top = window.scrollY + anchor.getBoundingClientRect().top - covered;
+      window.scrollTo({ top: past > shrink / 2 ? top + shrink : top, behavior: behavior() });
     };
 
     const first = linked() || nav.querySelector("[aria-current]") || slices[0];
     if (first) select(first);
+    dock();
     document.addEventListener("DOMContentLoaded", () => {
-      if (linked()) show(linked());
+      dock();
+      if (linked()) {
+        // The first project is open in the HTML. Close it now: js/projects.js hears that opening late,
+        // and would close the linked project in its place.
+        for (const project of document.querySelectorAll(".project[open]")) {
+          if (project.id !== linked().hash.slice(1)) project.open = false;
+        }
+        show(linked());
+      }
       else if (first) document.getElementById(first.hash.slice(1)).open = true;
     });
     window.addEventListener("hashchange", () => linked() && show(linked()));
@@ -83,7 +166,14 @@
       const slice = event.target.closest(".slice");
       if (!slice || event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
+      // A finger cannot hover: the first tap on the strip opens it, and the next one picks.
+      if (pointer && pointer !== "mouse" && "compact" in nav.dataset) {
+        setOpen(true, slice);
+        return;
+      }
+      held = pointer === "mouse";
       show(slice);
+      setOpen(false, slice);
       // Browsers can refuse this for a page opened straight from a folder.
       if (location.protocol !== "file:") history.replaceState(null, "", slice.hash);
     });

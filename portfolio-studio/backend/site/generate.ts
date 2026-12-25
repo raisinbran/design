@@ -81,25 +81,32 @@ function engineeringSlices(projects: Engineering["projects"]): string {
   // A project without a Year line sorts last and joins the older group.
   const dated = projects
     .map((project) => ({ project, years: projectYears(project) }))
-    .sort((a, b) => (b.years?.last ?? 0) - (a.years?.last ?? 0));
+    .sort(
+      (a, b) =>
+        Number(b.project.placeholder ?? false) - Number(a.project.placeholder ?? false) ||
+        (b.years?.last ?? 0) - (a.years?.last ?? 0),
+    );
   const slice = ({ project, years }: (typeof dated)[number], band = "") => {
     const cover = `background-image: url('${project.sliceImage ?? project.cover}'); background-position: ${project.slicePosition ?? project.coverPosition}`;
+    // A placeholder has no picture; css/daylight.css stripes it.
+    const picture = project.placeholder ? "" : ` style="${escapeAttribute(cover)}"`;
     return (
-      `<a class="slice" href="#${project.id}" data-tone="${yearTone(years?.last ?? 0).toFixed(3)}"${project.expanded ? ' aria-current="true"' : ""} draggable="false">` +
-      `<span class="slice-cover" style="${escapeAttribute(cover)}" aria-hidden="true"></span>${band}` +
+      `<a class="slice" href="#${project.id}" data-tone="${(project.placeholder ? 0 : yearTone(years?.last ?? 0)).toFixed(3)}"${project.placeholder ? " data-placeholder" : ""}${project.expanded ? ' aria-current="true"' : ""} draggable="false">` +
+      `<span class="slice-cover"${picture} aria-hidden="true"></span>${band}` +
       `<span class="slice-text"><b>${escapeText(project.title)}</b>${years && !band ? escapeText(years.label) : ""}</span></a>`
     );
   };
-  const isRecent = ({ years }: (typeof dated)[number]) =>
-    years !== null && years.last >= FIRST_RECENT_YEAR;
+  const isRecent = ({ project, years }: (typeof dated)[number]) =>
+    project.placeholder === true || (years !== null && years.last >= FIRST_RECENT_YEAR);
   const older = dated.filter((entry) => !isRecent(entry));
   const name = `Before ${FIRST_RECENT_YEAR}`;
   const count = `${older.length} ${older.length === 1 ? "project" : "projects"}`;
   return [
     `<nav class="slices" aria-label="Projects, newest first">`,
-    ...dated
-      .filter(isRecent)
-      .map((entry) => slice(entry, `<span class="slice-band">${entry.years?.label}</span>`)),
+    ...dated.filter(isRecent).map((entry) => {
+      const label = entry.project.placeholder ? "Placeholder" : entry.years?.label;
+      return slice(entry, `<span class="slice-band">${label}</span>`);
+    }),
     ...(older.length
       ? [
           `<div class="slice-group" role="group" aria-label="${name}, ${count}">`,
