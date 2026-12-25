@@ -11,7 +11,7 @@ export const MANUAL: ManualSection[] = [
     title: "Overview",
     text: [
       "Portfolio Studio edits the website in your website folder. It writes files only: to publish, commit and push in GitHub Desktop. The app never commits.",
-      "The sidebar has the three site pages (Photography, Engineering, Design), then the Library and the Photo Editor. Settings and Help are the two icons at the bottom.",
+      "The sidebar has the site pages (Home, Photography, Engineering, Design), then the Library and the Photo Editor. Settings and Help are the two icons at the bottom.",
     ],
   },
   {
@@ -21,6 +21,18 @@ export const MANUAL: ManualSection[] = [
       "In Settings, press Choose folder and pick the website folder, the one that holds data and index.html. The app opens it at every launch.",
       "Edits stay unsaved until you press Save. Preview opens the saved page in your default browser. After a pull or a discard in GitHub Desktop, press Reload, which also drops unsaved edits.",
       "If a file changed outside the app since you loaded it, Save stops and asks you to Reload.",
+    ],
+  },
+  {
+    id: "home",
+    title: "Home",
+    text: [
+      "The home page is a list of blocks, shown on the site in list order. The intro (title and tagline) always comes first. Choose Image block or Cards block and press Add; drag a block or use the up and down buttons to reorder.",
+      "- Live preview shows your unsaved edits as Save would write them, at a desktop or a phone width. It leaves out the menu, the footer and the cross-fade.",
+      "- Image block: one wide image. Replace from library swaps it; Position is the point kept in view when the page crops it.",
+      "- Cards block: a row of cards. Each has a title, a context line and the page or project it opens. Its images are either ones you choose or the first photos listed in Photography.",
+      "- Cross-fade fades through a card's images on the site. A card with chosen images needs at least one before you can save.",
+      "Images come from the Library, whichever page they are assigned to. To use a new one, add it with the Photo Editor or Import files first.",
     ],
   },
   {

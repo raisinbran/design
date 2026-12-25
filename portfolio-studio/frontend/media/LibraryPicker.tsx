@@ -5,8 +5,8 @@ import { useEditor } from "../app/editor";
 import { siteImage } from "../app/portfolio";
 
 interface LibraryPickerProps {
-  /** The page whose assigned files are listed. */
-  page: Page;
+  /** Lists only the files assigned to this page. Home leaves it out, because it features files of every page. */
+  page?: Page;
   opened: boolean;
   /** Files already in the project, shown dimmed and not selectable. */
   taken: string[];
@@ -34,7 +34,7 @@ export function LibraryPicker({
   const query = search.trim().toLowerCase();
   const items = (catalogs?.library.items ?? []).filter(
     (item) =>
-      item.pages.includes(page) &&
+      (!page || item.pages.includes(page)) &&
       !(images && isVideo(item.src)) &&
       (!query ||
         item.src.toLowerCase().includes(query) ||
@@ -66,7 +66,7 @@ export function LibraryPicker({
                 active={on}
                 disabled={used}
                 label={item.src.slice(item.src.lastIndexOf("/") + 1)}
-                description={used ? "Already in this project" : item.src}
+                description={used ? "Already added" : item.src}
                 leftSection={
                   isVideo(item.src) ? (
                     <Text size="xs">Video</Text>
@@ -88,7 +88,9 @@ export function LibraryPicker({
           })}
           {items.length === 0 && (
             <Text size="sm" c="dimmed">
-              No files are assigned to this page. Tick the page for a file in the Library.
+              {page
+                ? "No files are assigned to this page. Tick the page for a file in the Library."
+                : "No files match."}
             </Text>
           )}
         </Stack>

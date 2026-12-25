@@ -47,7 +47,9 @@ export interface PortfolioApi {
    */
   "media.import"(section: MediaSection, ownerId: string): R<ImportedMedia[] | null>;
   /** Opens the saved page in the default browser. */
-  "site.open"(page: Page): R<null>;
+  "site.open"(page: SitePage): R<null>;
+  /** The home page these unsaved catalogs would make, written nowhere. */
+  "home.preview"(home: Catalogs["home"], photography: Catalogs["photography"]): R<HomePreview>;
   "settings.get"(): R<AppSettings>;
   /** Changes the image settings; only "Choose folder" changes the folder. */
   "settings.set"(settings: ImageSettings): R<AppSettings>;
@@ -85,7 +87,15 @@ export interface PortfolioView {
   catalogs: Catalogs;
 }
 
+/** The pages a photo can be added to. */
 export type Page = "photography" | "engineering" | "archive";
+export type SitePage = Page | "home";
+
+export interface HomePreview {
+  html: string;
+  /** The page's stylesheets, in order. */
+  styles: string;
+}
 
 export interface PhotoAppearance {
   rgb: [number, number, number];

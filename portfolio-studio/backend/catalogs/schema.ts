@@ -150,7 +150,7 @@ const HomeEntry = z
       z
         .object({
           type: z.literal("fixed"),
-          images: z.array(z.string().min(1)).min(1),
+          images: z.array(z.string().min(1)).min(1, "add at least one image"),
           /** The crop position of every image in the card. */
           position,
           /** Cross-fades through the images while the card is on screen. */

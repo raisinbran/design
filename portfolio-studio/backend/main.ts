@@ -4,10 +4,11 @@ import { existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import sharp from "sharp";
-import type { Page, PortfolioApi, PortfolioView, Result } from "./api/api";
+import type { PortfolioApi, PortfolioView, Result, SitePage } from "./api/api";
 import { photoHandlers, previewResponse } from "./imaging/photos";
 import { METHODS } from "./ipc";
 import { readSettings, writeSettings } from "./settings";
+import { homePreview } from "./site/preview";
 import { resolveSiteImage } from "./storage/images";
 import { loadPortfolio, savePortfolio } from "./storage/portfolio";
 import { openRememberedWindow } from "./window";
@@ -15,7 +16,8 @@ import { openRememberedWindow } from "./window";
 const PRELOAD = path.join(__dirname, "preload.cjs");
 let mainWindow: BrowserWindow | null = null;
 
-const PAGE_FILES: Record<Page, string> = {
+const PAGE_FILES: Record<SitePage, string> = {
+  home: "index.html",
   photography: "photography.html",
   engineering: "engineeringdesign.html",
   archive: "creativedesign.html",
@@ -53,6 +55,9 @@ const handlers: PortfolioApi = {
   async "site.open"(page) {
     await shell.openExternal(pathToFileURL(path.join(openFolder(), PAGE_FILES[page])).href);
     return ok(null);
+  },
+  async "home.preview"(home, photography) {
+    return ok(await homePreview(openFolder(), home, photography));
   },
   async "settings.get"() {
     return ok(readSettings());
