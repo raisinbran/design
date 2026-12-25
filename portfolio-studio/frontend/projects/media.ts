@@ -24,6 +24,7 @@ export interface MediaBase {
   /** Only on a page that takes videos. */
   kind?: "image" | "video";
   poster?: string;
+  variant?: string;
 }
 
 /** What every project has, on any page. */
@@ -64,7 +65,7 @@ export function addMedia<M extends MediaBase, P extends ProjectBase<M>>(
   return { ...added, cover: sources.find((src) => !isVideo(src)) ?? "" };
 }
 
-/** Points a media item at another file and keeps its caption, credit and position. */
+/** Points a media item at another file; keeps its caption, credit and position, not its crop class. */
 export function replaceSource<M extends MediaBase>(
   rules: Pick<MediaRules<never, M>, "videos">,
   item: M,
@@ -72,7 +73,14 @@ export function replaceSource<M extends MediaBase>(
   alt: string,
 ): M {
   if (!rules.videos) return { ...item, src, alt };
-  return { ...item, src, alt, kind: isVideo(src) ? "video" : "image", poster: undefined };
+  return {
+    ...item,
+    src,
+    alt,
+    kind: isVideo(src) ? "video" : "image",
+    poster: undefined,
+    variant: undefined,
+  };
 }
 
 /** One key per row: the path, numbered because a project may use a file twice. */

@@ -68,14 +68,16 @@
           "src": "images/Filtran/160714 AAM check valve 2_edit.jpg",
           "alt": "",
           "caption": "Metal spring-loaded check valve",
-          "credit": "American Axle & Manufacturing"
+          "credit": "American Axle & Manufacturing",
+          "variant": "media-r54-valve-two"
         },
         {
           "kind": "image",
           "src": "images/Filtran/160714 AAM check valve 1 crop.JPG",
           "alt": "",
           "caption": "Plastic check valve \"prior art\"",
-          "credit": "American Axle & Manufacturing"
+          "credit": "American Axle & Manufacturing",
+          "variant": "media-r54-valve-one"
         },
         {
           "kind": "image",
@@ -213,7 +215,8 @@
           "alt": "",
           "caption": "Mockup",
           "credit": "",
-          "position": "65% 100%"
+          "position": "65% 100%",
+          "variant": "media-r54-ubertato"
         },
         {
           "kind": "image",
