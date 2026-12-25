@@ -1,6 +1,6 @@
 # Overhaul 4.0: plan
 
-Date: 2026-12-24. Status: **proposal, waiting for independent review. The owner has chosen one main page; the other decisions in section 6 are open.** It contains no code and changes no other file.
+Date: 2026-12-24. Status: **proposal, waiting for independent review. The owner has chosen one main page and accepted the smaller Caltrain clips; the other decisions in section 6 are open.** It contains no code and changes no other file.
 
 This plan turns the [design record](261224_design-record.md) into a page structure, a data model, Studio screens and a set of pull requests. Where the record says something is open, it stays open here: each gets options, a recommendation, and what would change that recommendation.
 
@@ -9,7 +9,8 @@ This plan turns the [design record](261224_design-record.md) into a page structu
 - **Structure (decided 2026-12-24).** One main page. Newest projects are bookmarks on the left, an Archive bookmark sits at the far right, and Photography keeps its own page.
 - **Strongest objection.** Do not publish that page yet. Only one project newer than 2016 has any material, and the owner has decided that project must stay small. The structure can be built now, but it should go live only when at least two newer projects have real content.
 - **Data.** One list of projects, each with a `place` of `main` or `archive`. This works for every structure option, so it stays valid if the structure is ever reopened.
-- **Delivery.** Four pull requests go straight to `master` and keep today's page structure. The only visible change in them is a pause button on videos. Six more go to a feature branch, which reaches `master` as one final pull request.
+- **Delivery.** Five pull requests go straight to `master` and keep today's page structure. The only visible change in them is a pause button on videos. Six more go to a feature branch, which reaches `master` as one final pull request.
+- **Videos.** Studio gets a built-in step that makes videos smaller with one fixed setting, and the owner approves each result (section 3.1).
 - **Do first.** One Caltrain video is 76 MB for 6 seconds and sits in the project that opens on page load.
 
 ## How to read this
@@ -18,13 +19,14 @@ This plan turns the [design record](261224_design-record.md) into a page structu
 - **Judgment** marks an opinion that no cited source supports. **Estimate** marks a size that has not been measured.
 - File references such as `generate.ts:132` are to `master` at `8bf042d`. *Proto* means `proto/daylight-theme` at `acda512`. *PR 91* means that branch at `89117c1`.
 - Paths under `portfolio-studio/` are shortened: `schema.ts`, `generate.ts`, `portfolio.ts` and `library.ts` are `backend/catalogs/schema.ts`, `backend/site/generate.ts`, `backend/storage/portfolio.ts` and `shared/library.ts`.
-- **[W1]** to **[W7]** are web sources, listed at the end.
+- **[W1]** to **[W14]** are web sources, listed at the end.
 
 ### What was not tested
 
 - The prototype was read, not run. No local browser was available, and the prototype is not hosted anywhere. Its pixel figures below are calculated from its CSS.
 - The live home page was opened at 1440 x 900 on desktop only. No phone was used.
 - Studio's tests and type check were not run. `npm ci` is on hold in the design record (line 114).
+- The video step was tried on Linux only, outside Studio. Windows and macOS were not tried.
 - The prototype merges into `master` without text conflicts (`git merge-tree`). Nobody has checked that the result looks right.
 
 ### Where the design record is out of date
@@ -286,6 +288,113 @@ The owner chose the Home editor's layout: a list on the left, options on the rig
 - **Words.** The glossary needs rows for Bookmark, Place, Main page and Archive, and "Design" retires as a page name.
 - **Nothing that does nothing.** Bookmark fields appear in Studio only when the site uses them, per the placeholder rule in `AGENTS.md`.
 
+### 3.1 Making videos smaller
+
+The owner asked on 2026-12-24 for "an established, non-ai way to optimize videos/clips for the website", for example in Studio. Today Studio re-encodes imported images but copies videos as they are (`backend/storage/media.ts:19`), has no video encoder among its dependencies, and takes video only for Engineering (`:13`).
+
+**The rule.** Every clip gets the same setting. Nobody picks numbers per clip. The owner compares the result with the original and keeps one of them.
+
+#### The setting
+
+| What | Fixed value | Why |
+|---|---|---|
+| Format | MP4, H.264 High, 8-bit 4:2:0 | Plays almost everywhere [W8] |
+| Quality | x264 CRF 23, preset `slow` | CRF holds quality steady and lets the size vary. 23 is x264's default |
+| Peak rate | 2.5 Mbit/s | A ceiling: no clip can pass about 19 MB a minute |
+| Size | Long side at most 1280 px, never enlarged | The Brisbane clip shows at about 534 px wide on a desktop |
+| Frame rate | At most 30 | One site clip is 60 |
+| Sound | Removed | The site plays clips muted and has no sound button |
+| Hidden data | Removed | Phone clips can carry the place they were filmed, and a plain copy would publish it |
+| Start | Index at the front (`+faststart`) | Playback can start before the download ends |
+
+Measured on Linux with ffmpeg 6.1.1, starting from the six original clips on `master`:
+
+| Clip | Before | After | Similarity (SSIM, 1 is identical) |
+|---|---|---|---|
+| Bike Peeler | 7.2 MB | 1.5 MB | 0.994 |
+| IMG_4403 | 11.6 MB | 3.7 MB | 0.984 |
+| Brisbane to SSF | 31.5 MB | 11.2 MB | 0.945 |
+| IMG_0225 (signal panel) | 75.6 MB | 0.7 MB | 0.986 |
+| IMG_0935 | 6.3 MB | 0.8 MB | 0.987 |
+| Core Manufacture | 4.2 MB | 0.4 MB | 0.998 |
+| **All six** | **136.4 MB** | **18.3 MB** | |
+
+SSIM compares each result with the original scaled to the same size and rate, so it does not count detail lost by scaling. Two of the six have a sound track, and both are silent. The longest clip, 36 seconds, took about 70 seconds on two processor threads.
+
+The two clips in pull request 1 were made with their own settings and the owner accepted them. They do not need this step.
+
+#### Which encoder
+
+| Option | Added to the installer | Licence | Upkeep | Result |
+|---|---|---|---|---|
+| **V1. Ship ffmpeg inside Studio** | About 30 MB on Windows, 19 MB on Apple silicon, 29 MB on Linux (compressed size of each `ffmpeg-static` file) | GPL, because of x264 [W9] [W10] | Pin one version, update rarely | Same encoder on all three systems |
+| V2. Use an ffmpeg already on the computer | None | None for Studio to meet | The owner installs it on each computer. Versions differ | Unpredictable |
+| V3. Use the encoder in Windows or macOS | None | Part of the system | Two separate builds, plus something else for Linux | Differs by system. macOS's `avconvert` documents presets, not a quality number [W11] |
+| V4. Use the encoder already inside Electron, with a library to read and write MP4 | Under 1 MB | Permissive library (MPL-2.0) | Follows Electron updates | Worse, see below |
+
+For scale, the installer files from a current build are about 109 MB on Linux and 131 MB on macOS. The Windows build artifact is 333 MB, which appears to hold the program twice, so the installer itself is about half that (**estimate**).
+
+**Recommendation: V1.** V4 is tempting because it adds almost nothing, so it was tested. The Electron version Studio uses (45.1.0) can encode H.264 on Linux. At the same target bit rate, its picture was clearly worse than x264's on all six clips. Two examples with nearly equal file sizes: SSIM 0.890 against 0.955 on Brisbane at 960 px wide, and 0.929 against 0.984 on IMG_4403. In the frames compared by eye, fine lines and textures were smeared. It also reports no support for HEVC, a format many phones record in. Windows and macOS may use a different encoder there, which was not tested.
+
+What would change this: the owner preferring a smaller installer over quality, or not wanting GPL software shipped with Studio. Then V4 is next.
+
+**Licence duties.** This is a reading of the sources, not legal advice.
+
+- **GPL.** Studio starts ffmpeg as a separate program with a command line. The GPL's own FAQ treats that as separate programs, so Studio's code keeps its own licence [W12]. Whoever hands out the ffmpeg file must also provide its source. So each release carries the matching source beside the installers, and Studio's About text names ffmpeg and its licence.
+- **H.264 patents.** Via LA's published terms charge no royalty for the first 100,000 encoders a year, and none for internet video that is free to watch [W13]. Its page says the licence itself is the only definitive statement. FFmpeg's own page says private users have little reason for concern [W9].
+
+**One caution about the package.** `ffmpeg-static` 5.3.0 is the simplest source. It downloads the program during `npm ci` and does not check a fingerprint. The Linux file it delivered reports version 7.0.2, although the release is labeled 6.1.1. So the pull request must record the expected SHA-256 of each system's file and fail the build on a mismatch.
+
+#### In Studio
+
+> **DRAWING, not a screenshot.**
+
+```
++--------------------------------------------------------------+
+| bridge-test.mov                                       1 of 2 |
+|                                                              |
+|  +--------------------------+  +--------------------------+  |
+|  | original, playing        |  | smaller, same moment     |  |
+|  +--------------------------+  +--------------------------+  |
+|  Original  48.2 MB              Smaller  3.1 MB              |
+|                                                              |
+|             [ Cancel ]  [ Keep original ]  [ Use smaller ]   |
++--------------------------------------------------------------+
+```
+
+- **On import.** Studio makes the smaller version in a temporary folder, then shows this window. Nothing enters the website folder until the owner chooses. Images import as they do now.
+- **For a clip already on the site.** The Library shows an Optimize button on a video. The same window opens.
+- **Use smaller** is the default. If the result is not smaller, Keep original is.
+- **Keep original** keeps the picture exactly, but still drops sound and hidden data. ffmpeg can do that without re-encoding. In a test, the location was gone and the picture was unchanged.
+- **The chosen file** is only read, never changed or moved.
+- **Replacing a clip on the site.** The new file takes the old one's path, so nothing in the catalog changes. The old file goes to the Trash. This happens at once and Undo does not reach it, the same as renaming or deleting a photo today. A `.webm` becomes `.mp4`, so its uses must be repointed through the normal save.
+- **New file type.** Import should also accept `.mov`, which phones produce. If such a clip uses HEVC, Keep original is greyed out, because not every browser plays it: "Nonfunctional: some browsers cannot play this format."
+- **HDR phone clips** need their colors converted, or they look washed out. The Linux file has the filters for it. The pull request must test this with a real phone clip, or refuse HDR with a clear message.
+
+| Limit | What happens |
+|---|---|
+| Chosen file over 50 MB | A size warning beside it. GitHub warns above 50 MiB [W14] |
+| Chosen file over 100 MB | It cannot be used. GitHub refuses files above 100 MiB [W14] |
+| Clip longer than 60 seconds | A length warning. The clip still works |
+| One project's videos over 20 MB together | A warning in the project. Same target as pull request 1 |
+
+The 60 seconds and 20 MB are **judgment**.
+
+- **Progress and cancel.** ffmpeg reports its position, so the window shows a percentage. Cancel, or closing Studio, stops it and deletes the temporary file.
+- **Failure.** A damaged or unsupported file gives one plain sentence and changes nothing. The other files in the same import go on.
+- **Its own queue.** Studio's image jobs run one at a time, and a new one ends the one before (`backend/imaging/jobs.ts:23-24`). Video needs a separate queue, or opening a photo would cancel it.
+- **Playback inside Studio.** The app serves only image files to its own window (`backend/storage/images.ts:6`). Video has to be added there, with the same folder checks, and allowed in the window's security policy (`frontend/index.html`).
+- **Words.** The window has only labels and sizes. What the setting does goes in the manual, and Optimize gets a row in the glossary.
+
+#### Tests
+
+- The setting is written once, and a test fails if it changes.
+- A short clip made during the test comes out as H.264, within the size and frame limits, without sound or location.
+- The source file's bytes are the same afterwards.
+- Cancel, a damaged file and a full import with one bad file leave no stray files.
+- Keep original leaves the picture data identical.
+- The packaged app on Windows, macOS and Linux runs its own ffmpeg. This matters most on macOS, where the build signs every program inside the app.
+
 ## 4. What carries over from the prototype
 
 The branch is a reference. Its commits are not merged. Each piece is moved into the pull request that needs it.
@@ -312,16 +421,21 @@ Sizes are **estimates** of changed code and tests, without moved data or generat
 
 ### 5.1 Straight to `master`
 
-The page structure stays the same after each of these. Number 1 adds a pause button to every video. Numbers 2 to 4 change nothing a visitor can see.
+The page structure stays the same after each of these. Number 1 adds a pause button to every video. Numbers 2 to 4 and 11 change nothing a visitor can see until the owner uses them.
+
+The numbers are names, not the order. Number 11 was added last and comes after 4.
 
 | # | Content | Size | Needs | Done when |
 |---|---|---|---|---|
-| 1 | **Video weight.** Re-encode the two large Caltrain clips. Load a project's video only when it opens. Add a pause control | About 80, plus 2 videos | The owner approves the new clips by eye | The videos that open with Engineering total under 20 MB, down from 113 MB (a target, **judgment**). Closed projects download no video |
+| 1 | **Video weight.** Re-encode the two large Caltrain clips. Load a project's video only when it opens. Add a pause control | About 80, plus 2 videos | Nothing. The owner accepted the new clips on 2026-12-24 | The videos that open with Engineering total under 20 MB, down from 113 MB (a target, **judgment**). Closed projects download no video |
 | 2 | **One projects catalog.** The new file, the migration, and all code that reads the old two. Studio keeps its two screens for now | About 700, plus about 730 moved data lines | PR 91 merged | Pages are byte-identical. Every existing test passes |
 | 3 | **One project template.** Both pages use the same generated markup. Display size is written on each image | About 350 | 2 | Pages look the same at 1440 and 390 px, before and after |
 | 4 | **Projects section in Studio.** Grouped list, Place, Unlist for every project, updated manual and glossary | About 750 | 3 | A project with text and video moves to Archive and back with no change to the files |
+| 11 | **Video step in Studio.** The encoder, the import window, Optimize in the Library, limits, manual and licence text (section 3.1) | About 900 | 4, decisions 10, 12 and 13 | All six clips on `master` come out within the limits. The packaged app encodes a clip on all three systems |
 
 After 4, the owner can already move older projects to the Design page, before the new main page exists.
+
+**Why 11 comes after 4.** Numbers 2 and 4 rewrite the import code and the project screen that it adds to. It has to be done before the owner writes the newer projects, because that is when new clips arrive. It does not wait for anything on the feature branch. If it passes about 1,000 lines, Optimize in the Library becomes its own pull request.
 
 ### 5.2 To the branch `feature/overhaul-4.0`
 
@@ -336,9 +450,9 @@ The website deploys from `master`, so visible work collects on a feature branch.
 | 9 | **Photography.** Page color, sections from data, and section headings in Studio's photo list | About 950 | 6 | 7 |
 | 10 | **Switch-over.** The main page uses the row. The large photo at the top and the cards go. The two old pages become redirects that keep the `#project` part. Unused fields and styles are deleted | About 300, plus deletions | 7, 8, 9, and the content in 1.6 | |
 
-Numbers 1 to 10 are squash-merged and their branches deleted. Then one final pull request takes `feature/overhaul-4.0` to `master`, and merging it publishes the new site. That one should use a merge commit, so each reviewed part can still be undone by itself. Delete the feature branch afterwards. Its review can focus on how the parts work together, since each was already reviewed. It still needs its own approval at its final commit, as `AGENTS.md` requires.
+Numbers 1 to 11 are squash-merged and their branches deleted. Then one final pull request takes `feature/overhaul-4.0` to `master`, and merging it publishes the new site. That one should use a merge commit, so each reviewed part can still be undone by itself. Delete the feature branch afterwards. Its review can focus on how the parts work together, since each was already reviewed. It still needs its own approval at its final commit, as `AGENTS.md` requires.
 
-The owner plans to write the newer projects in the finished Studio. So the order at the end is 8, then that content, then 10.
+The owner plans to write the newer projects in the finished Studio. So the order at the end is 11 and 8, then that content, then 10.
 
 Photography does not depend on the structure. If the owner wants something visible sooner, 9 can go to `master` by itself after 6.
 
@@ -353,6 +467,7 @@ Photography does not depend on the structure. If the owner wants something visib
 | Risk | What to do |
 |---|---|
 | PR 91 edits `schema.ts`, `generate.ts`, the sidebar, the shared list and the library picker. So does pull request 2 | Merge 91 first. It is four commits behind `master` today |
+| Shipping another company's program means passing on its security fixes | It only opens files the owner picks. Check for a new version at each Studio release |
 | The dependency pull requests (29, 69, 77, 78, 80, 81 and 90) change Studio's package files | They do not overlap with this plan. Merge them between stages, not during one |
 | The feature branch drifts while the owner publishes edits from Studio | Bring `master` into it before each pull request, and regenerate pages instead of merging them by hand |
 | The prototype branch keeps changing | Take pieces from a named commit, and state it in the pull request |
@@ -360,7 +475,7 @@ Photography does not depend on the structure. If the owner wants something visib
 
 ## 6. Decisions for the owner
 
-Number 1 is decided. Of the rest, 2 and 3 matter most. Pull requests 1 to 4 need only decisions 10 and 11.
+Numbers 1 and 11 are decided. Of the rest, 2 and 3 matter most. Pull requests 1 to 4 need only decision 10. The video step also needs 12 and 13.
 
 | # | Question | Recommendation | Blocks |
 |---|---|---|---|
@@ -374,13 +489,15 @@ Number 1 is decided. Of the rest, 2 and 3 matter most. Pull requests 1 to 4 need
 | 8 | Photography colors: the dull mauve, and gold behind blue photos? | Compare two or three versions in screenshots | 9 |
 | 9 | Remove the large photo at the top with the switch-over? | Yes. The row replaces it | 10 |
 | 10 | Lift the hold on `npm ci`? | Yes, from pull request 2. Otherwise its tests first run on GitHub after a push | 2 |
-| 11 | Are the re-encoded Caltrain clips good enough? | Decide side by side | 1 |
+| 11 | Are the re-encoded Caltrain clips good enough? | **Decided 2026-12-24: yes, use the new clips** | None |
+| 12 | Ship ffmpeg inside Studio for the video step? | Yes (V1). It adds about 20 to 30 MB to the installer | 11 |
+| 13 | One fixed video setting: at most 1280 px, 30 frames, 2.5 Mbit/s, no sound? | Yes. The owner still approves each clip | 11 |
 
 The years for the two undated projects are also the owner's to supply.
 
 ## Sources
 
-Repository files were read at the commits named above. Web pages were read through a fetch tool on 2026-12-24. For some it returned a stored copy, dated in brackets.
+Repository files were read at the commits named above. Web pages were read through a fetch tool on 2026-12-24 and 25. For some it returned a stored copy, dated in brackets.
 
 - **[W1]** Nielsen Norman Group, sticky headers. <https://www.nngroup.com/articles/sticky-headers/>
 - **[W2]** GitHub Docs, GitHub Pages limits (copy of 2026-10-27). <https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits>
@@ -389,3 +506,12 @@ Repository files were read at the commits named above. Web pages were read throu
 - **[W5]** W3C, "Understanding Success Criterion 2.4.11: Focus Not Obscured (Minimum)". <https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html>
 - **[W6]** Search Engine Roundtable, quoting Google's documentation (copy of 2026-10-02). Google's own page refused the fetch, so it was not read directly. <https://www.seroundtable.com/google-dont-use-fragments-url-content-change-37686.html>
 - **[W7]** Chrome for Developers, exclusive accordion. Lists support from Chrome 120, Firefox 130 and Safari 17.2. <https://developer.chrome.com/docs/css-ui/exclusive-accordion>
+- **[W8]** MDN, WebCodecs codec selection. <https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API/Codec_selection>
+- **[W9]** FFmpeg, "License and Legal Considerations". <https://www.ffmpeg.org/legal.html>
+- **[W10]** VideoLAN, x264. <https://www.videolan.org/x264.html>
+- **[W11]** `avconvert` manual page, unofficial copy. <https://keith.github.io/xcode-man-pages/avconvert.1.html>
+- **[W12]** GNU GPL FAQ, read from a mirror. <https://ftp.gwdg.de/pub/gnu/www/licenses/gpl-faq.html>
+- **[W13]** Via LA, AVC/H.264 license fees (stored copy, date unknown). <https://www.via-la.com/licensing-2/avc-h-264/avc-h-264-license-fees>
+- **[W14]** GitHub Docs, large files (copy of 2026-12-21). <https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github>
+
+The encoder sizes, licences and versions come from the npm registry and the `ffmpeg-static` release files, read on 2026-12-25. Installer sizes are this repository's build artifacts from the same day.
