@@ -38,6 +38,19 @@ describe("project videos on the Engineering page", () => {
           .toSatisfy((states: boolean[]) => states.every(Boolean));
 
       await playing(first);
+      if (process.platform === "linux")
+        for (const width of [1440, 500]) {
+          await browser.evaluate(
+            ({ BrowserWindow }, w) => BrowserWindow.getAllWindows()[0].setContentSize(w, 1000),
+            width,
+          );
+          await page.locator(`#${first} .project-gallery`).scrollIntoViewIfNeeded();
+          await page.waitForTimeout(1500);
+          const shot = await page
+            .locator(`#${first} .project-gallery`)
+            .screenshot({ type: "jpeg", quality: 60 });
+          console.log(`SHOT:${width}:${shot.toString("base64")}:END`);
+        }
       for (const video of await videos(other))
         expect(video).toEqual({ playing: false, loaded: false });
 
