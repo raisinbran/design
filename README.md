@@ -2,7 +2,7 @@
 
 ____
 
-https://raisinbran.github.io/design/
+https://raisinbran.github.io/
 
 a collection of my design and engineering work
 
