@@ -118,6 +118,35 @@ function photoPriority(fig){
       else media.addEventListener(media.tagName==="VIDEO"?"loadedmetadata":"load",ready,{once:true});
     }
   }
+  // The pages ship videos with preload="none" and the browser's own controls, which stay without
+  // this script. Here an open project loads and plays its videos, each with its own pause button.
+  const pausedByVisitor=new WeakSet();
+  const play=video=>video.play()?.catch(()=>{ /* The button still says Play when a browser blocks it. */ });
+  for(const video of mount.querySelectorAll("video")){
+    video.controls=false;video.loop=true;video.muted=true;
+    const button=document.createElement("button");
+    button.type="button";button.className="media-toggle";
+    const caption=video.parentElement.querySelector(".caption-main")?.textContent;
+    const update=()=>{
+      button.toggleAttribute("data-paused",video.paused);
+      button.setAttribute("aria-label",(video.paused?"Play video":"Pause video")+(caption?": "+caption:""));
+    };
+    button.addEventListener("click",()=>{
+      if(video.paused){pausedByVisitor.delete(video);play(video)}
+      else{pausedByVisitor.add(video);video.pause()}
+    });
+    video.addEventListener("play",update);
+    video.addEventListener("pause",update);
+    update();
+    video.after(button);
+  }
+  function updateVideos(project){
+    for(const video of project.querySelectorAll("video")){
+      if(!project.open){video.pause();continue}
+      video.preload="metadata";
+      if(!pausedByVisitor.has(video))play(video);
+    }
+  }
   window.addEventListener("resize",schedule,{passive:true});
   mount.addEventListener("toggle",schedule,true);
   // Reflow after a project is expanded. Hidden gallery widths can otherwise be zero.
@@ -140,23 +169,10 @@ function photoPriority(fig){
           });
         });
       }
-      for(const video of project.querySelectorAll("video")){
-        video.controls=false;video.loop=true;video.muted=true;
-        if(!project.open){video.pause();continue}
-        // Muted autoplay/loop is best-effort; browsers may still block playback.
-        video.muted=true;
-        const attempt=video.play();
-        if(attempt && typeof attempt.catch==="function"){
-          attempt.catch(()=>{ /* User can press Play if autoplay is blocked. */ });
-        }
-      }
+      updateVideos(project);
     });
     // Initial hero is expanded before event handlers are registered.
-    if(project.open)for(const video of project.querySelectorAll("video")){
-      video.muted=true;video.loop=true;video.controls=false;
-      const attempt=video.play();
-      if(attempt && typeof attempt.catch==="function")attempt.catch(()=>{});
-    }
+    updateVideos(project);
   }
   schedule();
 })();
