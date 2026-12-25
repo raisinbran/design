@@ -232,8 +232,32 @@
   flex-grow: 1;
 }
 
+/* The open project's bookmark sticks out past its neighbours on the left, right and bottom. */
+.has-bookmarks .bookmark {
+  margin-bottom: 10px;
+}
+
 .has-bookmarks .bookmark[aria-current] {
+  z-index: 1;
   flex-grow: 2;
+  margin: 0 -4px;
+  box-shadow: 0 2px 10px rgba(10, 18, 23, .35);
+}
+
+@media (max-width: 720px), (max-height: 500px) {
+  .has-bookmarks .bookmark {
+    margin: 0 6px;
+  }
+
+  .has-bookmarks .bookmark[aria-current] {
+    margin: 0;
+    min-height: 72px;
+  }
+
+  .has-bookmarks .bookmark[aria-current] img {
+    width: 80px;
+    height: 72px;
+  }
 }
 
 .bookmark-bar {
