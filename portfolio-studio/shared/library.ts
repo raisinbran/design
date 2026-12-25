@@ -7,7 +7,8 @@ export type LibraryItem = Library["items"][number];
 export type Content = Omit<Catalogs, "library">;
 
 type Project = Content["projects"]["projects"][number];
-const PLACE_PAGE = { main: "engineering", archive: "archive" } as const;
+/** The site page that shows each place's projects. */
+export const PLACE_PAGE = { main: "engineering", archive: "archive" } as const;
 
 /** The projects of the Engineering page, then those of the Design page. */
 const byPage = (content: Content): Project[] =>

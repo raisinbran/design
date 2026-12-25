@@ -70,14 +70,10 @@ describe("importMedia", () => {
     expect(read(added.src)).toBe("video bytes");
   });
 
-  it("refuses a video on the Archive page, an unknown type and an unsafe id", async () => {
-    const video = original("clip.mp4", "v");
+  it("refuses an unknown type and an unsafe id", async () => {
     const pdf = original("doc.pdf", "p");
     const image = original("a.jpg", "x");
 
-    await expect(importMedia(site, "archive", "collapseArt", [video], encode(""))).rejects.toThrow(
-      /not a file type/,
-    );
     // A bad file late in the list stops the import before any file is written.
     await expect(
       importMedia(site, "archive", "collapseArt", [image, pdf], encode("w")),

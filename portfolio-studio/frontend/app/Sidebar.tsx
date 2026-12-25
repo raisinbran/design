@@ -1,13 +1,12 @@
 import { ActionIcon, Divider, Group, NavLink, Stack, Tooltip } from "@mantine/core";
-import type { SitePage } from "../../backend/api/api";
 
-export type Section = SitePage | "media" | "photo-editor" | "settings" | "help";
+type PageSection = "home" | "photography";
+export type Section = PageSection | "projects" | "media" | "photo-editor" | "settings" | "help";
 
-const PAGES: [SitePage, string][] = [
+const PAGES: [Section, string][] = [
   ["home", "Home"],
+  ["projects", "Projects"],
   ["photography", "Photography"],
-  ["engineering", "Engineering"],
-  ["archive", "Design"],
 ];
 const TOOLS: [Section, string][] = [
   ["media", "Library"],
@@ -20,8 +19,9 @@ const SETTINGS_ICON =
 const HELP_ICON =
   "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 17h.01";
 
-export const isPage = (section: Section): section is SitePage =>
-  PAGES.some(([page]) => page === section);
+/** Whether the section is one website page, which Preview opens. */
+export const isPage = (section: Section): section is PageSection =>
+  section === "home" || section === "photography";
 
 interface SidebarProps {
   section: Section;

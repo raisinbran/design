@@ -12,7 +12,7 @@ interface LibraryPickerProps {
   taken: string[];
   /** Picks exactly one file, as when replacing a media path. */
   single?: boolean;
-  /** Design shows no video. */
+  /** Home features images only. */
   images?: boolean;
   onClose: () => void;
   onPick: (sources: string[]) => void;
