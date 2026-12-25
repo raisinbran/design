@@ -125,6 +125,7 @@ describe("homePage", () => {
       page,
       { ...home, blocks: [...home.blocks, { ...image, id: "second", src: "images/Home/2.jpg" }] },
       photography,
+      projects,
     );
 
     expect(html.match(/fetchpriority="high"/g)).toHaveLength(1);
