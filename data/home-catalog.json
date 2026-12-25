@@ -1,57 +1,69 @@
 {
   "schemaVersion": 1,
-  "title": "Brandon J. Chen",
-  "tagline": "At the intersection of engineering and design...",
-  "hero": {
-    "src": "images/Home/hero-guideway.jpg",
-    "alt": "Elevated transportation guideway curving through airport infrastructure",
-    "width": 2048,
-    "height": 1074,
-    "position": "50% 50%"
-  },
-  "entries": [
+  "blocks": [
     {
-      "id": "engineering",
-      "title": "Engineering",
-      "description": "Selected projects of note",
-      "href": "engineeringdesign.html",
-      "preview": {
-        "type": "fixed",
-        "images": [
-          "images/PCJPB/IMG_1242_edit.jpg",
-          "images/Home/engineering-field.jpg",
-          "images/PCJPB/IMG_0355_edit.jpg"
-        ],
-        "position": "50% 28%",
-        "crossfade": true
-      }
+      "id": "intro",
+      "type": "intro",
+      "title": "Brandon J. Chen",
+      "tagline": "At the intersection of engineering and design..."
     },
     {
-      "id": "photography",
-      "title": "Photography",
-      "description": "Almost a second job",
-      "href": "photography.html",
-      "preview": {
-        "type": "photography",
-        "crossfade": true
-      }
+      "id": "hero",
+      "type": "image",
+      "src": "images/Home/hero-guideway.jpg",
+      "alt": "Elevated transportation guideway curving through airport infrastructure",
+      "width": 2048,
+      "height": 1074,
+      "position": "50% 50%"
     },
     {
-      "id": "design",
-      "title": "Design",
-      "description": "Past work from a past life",
-      "href": "creativedesign.html",
-      "preview": {
-        "type": "fixed",
-        "images": [
-          "images/Creative/The Cost v.1.0_th.jpg",
-          "images/Creative/Brantor, Arnaskor icon_sd.jpg",
-          "images/Creative/IMG_3092_edit-B_sd.jpg",
-          "images/Creative/IMG_3036_edit.jpg"
-        ],
-        "position": "50% 50%",
-        "crossfade": true
-      }
+      "id": "explore",
+      "type": "cards",
+      "entries": [
+        {
+          "id": "engineering",
+          "title": "Engineering",
+          "description": "Selected projects of note",
+          "href": "engineeringdesign.html",
+          "preview": {
+            "type": "fixed",
+            "images": [
+              "images/PCJPB/IMG_1242_edit.jpg",
+              "images/Home/engineering-field.jpg",
+              "images/PCJPB/IMG_0355_edit.jpg"
+            ],
+            "position": "50% 28%",
+            "crossfade": true
+          }
+        },
+        {
+          "id": "photography",
+          "title": "Photography",
+          "description": "Almost a second job",
+          "href": "photography.html",
+          "preview": {
+            "type": "photography",
+            "crossfade": true
+          }
+        },
+        {
+          "id": "design",
+          "title": "Design",
+          "description": "Past work from a past life",
+          "href": "creativedesign.html",
+          "preview": {
+            "type": "fixed",
+            "images": [
+              "images/Creative/The Cost v.1.0_th.jpg",
+              "images/Creative/Brantor, Arnaskor icon_sd.jpg",
+              "images/Creative/IMG_3092_edit-B_sd.jpg",
+              "images/Creative/IMG_3036_edit.jpg"
+            ],
+            "position": "50% 50%",
+            "crossfade": true
+          }
+        }
+      ]
     }
   ]
 }

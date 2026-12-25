@@ -88,16 +88,15 @@ export function usesByFile(content: Content): Map<string, Use[]> {
     for (const media of project.media)
       add(media.src, { page: "archive", kind: "image", where: project.title, carriesAlt: true });
   }
-  add(content.home.hero.src, {
-    page: "home",
-    kind: "image",
-    where: "Hero",
-    carriesAlt: true,
-  });
-  for (const entry of content.home.entries)
-    if (entry.preview.type === "fixed")
-      for (const src of entry.preview.images)
-        add(src, { page: "home", kind: "cover", where: entry.title, carriesAlt: false });
+  for (const block of content.home.blocks) {
+    if (block.type === "image")
+      add(block.src, { page: "home", kind: "image", where: "Image", carriesAlt: true });
+    if (block.type === "cards")
+      for (const entry of block.entries)
+        if (entry.preview.type === "fixed")
+          for (const src of entry.preview.images)
+            add(src, { page: "home", kind: "cover", where: entry.title, carriesAlt: false });
+  }
   return uses;
 }
 
@@ -160,7 +159,8 @@ function describedUses(catalogs: Catalogs, src: string): string[] {
     for (const media of project.media) if (media.src === src) texts.push(media.alt);
   for (const project of catalogs.archive.collections)
     for (const media of project.media) if (media.src === src) texts.push(media.alt);
-  if (catalogs.home.hero.src === src) texts.push(catalogs.home.hero.alt);
+  for (const block of catalogs.home.blocks)
+    if (block.type === "image" && block.src === src) texts.push(block.alt);
   return texts;
 }
 
@@ -199,7 +199,9 @@ export function setAlt(catalogs: Catalogs, src: string, alt: string): Catalogs {
     },
     home: {
       ...catalogs.home,
-      hero: catalogs.home.hero.src === src ? { ...catalogs.home.hero, alt } : catalogs.home.hero,
+      blocks: catalogs.home.blocks.map((block) =>
+        block.type === "image" && block.src === src ? { ...block, alt } : block,
+      ),
     },
   };
 }
@@ -367,12 +369,18 @@ export function repointUses(catalogs: Catalogs, from: string, to: string): Catal
     },
     home: {
       ...catalogs.home,
-      hero: { ...catalogs.home.hero, src: swap(catalogs.home.hero.src) },
-      entries: catalogs.home.entries.map((entry) =>
-        entry.preview.type === "fixed"
-          ? { ...entry, preview: { ...entry.preview, images: entry.preview.images.map(swap) } }
-          : entry,
-      ),
+      blocks: catalogs.home.blocks.map((block) => {
+        if (block.type === "image") return { ...block, src: swap(block.src) };
+        if (block.type !== "cards") return block;
+        return {
+          ...block,
+          entries: block.entries.map((entry) =>
+            entry.preview.type === "fixed"
+              ? { ...entry, preview: { ...entry.preview, images: entry.preview.images.map(swap) } }
+              : entry,
+          ),
+        };
+      }),
     },
   };
 }

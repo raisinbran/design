@@ -13,7 +13,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { deletePhoto, renamePhoto } from "./manage";
 import { addPhoto } from "./add";
-import { setPage } from "../../shared/library";
+import { photoSrc, setPage } from "../../shared/library";
 import { loadPortfolio, savePortfolio } from "./portfolio";
 import { copyRepository, COPY_TIMEOUT_MS } from "./test-folder";
 
@@ -51,6 +51,50 @@ describe("published photo management", () => {
     expect(readFileSync(thumbnail("DSCF4154_fix.webp"))).toEqual(expected);
     expect(readFileSync(originalPath, "utf8")).toBe("not a public file");
     expect(() => readFileSync(thumbnail("DSCF4154_crop.webp"))).toThrow();
+  });
+
+  it("moves a Home image and card preview along with a renamed photo", async () => {
+    const view = await loadPortfolio(folder);
+    const photo = view.catalogs.photography.photos.find(
+      (item) => item.file === "DSCF4154_crop.heic",
+    )!;
+    const old = photoSrc(photo);
+    const { home } = view.catalogs;
+    const blocks = home.blocks.map((block) => {
+      if (block.type === "image") return { ...block, src: old };
+      if (block.type !== "cards") return block;
+      const [first, ...rest] = block.entries;
+      const preview = {
+        type: "fixed" as const,
+        images: [old],
+        position: "50% 50%",
+        crossfade: false,
+      };
+      return { ...block, entries: [{ ...first, preview }, ...rest] };
+    });
+    const saved = await savePortfolio(folder, view.revision, {
+      ...view.catalogs,
+      home: { ...home, blocks },
+    });
+    expect(saved.ok).toBe(true);
+    const current = await loadPortfolio(folder);
+
+    const renamed = await renamePhoto(
+      folder,
+      current.revision,
+      "DSCF4154_crop.heic",
+      "DSCF4154_fix.heic",
+      toTrash,
+    );
+
+    expect(renamed.ok).toBe(true);
+    const after = await loadPortfolio(folder);
+    const next = photoSrc(after.catalogs.photography.photos.at(-1)!);
+    const index = readFileSync(path.join(folder, "index.html"), "utf8");
+    expect(JSON.stringify(after.catalogs.home)).not.toContain(old);
+    expect(JSON.stringify(after.catalogs.home)).toContain(next);
+    expect(index).not.toContain(old);
+    expect(index).toContain(next);
   });
 
   it("keeps the replacement image and exact file casing on a case-only rename", async () => {
@@ -272,42 +316,6 @@ describe("published photo management", () => {
       expect(sources).not.toContain("photography/thumbnails/DSCF4154_crop.webp");
       expect(readFileSync(thumbnail("DSCF4154_fix.webp")).length).toBeGreaterThan(0);
     });
-  });
-
-  // The home page shows a photo as a card preview, so a rename must reach the catalog and the page.
-  it("renames a photo a home preview uses, in the catalog and the generated page", async () => {
-    const view = await loadPortfolio(folder);
-    const old = "photography/thumbnails/DSCF4154_crop.webp";
-    const [first, ...rest] = view.catalogs.home.entries;
-    const preview = {
-      type: "fixed" as const,
-      images: [old],
-      position: "50% 50%",
-      crossfade: false,
-    };
-    const saved = await savePortfolio(folder, view.revision, {
-      ...view.catalogs,
-      home: { ...view.catalogs.home, entries: [{ ...first, preview }, ...rest] },
-    });
-    if (!saved.ok) throw new Error(saved.error.message);
-
-    const renamed = await renamePhoto(
-      folder,
-      saved.value.revision,
-      "DSCF4154_crop.heic",
-      "DSCF4154_fix.heic",
-      toTrash,
-    );
-
-    expect(renamed.ok).toBe(true);
-    const { catalogs } = await loadPortfolio(folder);
-    expect(catalogs.home.entries[0].preview).toMatchObject({
-      images: ["photography/thumbnails/DSCF4154_fix.webp"],
-    });
-    const page = readFileSync(path.join(folder, "index.html"), "utf8");
-    expect(page).toContain("photography/thumbnails/DSCF4154_fix.webp");
-    expect(page).not.toContain("DSCF4154_crop.webp");
-    expect(readFileSync(thumbnail("DSCF4154_fix.webp")).length).toBeGreaterThan(0);
   });
 
   // Once the library file exists, a renamed or deleted photo must not leave a stale item behind.
