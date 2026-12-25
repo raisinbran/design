@@ -73,7 +73,8 @@ describe("moving a project", () => {
   };
   const catalogs: Catalogs = { ...content, library: deriveLibrary(content) };
 
-  // The owner moves older work away and may change their mind, so a round trip must lose nothing.
+  // The owner moves older work away and may change their mind, so a round trip of files only this
+  // project uses must restore the catalogs.
   it("repoints Home cards and files, and moving back restores everything", () => {
     const moved = moveProject(catalogs, 0, 0, "archive");
 

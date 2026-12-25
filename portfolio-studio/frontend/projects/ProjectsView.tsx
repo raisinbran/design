@@ -9,7 +9,7 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { describeSource, PLACE_PAGE, setAlt } from "../../shared/library";
 import { editCatalogs, useEditor } from "../app/editor";
 import { EditorColumns } from "../app/EditorColumns";
@@ -60,14 +60,15 @@ export function ProjectsView({ projects, onPlace }: ProjectsViewProps) {
       projects: { ...catalogs.projects, projects: next(grouped(catalogs.projects.projects)) },
     }));
 
-  function select(index: number, place: Place | undefined = list[index]?.place) {
-    setSelected(index);
+  // Reported from the selection itself, which undo, removal and reopening change too.
+  const place = project?.place;
+  useEffect(() => {
     if (place) onPlace(place);
-  }
+  }, [place, onPlace]);
 
   function move(from: number, to: number, place: Place) {
     editCatalogs((catalogs) => moveProject(catalogs, from, to, place));
-    select(to, place);
+    setSelected(to);
   }
 
   function addProject() {
@@ -80,7 +81,7 @@ export function ProjectsView({ projects, onPlace }: ProjectsViewProps) {
     const end = list.filter((item) => item.place === "main" || place === "archive").length;
     const added = newProject(id, title.trim(), place);
     change((all) => [...all.slice(0, end), added, ...all.slice(end)]);
-    select(end, place);
+    setSelected(end);
     setTitle("");
   }
 
@@ -117,7 +118,7 @@ export function ProjectsView({ projects, onPlace }: ProjectsViewProps) {
               heading: list[at - 1]?.place === item.place ? undefined : PLACE_HEADINGS[item.place],
             }))}
             selected={selected}
-            onSelect={select}
+            onSelect={setSelected}
             // A dragged row joins the group of the row it is dropped on.
             onMove={(from, to) => move(from, to, list[to].place)}
           />
@@ -138,7 +139,7 @@ export function ProjectsView({ projects, onPlace }: ProjectsViewProps) {
             }
             onRemove={() => {
               change((all) => removeItem(all, selected));
-              select(Math.max(0, selected - 1));
+              setSelected(Math.max(0, selected - 1));
             }}
           />
         )
