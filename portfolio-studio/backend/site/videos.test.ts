@@ -12,7 +12,7 @@ describe("project videos on the Engineering page", () => {
       // Without chromiumSandbox, Playwright turns the sandbox off on Linux.
       chromiumSandbox: true,
       args: [
-        path.join(import.meta.dirname, "fixtures/open-page.cjs"),
+        path.join(import.meta.dirname, "fixtures/open-page.js"),
         path.join(repositoryDir, "engineeringdesign.html"),
       ],
     });
