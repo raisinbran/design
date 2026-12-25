@@ -4,8 +4,10 @@ Date: 2026-12-25. Part of pull request 11 in the [overhaul 4.0 plan](../../docs/
 
 ## What exists
 
-- `scripts/fetch-ffmpeg.mjs` (`npm run ffmpeg`) downloads the `ffmpeg-static` b6.1.1 build for Windows x64, Apple silicon or Linux x64 into `vendor/ffmpeg/` and checks each file's SHA-256. `npm test`, `package` and `make` run it, and packaging copies the folder to `resources/ffmpeg/` with its licence.
+- `scripts/fetch-ffmpeg.mjs` (`npm run ffmpeg`) downloads one pinned build into `vendor/ffmpeg/` and checks each file's SHA-256: `ffmpeg-static` b6.1.1 for Windows x64 and Linux x64, and `jellyfin-ffmpeg` 8.1.3-2 for Apple silicon. `npm test`, `package` and `make` run it, and packaging copies the folder to `resources/ffmpeg/` with its licence.
 - `backend/video/encode.ts` probes a clip, makes the smaller copy (`optimizeVideo`) or keeps the picture (`stripVideo`), with Keep sound, progress and cancel. Nothing in the app calls it yet.
+
+The plan named `ffmpeg-static` for all three. Its Apple silicon file (FFmpeg 6.0) is built with `--enable-nonfree`, which makes it unlawful to pass on, so it is not used.
 
 ## Not confirmed
 
@@ -19,4 +21,4 @@ The import window, `.mov` import, size and length limits, a queue for more than 
 
 ## Before the first release with ffmpeg
 
-The release workflow attaches FFmpeg's source. It does not yet attach the source of x264 and the other libraries built into these programs, which the GPL also asks for. The Apple silicon build does not state its FFmpeg version here; check it in the CI log of "The packaged app runs its own ffmpeg" and attach that version. Do not tag a release until both are done.
+The release workflow attaches FFmpeg's source. It does not yet attach the source of x264 and the other libraries built into these programs, which the GPL also asks for. Do not tag a release until it does.
