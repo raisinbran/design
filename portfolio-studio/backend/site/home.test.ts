@@ -1,7 +1,7 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Catalogs, HomeCatalog } from "../catalogs/schema";
 import { homePage } from "./generate";
 import { homePreview } from "./preview";
@@ -127,23 +127,53 @@ describe("homePage", () => {
 });
 
 describe("homePreview", () => {
-  it("returns the page a save would write, with the css files it links and no others", async () => {
-    const folder = mkdtempSync(path.join(os.tmpdir(), "portfolio-studio-preview-"));
-    try {
-      const links = ["css/a.css?v=1", "css/b.css", "css/../secret.css", "https://x.test/c.css"];
-      const head = links.map((href) => `<link rel="stylesheet" href="${href}">`).join("\n");
-      mkdirSync(path.join(folder, "css"));
-      writeFileSync(path.join(folder, "css", "a.css"), "a{}");
-      writeFileSync(path.join(folder, "css", "b.css"), "b{}");
-      writeFileSync(path.join(folder, "secret.css"), "secret{}");
-      writeFileSync(path.join(folder, "index.html"), head + page);
+  let folder: string;
+  let outside: string;
+  const write = (file: string, text: string) => writeFileSync(path.join(folder, file), text);
+  const link = (href: string) => `<link rel="stylesheet" href="${href}">`;
 
-      const preview = await homePreview(folder, home, photography);
-
-      expect(preview.styles).toBe("a{}\nb{}");
-      expect(preview.html).toBe(homePage(head + page, home, photography));
-    } finally {
-      rmSync(folder, { recursive: true, force: true });
-    }
+  beforeEach(() => {
+    folder = mkdtempSync(path.join(os.tmpdir(), "portfolio-studio-preview-"));
+    outside = mkdtempSync(path.join(os.tmpdir(), "portfolio-studio-outside-"));
+    writeFileSync(path.join(outside, "a.css"), "secret{}");
+    write("index.html", link("css/a.css") + page);
   });
+  afterEach(() => {
+    rmSync(folder, { recursive: true, force: true });
+    rmSync(outside, { recursive: true, force: true });
+  });
+
+  it("returns the page a save would write, with the css files it links and no others", async () => {
+    const hrefs = ["css/a.css?v=1", "css/b.css", "css/../secret.css", "https://x.test/c.css"];
+    const linked = hrefs.map(link).join("\n") + page;
+    mkdirSync(path.join(folder, "css"));
+    write("css/a.css", "a{}");
+    write("css/b.css", "b{}");
+    write("secret.css", "secret{}");
+    write("index.html", linked);
+
+    const preview = await homePreview(folder, home, photography);
+
+    expect(preview.styles).toBe("a{}\nb{}");
+    expect(preview.html).toBe(homePage(linked, home, photography));
+  });
+
+  it("refuses a css folder that links outside the website folder", async () => {
+    symlinkSync(outside, path.join(folder, "css"), "junction");
+
+    await expect(homePreview(folder, home, photography)).rejects.toThrow("css/a.css is not a file");
+  });
+
+  // Windows lets only administrators and developer mode create links to files.
+  it.skipIf(process.platform === "win32")(
+    "refuses a stylesheet that links outside the css folder",
+    async () => {
+      mkdirSync(path.join(folder, "css"));
+      symlinkSync(path.join(outside, "a.css"), path.join(folder, "css", "a.css"));
+
+      await expect(homePreview(folder, home, photography)).rejects.toThrow(
+        "css/a.css is not a file",
+      );
+    },
+  );
 });
