@@ -177,3 +177,95 @@
     background: none;
   }
 }
+
+/* With js/bookmarks.js, the row and the bar replace the project headers. */
+.has-bookmarks .bookmark-projects summary {
+  display: none;
+}
+
+.has-bookmarks .bookmark--first {
+  flex-grow: 1;
+}
+
+.has-bookmarks .bookmark[aria-current] {
+  flex-grow: 2;
+}
+
+.bookmark-bar {
+  position: fixed;
+  z-index: 1040;
+  inset-inline: 0;
+  background: #f8f8f6;
+  border-bottom: 1px solid #dce1e2;
+}
+
+.bookmark-bar[hidden] {
+  display: none;
+}
+
+.bookmark-bar > button {
+  display: none;
+}
+
+.bookmark-bar > div {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 12px;
+}
+
+.bookmark-bar a {
+  flex: 0 1 auto;
+  overflow: hidden;
+  padding: 8px 10px;
+  color: #33434c;
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Archive and Photography stay readable; the project titles give way. */
+.bookmark-bar a:nth-last-child(-n+2) {
+  flex-shrink: 0;
+}
+
+.bookmark-bar a[aria-current] {
+  flex-shrink: 0;
+  color: #fff;
+  background: #24333c;
+}
+
+@media (max-width: 720px) {
+  .bookmark-bar > button {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 8px 16px;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: left;
+  }
+
+  .bookmark-bar > button::after {
+    content: " \25BE";
+  }
+
+  .bookmark-bar > div {
+    display: none;
+    flex-direction: column;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+
+  .bookmark-bar.is-open > div {
+    display: flex;
+  }
+
+  .bookmark-bar a {
+    flex-shrink: 0;
+    padding: 12px 10px;
+  }
+}

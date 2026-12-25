@@ -198,6 +198,10 @@ function bookmarkRow(
         ]
       : []),
     `</nav>`,
+    // js/projects.js lays out the galleries and videos; the first project starts open.
+    `<div id="pilot-projects" class="bookmark-projects">`,
+    ...shown.map((project, at) => projectMarkup({ ...project, expanded: at === 0 })),
+    `</div>`,
   ];
 }
 

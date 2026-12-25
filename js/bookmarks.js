@@ -1,0 +1,90 @@
+// The Home page's bookmark row: opens a project below it, keeps a slim bar in view and follows
+// Back. Without this script the bookmarks are links and the projects a plain accordion.
+(() => {
+"use strict";
+const row = document.querySelector(".bookmarks");
+const mount = document.getElementById("pilot-projects");
+if (!row || !mount) return;
+
+const idOf = link => link.getAttribute("href").match(/^engineeringdesign\.html#(.+)$/)?.[1];
+const here = id => [...mount.querySelectorAll("details.project")].find(project => project.id === id);
+const links = [...row.querySelectorAll("a.bookmark")].filter(link => here(idOf(link)));
+if (!links.length) return;
+document.documentElement.classList.add("has-bookmarks");
+
+const bar = document.createElement("nav");
+bar.className = "bookmark-bar";
+bar.setAttribute("aria-label", "Projects");
+bar.hidden = true;
+const current = document.createElement("button");
+current.type = "button";
+current.setAttribute("aria-expanded", "false");
+const list = document.createElement("div");
+for (const link of row.querySelectorAll("a.bookmark")) {
+  const copy = document.createElement("a");
+  copy.href = link.getAttribute("href");
+  copy.textContent = link.querySelector(".bookmark-text").firstChild.textContent;
+  list.append(copy);
+}
+bar.append(current, list);
+document.body.append(bar);
+
+const setOpen = open => {
+  bar.classList.toggle("is-open", open);
+  current.setAttribute("aria-expanded", String(open));
+};
+current.addEventListener("click", () => setOpen(!bar.classList.contains("is-open")));
+bar.addEventListener("keydown", event => {
+  if (event.key === "Escape") { setOpen(false); current.focus(); }
+});
+
+function select(id) {
+  const project = here(id);
+  if (!project) return false;
+  project.open = true;
+  for (const link of [...row.querySelectorAll("a"), ...list.children]) {
+    if (idOf(link) === id) link.setAttribute("aria-current", "true");
+    else link.removeAttribute("aria-current");
+  }
+  current.textContent = list.querySelector("[aria-current]")?.textContent ?? "";
+  return true;
+}
+
+// The site's navigation bar is sticky on some screens; the bookmark bar sits under it.
+const navHeight = () => {
+  const nav = document.querySelector(".site-nav-2026");
+  return nav && getComputedStyle(nav).position === "sticky" ? nav.offsetHeight : 0;
+};
+function update() {
+  bar.style.top = navHeight() + "px";
+  bar.hidden = row.getBoundingClientRect().bottom > navHeight();
+  if (bar.hidden) setOpen(false);
+  // Keeps a focused or linked element from landing behind the two bars.
+  document.documentElement.style.scrollPaddingTop = navHeight() + (bar.hidden ? 0 : bar.offsetHeight) + 8 + "px";
+}
+addEventListener("scroll", update, { passive: true });
+addEventListener("resize", update, { passive: true });
+
+for (const container of [row, list]) {
+  container.addEventListener("click", event => {
+    const link = event.target.closest("a");
+    if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const id = idOf(link);
+    if (!id || !select(id)) return;
+    event.preventDefault();
+    setOpen(false);
+    if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);
+    if (container === list) mount.scrollIntoView();
+    update();
+  });
+}
+
+const fromAddress = () => {
+  let id = "";
+  try { id = decodeURIComponent(location.hash.slice(1)); } catch { /* A malformed address opens the first project. */ }
+  if (!select(id)) select(idOf(links[0]));
+};
+addEventListener("popstate", fromAddress);
+fromAddress();
+update();
+})();
