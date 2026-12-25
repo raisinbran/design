@@ -1,6 +1,6 @@
 # Overhaul 4.0: plan
 
-Date: 2026-12-24. Status: **proposal, waiting for independent review. The owner has chosen one main page and accepted the smaller Caltrain clips; the other decisions in section 6 are open.** It contains no code and changes no other file.
+Date: 2026-12-24. Status: **proposal, waiting for independent review. The owner has decided numbers 1, 11 and 12 in section 6. The rest are open.** It contains no code and changes no other file.
 
 This plan turns the [design record](261224_design-record.md) into a page structure, a data model, Studio screens and a set of pull requests. Where the record says something is open, it stays open here: each gets options, a recommendation, and what would change that recommendation.
 
@@ -9,15 +9,15 @@ This plan turns the [design record](261224_design-record.md) into a page structu
 - **Structure (decided 2026-12-24).** One main page. Newest projects are bookmarks on the left, an Archive bookmark sits at the far right, and Photography keeps its own page.
 - **Strongest objection.** Do not publish that page yet. Only one project newer than 2016 has any material, and the owner has decided that project must stay small. The structure can be built now, but it should go live only when at least two newer projects have real content.
 - **Data.** One list of projects, each with a `place` of `main` or `archive`. This works for every structure option, so it stays valid if the structure is ever reopened.
-- **Delivery.** Five pull requests go straight to `master` and keep today's page structure. The only visible change in them is a pause button on videos. Six more go to a feature branch, which reaches `master` as one final pull request.
+- **Delivery.** Six pull requests go straight to `master` and keep today's page structure. The visible changes in them are a pause button on videos, and a sound button on clips that keep their sound. Six more go to a feature branch, which reaches `master` as one final pull request.
 - **Videos.** Studio gets a built-in step that makes videos smaller with one fixed setting, and the owner approves each result (section 3.1).
-- **Do first.** One Caltrain video is 76 MB for 6 seconds and sits in the project that opens on page load.
+- **Done.** Pull request 1, the smaller Caltrain videos, was merged on 2026-12-25 as `90f552d` (#95).
 
 ## How to read this
 
 - **Decided**, **Open** and **Suggested** mean what they mean in the design record.
 - **Judgment** marks an opinion that no cited source supports. **Estimate** marks a size that has not been measured.
-- File references such as `generate.ts:132` are to `master` at `8bf042d`. *Proto* means `proto/daylight-theme` at `acda512`. *PR 91* means that branch at `89117c1`.
+- File references such as `generate.ts:132` are to `master` at `8bf042d`, before pull request 1 was merged. *Proto* means `proto/daylight-theme` at `acda512`. *PR 91* means that branch at `89117c1`.
 - Paths under `portfolio-studio/` are shortened: `schema.ts`, `generate.ts`, `portfolio.ts` and `library.ts` are `backend/catalogs/schema.ts`, `backend/site/generate.ts`, `backend/storage/portfolio.ts` and `shared/library.ts`.
 - **[W1]** to **[W14]** are web sources, listed at the end.
 
@@ -183,8 +183,8 @@ Top of the page, 390 x 844      After scrolling              Bar tapped
 
 1. **The content is not ready.** Caltrain is the only project after 2016 with material. The three newer ones are placeholders that say "Material to come" (*Proto* `data/engineering-catalog.json`). Publishing now would give the most space to the one project that must not take much (record, line 34). Build it, and hold the last step until at least two newer projects have a picture the owner may publish, a paragraph and a year. The number two is **judgment**.
 2. **"Unlisted" is not private.** The website serves `data/engineering-catalog.json` to anyone (checked on the live site), and the repository is public. A project hidden in Studio is still readable once pushed. Text or photos under an NDA must never enter a catalog, even unlisted. Studio should say so next to the control.
-3. **Weight.** Caltrain opens on load (`"expanded": true`) and `js/projects.js:154-159` plays its videos at once. Together they are 113 MB. One clip, `IMG_0225_stable3.mp4`, is 76 MB for 5.8 seconds, at about 104 Mbit/s. GitHub Pages has a soft limit of 100 GB a month [W2], which about 880 full loads would reach. This applies to today's site too.
-4. **Looping video has no stop control.** `js/projects.js:144` turns the controls off, and the clips loop. WCAG asks for a way to pause anything that moves for more than five seconds beside other content [W3].
+3. **Weight.** Caltrain opens on load (`"expanded": true`) and `js/projects.js:154-159` plays its videos at once. Together they are 113 MB. One clip, `IMG_0225_stable3.mp4`, is 76 MB for 5.8 seconds, at about 104 Mbit/s. GitHub Pages has a soft limit of 100 GB a month [W2], which about 880 full loads would reach. **Fixed by pull request 1:** the three clips are now 19 MB.
+4. **Looping video has no stop control.** `js/projects.js:144` turns the controls off, and the clips loop. WCAG asks for a way to pause anything that moves for more than five seconds beside other content [W3]. **Fixed by pull request 1.**
 5. **Typed-in titles.** In one survey, 35% of portfolio reviewers said they stop when a site uses heavy animation or scroll effects [W4]. Those were reviewers for user experience roles, not engineering. See decision 5.
 6. **The strip can hide keyboard focus.** The site leaves 112 px above anything scrolled into view (`css/site.css:128`). The navigation bar and strip together take about 139 px, so a link focused near the top could sit behind the strip. WCAG requires that focused items are not entirely hidden [W5]. The spacing must follow the strip's real height.
 7. **One address for many projects.** Google "generally doesn't support" addresses that differ only after the `#` [W6]. Nothing is lost, since today's projects already share one page. It does mean a single project will not appear in search by itself. Separate project pages could be generated later from the same data, and are not part of this plan.
@@ -300,14 +300,14 @@ The owner asked on 2026-12-24 for "an established, non-ai way to optimize videos
 |---|---|---|
 | Format | MP4, H.264 High, 8-bit 4:2:0 | Plays almost everywhere [W8] |
 | Quality | x264 CRF 23, preset `slow` | CRF holds quality steady and lets the size vary. 23 is x264's default |
-| Peak rate | 2.5 Mbit/s | A ceiling: no clip can pass about 19 MB a minute |
+| Peak rate | 2.5 Mbit/s | A ceiling: the picture cannot pass about 19 MB a minute. Kept sound adds about 1 MB a minute |
 | Size | Long side at most 1280 px, never enlarged | The Brisbane clip shows at about 534 px wide on a desktop |
 | Frame rate | At most 30 | One site clip is 60 |
-| Sound | Removed | The site plays clips muted and has no sound button |
+| Sound | Removed, unless the owner ticks Keep sound. Kept sound is AAC stereo at 128 kbit/s | See "Sound" below |
 | Hidden data | Removed | Phone clips can carry the place they were filmed, and a plain copy would publish it |
 | Start | Index at the front (`+faststart`) | Playback can start before the download ends |
 
-Measured on Linux with ffmpeg 6.1.1, starting from the six original clips on `master`:
+Measured on Linux with ffmpeg 6.1.1, starting from the six original clips at `8bf042d`:
 
 | Clip | Before | After | Similarity (SSIM, 1 is identical) |
 |---|---|---|---|
@@ -323,6 +323,26 @@ SSIM compares each result with the original scaled to the same size and rate, so
 
 The two clips in pull request 1 were made with their own settings and the owner accepted them. They do not need this step.
 
+#### Sound
+
+The owner decided on 2026-12-25: "Sound can be muted by default in imported videos, but the user should still have an option to retain sound."
+
+"Muted" could mean two things. This plan assumes the first.
+
+| Meaning | For | Against |
+|---|---|---|
+| **S1. The sound is taken out of the website's copy, unless Keep sound is ticked** | A voice in the background cannot be published by accident. Slightly smaller file | To add sound later, import the clip again. The chosen file still has it |
+| S2. The sound stays in the file, and the site plays it silently | Sound can be turned on later | Anyone can download the file and hear it, although the page seems silent |
+
+With **Keep sound** ticked:
+
+- The clip still starts silent on the site, and the visitor gets a sound button beside the pause button. Browsers generally block videos that start by themselves with sound.
+- The media item gets a new optional field, `sound`. The generator writes it, and `js/projects.js` and `css/projects.css` add the button. Clips without the field look and behave as they do today.
+- Turning sound on for one clip turns it off for the others.
+- If the clip has speech, its words belong in the caption, for visitors who cannot hear it. **Judgment.**
+
+Keep sound is greyed out when there is nothing to keep: "Nonfunctional: this clip has no sound." That includes a silent sound track, like the two on the site today.
+
 #### Which encoder
 
 | Option | Added to the installer | Licence | Upkeep | Result |
@@ -334,9 +354,11 @@ The two clips in pull request 1 were made with their own settings and the owner 
 
 For scale, the installer files from a current build are about 109 MB on Linux and 131 MB on macOS. The Windows build artifact is 333 MB, which appears to hold the program twice, so the installer itself is about half that (**estimate**).
 
-**Recommendation: V1.** V4 is tempting because it adds almost nothing, so it was tested. The Electron version Studio uses (45.1.0) can encode H.264 on Linux. At the same target bit rate, its picture was clearly worse than x264's on all six clips. Two examples with nearly equal file sizes: SSIM 0.890 against 0.955 on Brisbane at 960 px wide, and 0.929 against 0.984 on IMG_4403. In the frames compared by eye, fine lines and textures were smeared. It also reports no support for HEVC, a format many phones record in. Windows and macOS may use a different encoder there, which was not tested.
+**Decided 2026-12-25: V1.** The owner said "Include ffmpeg." The reasons stay here for the record.
 
-What would change this: the owner preferring a smaller installer over quality, or not wanting GPL software shipped with Studio. Then V4 is next.
+V4 is tempting because it adds almost nothing, so it was tested. The Electron version Studio uses (45.1.0) can encode H.264 on Linux. At the same target bit rate, its picture was clearly worse than x264's on all six clips. Two examples with nearly equal file sizes: SSIM 0.890 against 0.955 on Brisbane at 960 px wide, and 0.929 against 0.984 on IMG_4403. In the frames compared by eye, fine lines and textures were smeared. It also reports no support for HEVC, a format many phones record in. Windows and macOS may use a different encoder there, which was not tested.
+
+What would reopen this: not wanting GPL software shipped with Studio after all. Then V4 is next.
 
 **Licence duties.** This is a reading of the sources, not legal advice.
 
@@ -357,6 +379,7 @@ What would change this: the owner preferring a smaller installer over quality, o
 |  | original, playing        |  | smaller, same moment     |  |
 |  +--------------------------+  +--------------------------+  |
 |  Original  48.2 MB              Smaller  3.1 MB              |
+|  [ ] Keep sound                                              |
 |                                                              |
 |             [ Cancel ]  [ Keep original ]  [ Use smaller ]   |
 +--------------------------------------------------------------+
@@ -365,7 +388,8 @@ What would change this: the owner preferring a smaller installer over quality, o
 - **On import.** Studio makes the smaller version in a temporary folder, then shows this window. Nothing enters the website folder until the owner chooses. Images import as they do now.
 - **For a clip already on the site.** The Library shows an Optimize button on a video. The same window opens.
 - **Use smaller** is the default. If the result is not smaller, Keep original is.
-- **Keep original** keeps the picture exactly, but still drops sound and hidden data. ffmpeg can do that without re-encoding. In a test, the location was gone and the picture was unchanged.
+- **Keep sound** is off each time the window opens. Ticking it changes both choices, and the shown sizes follow.
+- **Keep original** keeps the picture exactly, but still drops hidden data, and sound unless Keep sound is ticked. ffmpeg can do that without re-encoding. In a test, the location was gone and the picture was unchanged.
 - **The chosen file** is only read, never changed or moved.
 - **Replacing a clip on the site.** The new file takes the old one's path, so nothing in the catalog changes. The old file goes to the Trash. This happens at once and Undo does not reach it, the same as renaming or deleting a photo today. A `.webm` becomes `.mp4`, so its uses must be repointed through the normal save.
 - **New file type.** Import should also accept `.mov`, which phones produce. If such a clip uses HEVC, Keep original is greyed out, because not every browser plays it: "Nonfunctional: some browsers cannot play this format."
@@ -390,6 +414,8 @@ The 60 seconds and 20 MB are **judgment**.
 
 - The setting is written once, and a test fails if it changes.
 - A short clip made during the test comes out as H.264, within the size and frame limits, without sound or location.
+- With Keep sound, the same clip has one AAC track and still no location. A clip with a silent track cannot be ticked.
+- In the real-browser test, a clip with sound starts silent, its button turns sound on and off, and a clip without sound has no such button.
 - The source file's bytes are the same afterwards.
 - Cancel, a damaged file and a full import with one bad file leave no stray files.
 - Keep original leaves the picture data identical.
@@ -421,21 +447,22 @@ Sizes are **estimates** of changed code and tests, without moved data or generat
 
 ### 5.1 Straight to `master`
 
-The page structure stays the same after each of these. Number 1 adds a pause button to every video. Numbers 2 to 4 and 11 change nothing a visitor can see until the owner uses them.
+The page structure stays the same after each of these. Number 1 adds a pause button to every video. Numbers 2 to 4, 11 and 12 change nothing a visitor can see until the owner uses them.
 
-The numbers are names, not the order. Number 11 was added last and comes after 4.
+The numbers are names, not the order. Numbers 11 and 12 were added last and come after 4.
 
 | # | Content | Size | Needs | Done when |
 |---|---|---|---|---|
-| 1 | **Video weight.** Re-encode the two large Caltrain clips. Load a project's video only when it opens. Add a pause control | About 80, plus 2 videos | Nothing. The owner accepted the new clips on 2026-12-24 | The videos that open with Engineering total under 20 MB, down from 113 MB (a target, **judgment**). Closed projects download no video |
+| 1 | **Video weight. Merged as `90f552d` (#95).** Re-encode the two large Caltrain clips. Load a project's video only when it opens. Add a pause control | About 80, plus 2 videos | Nothing. The owner accepted the new clips on 2026-12-24 | The videos that open with Engineering total under 20 MB, down from 113 MB (a target, **judgment**). Closed projects download no video |
 | 2 | **One projects catalog.** The new file, the migration, and all code that reads the old two. Studio keeps its two screens for now | About 700, plus about 730 moved data lines | PR 91 merged | Pages are byte-identical. Every existing test passes |
 | 3 | **One project template.** Both pages use the same generated markup. Display size is written on each image | About 350 | 2 | Pages look the same at 1440 and 390 px, before and after |
 | 4 | **Projects section in Studio.** Grouped list, Place, Unlist for every project, updated manual and glossary | About 750 | 3 | A project with text and video moves to Archive and back with no change to the files |
-| 11 | **Video step in Studio.** The encoder, the import window, Optimize in the Library, limits, manual and licence text (section 3.1) | About 900 | 4, decisions 10, 12 and 13 | All six clips on `master` come out within the limits. The packaged app encodes a clip on all three systems |
+| 11 | **Video step in Studio.** The encoder, the import window, Keep sound and the site's sound button, limits, manual and licence text (section 3.1) | About 850 | 4, decisions 10 and 13 | The six original clips, as they were at `8bf042d`, come out within the limits. The packaged app encodes a clip on all three systems. A kept sound can be turned on and off on the site |
+| 12 | **Optimize in the Library.** The same window for a clip already on the site | About 250 | 11 | A clip is replaced at the same path, and the old file is in the Trash |
 
 After 4, the owner can already move older projects to the Design page, before the new main page exists.
 
-**Why 11 comes after 4.** Numbers 2 and 4 rewrite the import code and the project screen that it adds to. It has to be done before the owner writes the newer projects, because that is when new clips arrive. It does not wait for anything on the feature branch. If it passes about 1,000 lines, Optimize in the Library becomes its own pull request.
+**Why 11 comes after 4.** Numbers 2 and 4 rewrite the import code and the project screen that it adds to. It has to be done before the owner writes the newer projects, because that is when new clips arrive. It does not wait for anything on the feature branch. With the sound option added, Optimize in the Library is now its own pull request, 12.
 
 ### 5.2 To the branch `feature/overhaul-4.0`
 
@@ -450,9 +477,9 @@ The website deploys from `master`, so visible work collects on a feature branch.
 | 9 | **Photography.** Page color, sections from data, and section headings in Studio's photo list | About 950 | 6 | 7 |
 | 10 | **Switch-over.** The main page uses the row. The large photo at the top and the cards go. The two old pages become redirects that keep the `#project` part. Unused fields and styles are deleted | About 300, plus deletions | 7, 8, 9, and the content in 1.6 | |
 
-Numbers 1 to 11 are squash-merged and their branches deleted. Then one final pull request takes `feature/overhaul-4.0` to `master`, and merging it publishes the new site. That one should use a merge commit, so each reviewed part can still be undone by itself. Delete the feature branch afterwards. Its review can focus on how the parts work together, since each was already reviewed. It still needs its own approval at its final commit, as `AGENTS.md` requires.
+Numbers 1 to 12 are squash-merged and their branches deleted. Then one final pull request takes `feature/overhaul-4.0` to `master`, and merging it publishes the new site. That one should use a merge commit, so each reviewed part can still be undone by itself. Delete the feature branch afterwards. Its review can focus on how the parts work together, since each was already reviewed. It still needs its own approval at its final commit, as `AGENTS.md` requires.
 
-The owner plans to write the newer projects in the finished Studio. So the order at the end is 11 and 8, then that content, then 10.
+The owner plans to write the newer projects in the finished Studio. So the order at the end is 11, 12 and 8, then that content, then 10.
 
 Photography does not depend on the structure. If the owner wants something visible sooner, 9 can go to `master` by itself after 6.
 
@@ -475,7 +502,7 @@ Photography does not depend on the structure. If the owner wants something visib
 
 ## 6. Decisions for the owner
 
-Numbers 1 and 11 are decided. Of the rest, 2 and 3 matter most. Pull requests 1 to 4 need only decision 10. The video step also needs 12 and 13.
+Numbers 1, 11 and 12 are decided. Of the rest, 2 and 3 matter most. Pull requests 2 to 4 need only decision 10. The video step also needs 13.
 
 | # | Question | Recommendation | Blocks |
 |---|---|---|---|
@@ -490,8 +517,8 @@ Numbers 1 and 11 are decided. Of the rest, 2 and 3 matter most. Pull requests 1 
 | 9 | Remove the large photo at the top with the switch-over? | Yes. The row replaces it | 10 |
 | 10 | Lift the hold on `npm ci`? | Yes, from pull request 2. Otherwise its tests first run on GitHub after a push | 2 |
 | 11 | Are the re-encoded Caltrain clips good enough? | **Decided 2026-12-24: yes, use the new clips** | None |
-| 12 | Ship ffmpeg inside Studio for the video step? | Yes (V1). It adds about 20 to 30 MB to the installer | 11 |
-| 13 | One fixed video setting: at most 1280 px, 30 frames, 2.5 Mbit/s, no sound? | Yes. The owner still approves each clip | 11 |
+| 12 | Ship ffmpeg inside Studio for the video step? | **Decided 2026-12-25: yes (V1).** It adds about 20 to 30 MB to the installer | None |
+| 13 | One fixed picture setting: at most 1280 px, 30 frames, 2.5 Mbit/s? Sound is already decided: off unless kept | Yes. The owner still approves each clip | 11 |
 
 The years for the two undated projects are also the owner's to supply.
 
