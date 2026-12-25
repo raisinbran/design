@@ -10,12 +10,13 @@
   "scripts": {
     "build": "vite build -c vite.main.config.ts && vite build -c vite.preload.config.ts && vite build -c vite.renderer.config.ts",
     "start": "npm run build && electron .",
-    "package": "npm run build && electron-forge package",
-    "make": "npm run build && electron-forge make",
+    "ffmpeg": "node scripts/fetch-ffmpeg.mjs",
+    "package": "npm run build && npm run ffmpeg && electron-forge package",
+    "make": "npm run build && npm run ffmpeg && electron-forge make",
     "typecheck": "tsc -p tsconfig.json && tsc -p backend/api/tsconfig.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "npm run format:check && npm run build && vitest run"
+    "test": "npm run format:check && npm run build && npm run ffmpeg && vitest run"
   },
   "dependencies": {
     "heic-decode": "2.1.0",
