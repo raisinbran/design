@@ -5,13 +5,7 @@ import path from "node:path";
 import type { PortfolioView, Result, Revision } from "../api/api";
 import { Catalogs, listProblems } from "../catalogs/schema";
 import { deriveLibrary, repairLibrary, type Library } from "../../shared/library";
-import {
-  archivePage,
-  archiveSettingsScript,
-  engineeringPage,
-  homePage,
-  photographyScript,
-} from "../site/generate";
+import { archivePage, engineeringPage, homePage, photographyScript } from "../site/generate";
 import { sanitizeBody } from "../site/sanitize";
 import { publicationRoot, siteImageRoot, type PublicationDirectory } from "./publication-paths";
 
@@ -26,7 +20,6 @@ const SITE_FILES = {
   engineeringPage: "engineeringdesign.html",
   archivePage: "creativedesign.html",
   homePage: "index.html",
-  archiveSettings: "js/archive-photo-settings.js",
 } as const;
 const FILES = [...Object.values(CATALOG_FILES), ...Object.values(SITE_FILES)];
 // The library file is optional: without it the library is what the catalogs imply, and a save
@@ -212,7 +205,6 @@ export async function savePortfolio(
       [SITE_FILES.engineeringPage]: engineeringPage(current[SITE_FILES.engineeringPage], projects),
       [SITE_FILES.archivePage]: archivePage(current[SITE_FILES.archivePage], projects),
       [SITE_FILES.homePage]: homePage(current[SITE_FILES.homePage], home, photography),
-      [SITE_FILES.archiveSettings]: archiveSettingsScript(projects),
       [LIBRARY_FILE]: libraryText,
     };
     await replaceFiles(

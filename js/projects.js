@@ -12,19 +12,9 @@ document.addEventListener("keydown",e=>{
 const mount=document.getElementById("pilot-projects");
 if(!mount) return;
 const allGalleries=[...mount.querySelectorAll(".project-gallery")];
-const PHOTO_PROMINENCE = document.body.classList.contains("archive-2026")
-  ? (window.ARCHIVE_PHOTO_PROMINENCE || {})
-  : (window.ENGINEERING_PHOTO_PROMINENCE_R54 || {});
-function mediaFilename(fig){
-  const media=fig.querySelector("img,video");
-  if(!media)return "";
-  const path=(media.getAttribute("src")||media.currentSrc||"").split(/[?#]/)[0];
-  try{return decodeURIComponent(path.split("/").pop()).toLowerCase()}catch(_){return path.split("/").pop().toLowerCase()}
-}
 function photoPriority(fig){
-  const name=mediaFilename(fig);
-  const value=PHOTO_PROMINENCE[name] || "normal";
-  return ["low","normal","portraitBoost","featured"].includes(value)?value:"normal";
+  const value=fig.dataset.prominence;
+  return ["low","portraitBoost","featured"].includes(value)?value:"normal";
 }
 
   const ratios=new WeakMap(), originals=new WeakMap();
@@ -94,13 +84,6 @@ function photoPriority(fig){
   function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(renderAll)}
   for(const gallery of allGalleries){
     const figs=[...gallery.querySelectorAll(":scope > figure")];
-    for(const fig of figs){
-      const fname=mediaFilename(fig);
-      fig.classList.remove("media-zoom-check-valve","media-zoom-ubertato");
-      if(fname==="160714 aam check valve 1 crop.jpg")fig.classList.add("media-r54-valve-one");
-      if(fname==="160714 aam check valve 2_edit.jpg")fig.classList.add("media-r54-valve-two");
-      if(fname==="ubertato c render b.jpg")fig.classList.add("media-r54-ubertato");
-    }
     originals.set(gallery,figs);
     for(const fig of figs){
       const media=fig.querySelector("img,video");

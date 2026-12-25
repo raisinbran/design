@@ -25,7 +25,7 @@ Run these in `portfolio-studio/`:
 - The frontend imports `backend/api/` with `import type` only.
 - Decode and render images only through `runJob` in `backend/imaging/jobs.ts`, never in the main thread.
 - Put a package in `dependencies` only when it ships unbundled, as sharp does. Packages that Vite bundles go in `devDependencies`, because packaging copies `dependencies` into the app.
-- Never edit generated files by hand: `js/photography-catalog.js`, `js/archive-photo-settings.js` and the marked regions of the website pages. Change the catalogs in `data/` and save instead.
+- Never edit generated files by hand: `js/photography-catalog.js` and the marked regions of the website pages. Change the catalogs in `data/` and save instead.
 - Keep all toolbars at fixed dimensions with stable control positions across modes, options, and validation states. Never dynamically add, remove, or resize toolbar fields when a selection changes; reserve space and use disabled states instead.
 - Avoid permanent tutorial text or status banners inside editing canvases. Explain tools through the Help/manual and concise tooltips; indicate active tools through clear pressed states and accessible labels. Keep main editor controls to two rows when possible.
 - Use one Mantine color scheme throughout the entire app. Expose Light, Dark, System in Settings; all surfaces, scrollbars and tooltips must use theme tokens, never panel-specific light/dark overrides. Any icon-only button requires an accessible label and a theme-aware tooltip with no open/close or transition delay.
