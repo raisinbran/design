@@ -1,14 +1,14 @@
 # Overhaul 4.0: plan
 
-Date: 2026-12-24. Status: **proposal, waiting for independent review and the owner's decisions.** It contains no code and changes no other file.
+Date: 2026-12-24. Status: **proposal, waiting for independent review. The owner has chosen one main page; the other decisions in section 6 are open.** It contains no code and changes no other file.
 
 This plan turns the [design record](261224_design-record.md) into a page structure, a data model, Studio screens and a set of pull requests. Where the record says something is open, it stays open here: each gets options, a recommendation, and what would change that recommendation.
 
 ## Summary
 
-- **Structure (open).** Recommended: one main page. Newest projects are bookmarks on the left, an Archive bookmark sits at the far right, and Photography keeps its own page.
+- **Structure (decided 2026-12-24).** One main page. Newest projects are bookmarks on the left, an Archive bookmark sits at the far right, and Photography keeps its own page.
 - **Strongest objection.** Do not publish that page yet. Only one project newer than 2016 has any material, and the owner has decided that project must stay small. The structure can be built now, but it should go live only when at least two newer projects have real content.
-- **Data.** One list of projects, each with a `place` of `main` or `archive`. This works for every structure option, so it can be built before the structure is decided.
+- **Data.** One list of projects, each with a `place` of `main` or `archive`. This works for every structure option, so it stays valid if the structure is ever reopened.
 - **Delivery.** Four pull requests go straight to `master` and do not change how the site looks. Six more go to a feature branch, which reaches `master` as one final pull request.
 - **Do first.** One Caltrain video is 76 MB for 6 seconds and sits in the project that opens on page load.
 
@@ -36,7 +36,9 @@ The record should be updated in its own change.
 
 ## 1. Page structure
 
-### 1.1 One page or three (open, the biggest decision)
+### 1.1 One page or three (decided: one main page)
+
+The owner chose option B on 2026-12-24. The comparison stays here as the reason for it.
 
 | | A. Three pages | B. One main page, Photography separate | C. Everything on one page |
 |---|---|---|---|
@@ -47,16 +49,18 @@ The record should be updated in its own change.
 | Fits what is decided | Yes | Yes | Conflicts, see 1.2 |
 | Works with today's content | Yes | Not yet, see 1.6 | Not yet |
 
-**Recommendation: B.** It removes a page that has nothing new, puts projects one click from the front page, and leaves Photography's scroll alone.
+**Chosen: B.** It removes a page that has nothing new, puts projects one click from the front page, and leaves Photography's scroll alone.
 
 B is also cheap to try and cheap to undo. The Home page is already stored as a list of blocks (`schema.ts:174-190`), so the bookmark row can be a new kind of block. Going from three pages to one then means adding that block, removing the cards block, and turning two old pages into redirects.
 
-**What would change this:**
+**What would reopen this:**
 
 - The newer projects cannot be shown publicly. Then A is better, because a main page with one real project looks emptier than today's site.
 - A quick test. Show A and B to about five people and ask what the owner does and where the photos are. If they miss Photography in B, look at C again.
 
-### 1.2 Where Photography goes (open)
+### 1.2 Where Photography goes (own page; the bookmark is open)
+
+Option B keeps Photography on its own page, so P3 is ruled out unless the owner reopens it. P1 or P2 is still open.
 
 | Option | For | Against |
 |---|---|---|
@@ -72,7 +76,9 @@ B is also cheap to try and cheap to undo. The Home page is already stored as a l
 2. **Two decided rules collide.** The project page color stays light (record, line 44), while Photography darkens as you scroll (line 61). On one page, the background would have to switch when a bookmark is opened.
 3. **Two rows want the same spot.** Photography has its own section bookmarks, which also stick under the navigation bar (record, line 61). With the project bookmarks there too, a phone would lose three layers of space to menus.
 
-### 1.3 Where the archive goes (open)
+### 1.3 Where the archive goes (one bookmark; the card grid is open)
+
+Option B puts older work under one Archive bookmark. How it looks once opened is still open.
 
 Six pre-2017 projects and the two Design sections make eight items.
 
@@ -207,7 +213,7 @@ So "drag a project to another page" needs one shared shape first.
 | Today, and option A | Engineering | Design |
 | Options B and C | The bookmark row | The Archive bookmark |
 
-That is why the data work can start before the structure is decided. A third value is needed only if older engineering work should stay apart from the Design sections.
+A third value is needed only if older engineering work should stay apart from the Design sections.
 
 ### 2.3 The shape of a project
 
@@ -314,7 +320,7 @@ The site looks the same after each of these.
 | 3 | **One project template.** Both pages use the same generated markup. Display size is written on each image | About 350 | 2 | Pages look the same at 1440 and 390 px, before and after |
 | 4 | **Projects section in Studio.** Grouped list, Place, Unlist for every project, updated manual and glossary | About 750 | 3 | A project with text and video moves to Archive and back with no change to the files |
 
-After 4, the owner can already move older projects to the Design page, whatever is decided about the structure.
+After 4, the owner can already move older projects to the Design page, before the new main page exists.
 
 ### 5.2 To the branch `feature/overhaul-4.0`
 
@@ -331,7 +337,7 @@ The website deploys from `master`, so visible work collects on a feature branch.
 
 Numbers 1 to 10 are squash-merged and their branches deleted. Then one final pull request takes `feature/overhaul-4.0` to `master`, and merging it publishes the new site. That one should use a merge commit, so each reviewed part can still be undone by itself. Delete the feature branch afterwards. Its review can focus on how the parts work together, since each was already reviewed. It still needs its own approval at its final commit, as `AGENTS.md` requires.
 
-If option A is chosen, 5 and 6 go on the Engineering page, 7 is dropped, and 10 becomes a smaller Home change. Nothing in 1 to 4 is wasted.
+The owner plans to write the newer projects in the finished Studio. So the order at the end is 8, then that content, then 10.
 
 Photography does not depend on the structure. If the owner wants something visible sooner, 9 can go to `master` by itself after 6.
 
@@ -353,14 +359,14 @@ Photography does not depend on the structure. If the owner wants something visib
 
 ## 6. Decisions for the owner
 
-The first three matter most. Pull requests 1 to 4 need only decisions 10 and 11.
+Number 1 is decided. Of the rest, 2 and 3 matter most. Pull requests 1 to 4 need only decisions 10 and 11.
 
 | # | Question | Recommendation | Blocks |
 |---|---|---|---|
-| 1 | One main page, or three? | One main page, Photography separate (B) | 5 onward |
+| 1 | One main page, or three? | **Decided 2026-12-24: one main page (B)** | None |
 | 2 | When may it go live? | When two newer projects have publishable content | 10 |
 | 3 | Which projects are on the main page, and in what order? | The newer ones, then Caltrain. Everything before 2017 in Archive | 10 |
-| 4 | Archive as one bookmark with cards? | Yes (R1) | 7 |
+| 4 | Should Archive open to a grid of cards? | Yes (R1) | 7 |
 | 5 | Should titles type in on load? | No. If yes: once per visit, under a second, off for reduced motion, with the full text already in the page | 6 |
 | 6 | Phone: list and slim bar, or swipe strip? | List and slim bar (M1) | 6 |
 | 7 | Photography bookmark with an arrow in the row? | Yes (P1) | 5 |
