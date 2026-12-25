@@ -73,6 +73,12 @@ export function usesByFile(content: Content): Map<string, Use[]> {
   for (const project of byPage(content)) {
     const page = PLACE_PAGE[project.place];
     add(project.cover, { page, kind: "cover", where: project.title, carriesAlt: false });
+    add(project.bookmark?.image ?? "", {
+      page,
+      kind: "cover",
+      where: project.title,
+      carriesAlt: false,
+    });
     for (const media of project.media) {
       add(media.src, { page, kind: media.kind, where: project.title, carriesAlt: true });
       if (media.poster)
@@ -80,6 +86,13 @@ export function usesByFile(content: Content): Map<string, Use[]> {
     }
   }
   for (const block of content.home.blocks) {
+    if (block.type === "projects")
+      add(block.archive.image, {
+        page: "home",
+        kind: "cover",
+        where: block.archive.title,
+        carriesAlt: false,
+      });
     if (block.type === "image")
       add(block.src, { page: "home", kind: "image", where: "Image", carriesAlt: true });
     if (block.type === "cards")
@@ -334,6 +347,9 @@ export function repointUses(catalogs: Catalogs, from: string, to: string): Catal
       projects: catalogs.projects.projects.map((project) => ({
         ...project,
         cover: swap(project.cover),
+        ...(project.bookmark?.image
+          ? { bookmark: { ...project.bookmark, image: swap(project.bookmark.image) } }
+          : {}),
         media: project.media.map((media) => ({
           ...media,
           src: swap(media.src),
@@ -345,6 +361,8 @@ export function repointUses(catalogs: Catalogs, from: string, to: string): Catal
       ...catalogs.home,
       blocks: catalogs.home.blocks.map((block) => {
         if (block.type === "image") return { ...block, src: swap(block.src) };
+        if (block.type === "projects")
+          return { ...block, archive: { ...block.archive, image: swap(block.archive.image) } };
         if (block.type !== "cards") return block;
         return {
           ...block,

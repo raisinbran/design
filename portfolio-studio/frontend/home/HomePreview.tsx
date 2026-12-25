@@ -16,10 +16,11 @@ interface HomePreviewProps {
   selected: string | undefined;
   home: Catalogs["home"];
   photography: Catalogs["photography"];
+  projects: Catalogs["projects"];
 }
 
 /** Shows the unsaved home page as a save would write it, without its menu, footer or scripts. */
-export function HomePreview({ selected, home, photography }: HomePreviewProps) {
+export function HomePreview({ selected, home, photography, projects }: HomePreviewProps) {
   const [screen, setScreen] = useState<keyof typeof SCREENS>("desktop");
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -30,7 +31,7 @@ export function HomePreview({ selected, home, photography }: HomePreviewProps) {
 
   useEffect(() => {
     let stale = false;
-    void window.portfolio["home.preview"](current, photography).then((result) => {
+    void window.portfolio["home.preview"](current, photography, projects).then((result) => {
       if (stale) return;
       setError(result.ok ? null : result.error.message);
       if (result.ok) setPreview(result.value);
@@ -38,7 +39,7 @@ export function HomePreview({ selected, home, photography }: HomePreviewProps) {
     return () => {
       stale = true;
     };
-  }, [current, photography]);
+  }, [current, photography, projects]);
 
   // Replacing the body, not the document, keeps the frame's scroll position between edits.
   useEffect(() => {

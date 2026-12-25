@@ -56,8 +56,8 @@ const handlers: PortfolioApi = {
     await shell.openExternal(pathToFileURL(path.join(openFolder(), PAGE_FILES[page])).href);
     return ok(null);
   },
-  async "home.preview"(home, photography) {
-    return ok(await homePreview(openFolder(), home, photography));
+  async "home.preview"(home, photography, projects) {
+    return ok(await homePreview(openFolder(), home, photography, projects));
   },
   async "settings.get"() {
     return ok(readSettings());

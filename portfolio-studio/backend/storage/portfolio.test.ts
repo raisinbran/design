@@ -92,7 +92,11 @@ describe("savePortfolio", () => {
   ])("changes only the edited sections ($name)", async ({ edit, changes }) => {
     const before = hashFiles(folder);
     const expected = Object.fromEntries(
-      Object.entries(changes).map(([file, [from, to]]) => [file, read(file).replace(from, to)]),
+      Object.entries(changes).map(([file, [from, to]]) => [
+        file,
+        // The home page names the first listed photo twice: its card and its bookmark.
+        file === "index.html" ? read(file).replaceAll(from, to) : read(file).replace(from, to),
+      ]),
     );
     const view = await loadPortfolio(folder);
     edit(view.catalogs);

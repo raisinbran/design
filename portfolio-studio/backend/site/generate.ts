@@ -132,12 +132,82 @@ export const archivePage = (page: string, catalog: Projects) =>
   projectsPage(page, "archive", catalog, "archive");
 
 type HomeBlock = Home["blocks"][number];
+type ProjectsBlock = Extract<HomeBlock, { type: "projects" }>;
+
+function bookmark(
+  kind: string,
+  href: string,
+  image: string | undefined,
+  position: string,
+  title: string,
+  text: string,
+): string {
+  return (
+    `<a class="bookmark${kind}" href="${escapeAttribute(href)}">` +
+    (image
+      ? `<img src="${escapeAttribute(image)}" alt="" loading="lazy" decoding="async" style="object-position:${escapeAttribute(position)}">`
+      : "") +
+    `<span class="bookmark-text">${escapeText(title)}` +
+    (text ? `<small>${escapeText(text)}</small>` : "") +
+    `</span></a>`
+  );
+}
+
+const yearsText = ({ years }: Project) =>
+  !years ? "" : years.first === years.last ? `${years.first}` : `${years.first}\u2013${years.last}`;
+
+/** Main projects in list order, the first twice as wide, then Archive and Photography. */
+function bookmarkRow(
+  block: ProjectsBlock,
+  photography: Catalogs["photography"],
+  projects: Projects,
+): string[] {
+  const shown = projects.projects.filter((project) => project.place === "main" && project.visible);
+  const photo = photography.photos.find((each) => each.visible);
+  const { archive } = block;
+  return [
+    `<nav class="bookmarks" aria-label="Projects">`,
+    ...shown.map((project, at) =>
+      bookmark(
+        at === 0 ? " bookmark--first" : "",
+        `engineeringdesign.html#${project.id}`,
+        project.bookmark?.image || project.cover,
+        project.bookmark?.position || project.coverPosition,
+        project.bookmark?.title || project.title,
+        project.bookmark?.text || yearsText(project),
+      ),
+    ),
+    bookmark(
+      " bookmark--archive",
+      "creativedesign.html",
+      archive.image,
+      archive.position,
+      archive.title,
+      archive.text,
+    ),
+    ...(block.photography
+      ? [
+          bookmark(
+            " bookmark--photography",
+            "photography.html",
+            photo && photoSrc(photo),
+            "50% 50%",
+            "Photography \u2192",
+            "",
+          ),
+        ]
+      : []),
+    `</nav>`,
+  ];
+}
 
 function homeBlock(
   block: HomeBlock,
   photography: Catalogs["photography"],
   leading: boolean,
+  projects: Projects,
 ): string[] {
+  if (block.type === "projects") return bookmarkRow(block, photography, projects);
   if (block.type === "image")
     return [
       `<figure class="home-hero"><img src="${escapeAttribute(block.src)}" alt="${escapeAttribute(block.alt)}" width="${block.width}" height="${block.height}" style="object-position:${escapeAttribute(block.position)}" ${leading ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'}></figure>`,
@@ -156,6 +226,7 @@ export function homePage(
   page: string,
   catalog: Home,
   photography: Catalogs["photography"],
+  projects: Projects,
 ): string {
   const intro = catalog.blocks.find((block) => block.type === "intro");
   const header = intro
@@ -172,7 +243,9 @@ export function homePage(
   return replaceRegion(page, "home", "data/home-catalog.json", [
     ...header,
     `<main id="main" class="pilot-main home-main">`,
-    ...catalog.blocks.flatMap((block) => homeBlock(block, photography, block === firstImage)),
+    ...catalog.blocks.flatMap((block) =>
+      homeBlock(block, photography, block === firstImage, projects),
+    ),
     `</main>`,
   ]);
 }

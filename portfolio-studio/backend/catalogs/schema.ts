@@ -90,6 +90,19 @@ const Project = z
     bodyHtml: z.string(),
     cover: z.string(),
     coverPosition: position,
+    /** First and last year worked on. */
+    years: z.object({ first: z.number().int(), last: z.number().int() }).strict().optional(),
+    /** The project's tall crop on the Home page; each blank field falls back to the project's own. */
+    bookmark: z
+      .object({
+        title: z.string().optional(),
+        /** Blank shows the years. */
+        text: z.string().optional(),
+        image: z.string().optional(),
+        position: position.optional(),
+      })
+      .strict()
+      .optional(),
     /** CSS background-size of the cover, such as "145% auto". */
     coverSize: z.string().optional(),
     headerMinHeight: z.string().optional(),
@@ -157,7 +170,24 @@ const ImageBlock = z.object({ id: blockId, type: z.literal("image"), ...HomeImag
 const CardsBlock = z
   .object({ id: blockId, type: z.literal("cards"), entries: z.array(HomeEntry) })
   .strict();
-export const HomeBlock = z.discriminatedUnion("type", [IntroBlock, ImageBlock, CardsBlock]);
+/** The row of project bookmarks, which ends with the Archive bookmark. */
+const ProjectsBlock = z
+  .object({
+    id: blockId,
+    type: z.literal("projects"),
+    archive: z
+      .object({ title: z.string().min(1), text: z.string(), image: z.string(), position })
+      .strict(),
+    /** Adds a bookmark that leaves for the Photography page. */
+    photography: z.boolean(),
+  })
+  .strict();
+export const HomeBlock = z.discriminatedUnion("type", [
+  IntroBlock,
+  ImageBlock,
+  CardsBlock,
+  ProjectsBlock,
+]);
 
 export const HomeCatalog = z
   .object({
@@ -171,6 +201,8 @@ export const HomeCatalog = z
       context.addIssue({ code: "custom", message: "The first block must be the intro" });
     if (blocks.some((block, at) => at > 0 && block.type === "intro"))
       context.addIssue({ code: "custom", message: "The page has one intro block" });
+    if (blocks.filter((block) => block.type === "projects").length > 1)
+      context.addIssue({ code: "custom", message: "The page has one projects block" });
     if (new Set(blocks.map((block) => block.id)).size !== blocks.length)
       context.addIssue({ code: "custom", message: "Block ids must be unique" });
   });
