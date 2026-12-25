@@ -1,10 +1,11 @@
 import { Select } from "@mantine/core";
 import type { Catalogs } from "../../backend/api/api";
 import { editCatalogs } from "../app/editor";
+import { editPlace } from "../projects/media";
 import { ExpandedCheckbox, ProjectsView, type ProjectPage } from "../projects/ProjectsView";
 
-type Collection = Catalogs["archive"]["collections"][number];
-type Image = Collection["media"][number];
+type Project = Catalogs["projects"]["projects"][number];
+type Image = Project["media"][number];
 
 const PROMINENCES = [
   { value: "low", label: "Low" },
@@ -14,15 +15,15 @@ const PROMINENCES = [
 ];
 
 // Image ids never reach the page; they only need to be unique, such as "collapseArt-media-08".
-function newImageId(collection: Collection): string {
-  const taken = collection.media.map((image) => image.id);
+function newImageId(project: Project): string {
+  const taken = project.media.map((image) => image.id);
   let id = "";
-  for (let n = collection.media.length + 1; !id || taken.includes(id); n++)
-    id = `${collection.id}-media-${String(n).padStart(2, "0")}`;
+  for (let n = project.media.length + 1; !id || taken.includes(id); n++)
+    id = `${project.id}-media-${String(n).padStart(2, "0")}`;
   return id;
 }
 
-export const DESIGN: ProjectPage<Collection, Image> = {
+export const DESIGN: ProjectPage<Project, Image> = {
   page: "archive",
   videos: false,
   coverFromFirstImage: false,
@@ -31,18 +32,23 @@ export const DESIGN: ProjectPage<Collection, Image> = {
   emptyPosition: "",
   newProject: (id, title) => ({
     id,
+    place: "archive",
+    visible: true,
     title,
     heading: title,
     context: "",
+    bodyHtml: "",
     cover: "",
     coverPosition: "50% 50%",
     coverSize: "cover",
     headerMinHeight: "8em",
-    expanded: false,
     media: [],
+    expanded: false,
+    hero: false,
   }),
-  newMedia: (collection, src, alt) => ({
-    id: newImageId(collection),
+  newMedia: (project, src, alt) => ({
+    id: newImageId(project),
+    kind: "image",
     src,
     alt,
     caption: "",
@@ -52,8 +58,9 @@ export const DESIGN: ProjectPage<Collection, Image> = {
     position: "50% 50%",
     prominence: "normal",
   }),
-  projectFields: (collection, edit) => (
-    <ExpandedCheckbox checked={collection.expanded} onChange={(expanded) => edit({ expanded })} />
+  badges: (project) => (project.visible ? [] : [{ label: "Unlisted", color: "gray" }]),
+  projectFields: (project, edit) => (
+    <ExpandedCheckbox checked={project.expanded} onChange={(expanded) => edit({ expanded })} />
   ),
   mediaFields: (image, edit) => (
     <>
@@ -61,7 +68,7 @@ export const DESIGN: ProjectPage<Collection, Image> = {
         label="Prominence"
         description="How much space the gallery gives the image"
         data={PROMINENCES}
-        value={image.prominence}
+        value={image.prominence ?? "normal"}
         allowDeselect={false}
         onChange={(value) => value && edit({ prominence: value as Image["prominence"] })}
       />
@@ -71,7 +78,7 @@ export const DESIGN: ProjectPage<Collection, Image> = {
           { value: "natural", label: "Natural shape" },
           { value: "square", label: "Square" },
         ]}
-        value={image.cropMode}
+        value={image.cropMode ?? "natural"}
         allowDeselect={false}
         // The gallery reads the shape from displayRatio, so square sets 1 and natural clears it.
         onChange={(value) =>
@@ -84,15 +91,19 @@ export const DESIGN: ProjectPage<Collection, Image> = {
   ),
 };
 
-export function ArchiveView({ catalog }: { catalog: Catalogs["archive"] }) {
+export function ArchiveView({ catalog }: { catalog: Catalogs["projects"] }) {
   return (
     <ProjectsView
       page={DESIGN}
-      projects={catalog.collections}
+      projects={catalog.projects.filter((project) => project.place === "archive")}
+      takenIds={catalog.projects.map((project) => project.id)}
       onEdit={(change) =>
         editCatalogs((catalogs) => ({
           ...catalogs,
-          archive: { ...catalogs.archive, collections: change(catalogs.archive.collections) },
+          projects: {
+            ...catalogs.projects,
+            projects: editPlace(catalogs.projects.projects, "archive", change),
+          },
         }))
       }
     />

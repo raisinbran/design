@@ -48,18 +48,16 @@ export function cardImage(card: Card, photography: Catalogs["photography"]): str
 
 /** The pages and projects a card can open, plus `href` itself when it is none of them. */
 export function linkChoices(catalogs: Catalogs, href: string): { value: string; label: string }[] {
-  const projects = (page: string, label: string, items: { id: string; title: string }[]) =>
-    items.map(({ id, title }) => ({ value: `${page}#${id}`, label: `${label}: ${title}` }));
+  const projects = (page: string, label: string, place: "main" | "archive") =>
+    catalogs.projects.projects
+      .filter((project) => project.place === place && project.visible)
+      .map(({ id, title }) => ({ value: `${page}#${id}`, label: `${label}: ${title}` }));
   const choices = [
     { value: "engineeringdesign.html", label: "Engineering" },
     { value: "photography.html", label: "Photography" },
     { value: "creativedesign.html", label: "Design" },
-    ...projects(
-      "engineeringdesign.html",
-      "Engineering",
-      catalogs.engineering.projects.filter((project) => project.visible),
-    ),
-    ...projects("creativedesign.html", "Design", catalogs.archive.collections),
+    ...projects("engineeringdesign.html", "Engineering", "main"),
+    ...projects("creativedesign.html", "Design", "archive"),
   ];
   return choices.some(({ value }) => value === href)
     ? choices

@@ -3,9 +3,10 @@ import type { Catalogs } from "../../backend/api/api";
 import { isVideo } from "../../shared/library";
 import { editCatalogs } from "../app/editor";
 import { RichText } from "../app/RichText";
+import { editPlace } from "../projects/media";
 import { ExpandedCheckbox, ProjectsView, type ProjectPage } from "../projects/ProjectsView";
 
-type Project = Catalogs["engineering"]["projects"][number];
+type Project = Catalogs["projects"]["projects"][number];
 type Media = Project["media"][number];
 
 export const ENGINEERING: ProjectPage<Project, Media> = {
@@ -17,6 +18,8 @@ export const ENGINEERING: ProjectPage<Project, Media> = {
   emptyPosition: undefined,
   newProject: (id, title) => ({
     id,
+    place: "main",
+    visible: true,
     title,
     heading: "",
     context: "",
@@ -24,7 +27,6 @@ export const ENGINEERING: ProjectPage<Project, Media> = {
     cover: "",
     coverPosition: "50% 50%",
     media: [],
-    visible: true,
     expanded: false,
     hero: false,
   }),
@@ -57,15 +59,19 @@ export const ENGINEERING: ProjectPage<Project, Media> = {
   ),
 };
 
-export function EngineeringView({ catalog }: { catalog: Catalogs["engineering"] }) {
+export function EngineeringView({ catalog }: { catalog: Catalogs["projects"] }) {
   return (
     <ProjectsView
       page={ENGINEERING}
-      projects={catalog.projects}
+      projects={catalog.projects.filter((project) => project.place === "main")}
+      takenIds={catalog.projects.map((project) => project.id)}
       onEdit={(change) =>
         editCatalogs((catalogs) => ({
           ...catalogs,
-          engineering: { ...catalogs.engineering, projects: change(catalogs.engineering.projects) },
+          projects: {
+            ...catalogs.projects,
+            projects: editPlace(catalogs.projects.projects, "main", change),
+          },
         }))
       }
     />

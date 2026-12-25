@@ -4,8 +4,7 @@ import { editCatalogs, isDirty, loadView, showSaved, useEditor } from "./editor"
 
 const loaded: Catalogs = {
   photography: { schemaVersion: 1, photoTags: [], photos: [] },
-  engineering: { schemaVersion: 1, projects: [] },
-  archive: { schemaVersion: 1, collections: [] },
+  projects: { schemaVersion: 1, projects: [] },
   home: {
     schemaVersion: 1,
     blocks: [

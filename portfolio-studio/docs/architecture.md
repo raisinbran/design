@@ -22,7 +22,7 @@ The frontend imports `backend/api/` with `import type` only, so no backend code 
 
 The optional `data/media-library.json` records which pages (Photography, Engineering, Design, Home) each image or video is assigned to and one shared description per file; when it is absent the app derives it from the catalogs. Photography entries whose `thumbnail` is a path (`images/Photography/<file>`) are shared by path. A rename changes only the catalog name and keeps the file; Edit Image on a file another page uses writes a new file and repoints every page. New Photo Editor photos are written to `images/Photography/` for the pages chosen when adding, and Add all drafts adds every draft in turn.
 
-The four catalogs in `data/` hold the website's content. Every save regenerates five files from them: `js/photography-catalog.js`, `js/archive-photo-settings.js`, and the marked regions of `index.html`, `engineeringdesign.html` and `creativedesign.html`. A save skips each file whose bytes would not change, so saving without edits changes nothing. A save refuses to write when any of these files changed after the app loaded it, because saving stale data after a pull would undo the pulled work. The owner then presses Reload.
+The three catalogs in `data/` hold the website's content. `data/projects-catalog.json` holds the projects of both project pages, each with a `place`: `main` is the Engineering page and `archive` the Design page. Every save regenerates five files from them: `js/photography-catalog.js`, `js/archive-photo-settings.js`, and the marked regions of `index.html`, `engineeringdesign.html` and `creativedesign.html`. A save skips each file whose bytes would not change, so saving without edits changes nothing. A save refuses to write when any of these files changed after the app loaded it, because saving stale data after a pull would undo the pulled work. The owner then presses Reload.
 
 Engineering project text is HTML. A save passes each body that differs from the saved catalog through sanitize-html, which keeps only the tags the rich text editor makes, so a script or event handler from the renderer never reaches the site. Unedited bodies are left alone, because sanitizing rewrites markup such as entities and inline styles, and a save without edits must change nothing. The first edit to a body therefore also tidies it: inline styles, classes and layout `div`s go, and entities such as `&rtrif;` become characters.
 
@@ -38,14 +38,13 @@ To add a block type, change `HomeBlock` in `backend/catalogs/schema.ts`, `homeBl
 
 ## The project editor
 
-Engineering and Design share one project editor, `frontend/projects/ProjectsView.tsx`: the project list, the common fields and the media list. Each page's own view describes what differs, such as the Engineering body and the Design crop mode, so a new field for one page goes in that page's view.
+Engineering and Design share one project editor, `frontend/projects/ProjectsView.tsx`: the project list, the common fields and the media list. Each page's own view describes what differs, such as the Engineering body and the Design crop mode, so a new field for one page goes in that page's view. Both pages' projects have one shape in the schema, so a move between pages loses nothing; rules that apply to one page are checked by `place`.
 
 Design takes no videos today. To allow them, change all of these:
 
-- `backend/catalogs/schema.ts`: add `kind` and `poster` to the Design media. Make `kind` required, so the type check finds code that forgets it, and add it to the items already in `data/archive-catalog.json`.
-- `frontend/archive/ArchiveView.tsx`: set `videos` to true, and set `kind` in `newMedia`.
+- `backend/catalogs/schema.ts`: remove the image-only rule for the `archive` place.
+- `frontend/archive/ArchiveView.tsx`: set `videos` to true, and take `kind` from the file in `newMedia`.
 - `backend/storage/media.ts`: allow video for Design in `MEDIA_EXTENSIONS` and in the check in `importMedia`.
-- `shared/library.ts`: count Design videos and posters in `usesByFile`, and repoint posters in `repointUses`.
 - `backend/site/generate.ts` and the page's own script and styles: show the video.
 
 ## Unsaved edits and undo
