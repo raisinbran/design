@@ -26,7 +26,7 @@ export const useEditor = create<Editor>()(
   }),
 );
 
-export const isDirty = (state: Editor) => state.catalogs !== state.view?.catalogs;
+export const isDirty = (state: Editor) => state.catalogs !== (state.view?.catalogs ?? null);
 
 /** Shows `view` and drops the unsaved edits and their undo history. */
 export function loadView(view: PortfolioView | null): void {

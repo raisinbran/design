@@ -162,15 +162,32 @@ const HomeEntry = z
   })
   .strict();
 
+const blockId = z.string().regex(/^[A-Za-z][A-Za-z0-9_-]*$/, "must start with a letter");
+
+const IntroBlock = z
+  .object({ id: blockId, type: z.literal("intro"), title: z.string().min(1), tagline: z.string() })
+  .strict();
+const ImageBlock = z.object({ id: blockId, type: z.literal("image"), ...HomeImage.shape }).strict();
+const CardsBlock = z
+  .object({ id: blockId, type: z.literal("cards"), entries: z.array(HomeEntry) })
+  .strict();
+export const HomeBlock = z.discriminatedUnion("type", [IntroBlock, ImageBlock, CardsBlock]);
+
 export const HomeCatalog = z
   .object({
     schemaVersion: z.literal(1),
-    title: z.string().min(1),
-    tagline: z.string(),
-    hero: HomeImage,
-    entries: z.array(HomeEntry),
+    /** The intro comes first and appears once: it is the page title, which sits above the page body. */
+    blocks: z.array(HomeBlock),
   })
-  .strict();
+  .strict()
+  .superRefine(({ blocks }, context) => {
+    if (blocks[0]?.type !== "intro")
+      context.addIssue({ code: "custom", message: "The first block must be the intro" });
+    if (blocks.some((block, at) => at > 0 && block.type === "intro"))
+      context.addIssue({ code: "custom", message: "The page has one intro block" });
+    if (new Set(blocks.map((block) => block.id)).size !== blocks.length)
+      context.addIssue({ code: "custom", message: "Block ids must be unique" });
+  });
 
 export const PAGES = ["photography", "engineering", "archive", "home"] as const;
 

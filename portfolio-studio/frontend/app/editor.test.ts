@@ -8,10 +8,14 @@ const loaded: Catalogs = {
   archive: { schemaVersion: 1, collections: [] },
   home: {
     schemaVersion: 1,
-    title: "Home",
-    tagline: "",
-    hero: { src: "images/Home/hero.jpg", alt: "Hero", width: 2, height: 1, position: "50% 50%" },
-    entries: [],
+    blocks: [
+      { id: "intro", type: "intro", title: "Home", tagline: "" },
+      {
+        id: "hero",
+        type: "image",
+        ...{ src: "images/Home/hero.jpg", alt: "Hero", width: 2, height: 1, position: "50% 50%" },
+      },
+    ],
   },
   library: { schemaVersion: 1, items: [] },
 };
@@ -37,5 +41,14 @@ describe("showSaved", () => {
     expect(state.view).toBe(saved);
     expect(state.catalogs?.photography.photoTags).toEqual(["Day", "Night"]);
     expect(isDirty(state)).toBe(true);
+  });
+});
+
+describe("isDirty", () => {
+  // Otherwise closing the app before a folder loads asks about unsaved edits that don't exist.
+  it("is false while no folder is loaded", () => {
+    loadView(null);
+
+    expect(isDirty(useEditor.getState())).toBe(false);
   });
 });
