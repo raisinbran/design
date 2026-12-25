@@ -6,6 +6,15 @@ export type LibraryItem = Library["items"][number];
 /** The catalogs without the library, which is what `deriveLibrary` reads. */
 export type Content = Omit<Catalogs, "library">;
 
+type Project = Content["projects"]["projects"][number];
+const PLACE_PAGE = { main: "engineering", archive: "archive" } as const;
+
+/** The projects of the Engineering page, then those of the Design page. */
+const byPage = (content: Content): Project[] =>
+  (["main", "archive"] as const).flatMap((place) =>
+    content.projects.projects.filter((project) => project.place === place),
+  );
+
 /** How each page is named in the app, matching the website's navigation. */
 export const PAGE_LABELS: Record<Page, string> = {
   photography: "Photography",
@@ -60,33 +69,14 @@ export function usesByFile(content: Content): Map<string, Use[]> {
       where: photo.file,
       carriesAlt: true,
     });
-  for (const project of content.engineering.projects) {
-    add(project.cover, {
-      page: "engineering",
-      kind: "cover",
-      where: project.title,
-      carriesAlt: false,
-    });
+  for (const project of byPage(content)) {
+    const page = PLACE_PAGE[project.place];
+    add(project.cover, { page, kind: "cover", where: project.title, carriesAlt: false });
     for (const media of project.media) {
-      add(media.src, {
-        page: "engineering",
-        kind: media.kind,
-        where: project.title,
-        carriesAlt: true,
-      });
+      add(media.src, { page, kind: media.kind, where: project.title, carriesAlt: true });
       if (media.poster)
-        add(media.poster, {
-          page: "engineering",
-          kind: "poster",
-          where: project.title,
-          carriesAlt: false,
-        });
+        add(media.poster, { page, kind: "poster", where: project.title, carriesAlt: false });
     }
-  }
-  for (const project of content.archive.collections) {
-    add(project.cover, { page: "archive", kind: "cover", where: project.title, carriesAlt: false });
-    for (const media of project.media)
-      add(media.src, { page: "archive", kind: "image", where: project.title, carriesAlt: true });
   }
   for (const block of content.home.blocks) {
     if (block.type === "image")
@@ -155,9 +145,7 @@ function describedUses(catalogs: Catalogs, src: string): string[] {
   const texts: string[] = [];
   for (const photo of catalogs.photography.photos)
     if (photoSrc(photo) === src) texts.push(photo.alt);
-  for (const project of catalogs.engineering.projects)
-    for (const media of project.media) if (media.src === src) texts.push(media.alt);
-  for (const project of catalogs.archive.collections)
+  for (const project of byPage(catalogs))
     for (const media of project.media) if (media.src === src) texts.push(media.alt);
   for (const block of catalogs.home.blocks)
     if (block.type === "image" && block.src === src) texts.push(block.alt);
@@ -183,16 +171,9 @@ export function setAlt(catalogs: Catalogs, src: string, alt: string): Catalogs {
         photoSrc(photo) === src ? { ...photo, alt } : photo,
       ),
     },
-    engineering: {
-      ...catalogs.engineering,
-      projects: catalogs.engineering.projects.map((project) => ({
-        ...project,
-        media: project.media.map((media) => (media.src === src ? { ...media, alt } : media)),
-      })),
-    },
-    archive: {
-      ...catalogs.archive,
-      collections: catalogs.archive.collections.map((project) => ({
+    projects: {
+      ...catalogs.projects,
+      projects: catalogs.projects.projects.map((project) => ({
         ...project,
         media: project.media.map((media) => (media.src === src ? { ...media, alt } : media)),
       })),
@@ -347,9 +328,9 @@ export function repointUses(catalogs: Catalogs, from: string, to: string): Catal
   const swap = (src: string) => (src === from ? to : src);
   return {
     ...catalogs,
-    engineering: {
-      ...catalogs.engineering,
-      projects: catalogs.engineering.projects.map((project) => ({
+    projects: {
+      ...catalogs.projects,
+      projects: catalogs.projects.projects.map((project) => ({
         ...project,
         cover: swap(project.cover),
         media: project.media.map((media) => ({
@@ -357,14 +338,6 @@ export function repointUses(catalogs: Catalogs, from: string, to: string): Catal
           src: swap(media.src),
           ...(media.poster ? { poster: swap(media.poster) } : {}),
         })),
-      })),
-    },
-    archive: {
-      ...catalogs.archive,
-      collections: catalogs.archive.collections.map((project) => ({
-        ...project,
-        cover: swap(project.cover),
-        media: project.media.map((media) => ({ ...media, src: swap(media.src) })),
       })),
     },
     home: {

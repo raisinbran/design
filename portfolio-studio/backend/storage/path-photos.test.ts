@@ -112,9 +112,10 @@ describe("photos at a site path", () => {
   it("writes an edit of a shared photo to a new file and repoints every page", async () => {
     const view = await withPathPhoto();
     const catalogs = structuredClone(view.catalogs);
-    const project = catalogs.archive.collections[0];
+    const project = catalogs.projects.projects.find((each) => each.place === "archive")!;
     project.media.push({
       id: "shared",
+      kind: "image",
       src: SITE_PATH,
       alt: "harbor",
       caption: "",
@@ -139,7 +140,9 @@ describe("photos at a site path", () => {
     expect(readFileSync(path.join(folder, SITE_PATH))).toEqual(bytes);
     const after = (await loadPortfolio(folder)).catalogs;
     expect(after.photography.photos.at(-1)?.thumbnail).toBe(edited);
-    expect(after.archive.collections[0].media.at(-1)?.src).toBe(edited);
+    expect(after.projects.projects.find((each) => each.id === project.id)!.media.at(-1)?.src).toBe(
+      edited,
+    );
     expect(after.library.items.some((item) => item.src === SITE_PATH)).toBe(false);
   });
 

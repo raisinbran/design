@@ -57,23 +57,33 @@ export const PhotoCatalog = z
     });
   });
 
-const EngineeringMedia = z
+// The fields of both places, so that moving a project between them loses nothing.
+const ProjectMedia = z
   .object({
+    /** Set on images added on the Design page; never reaches the site. */
+    id: z.string().optional(),
     kind: z.enum(["image", "video"]),
     src: z.string().min(1),
     alt: z.string(),
     caption: z.string(),
     credit: z.string(),
+    cropMode: z.enum(["natural", "square"]).optional(),
+    /** The width-to-height ratio the gallery uses instead of the image's own; square sets 1. */
+    displayRatio: z.number().min(0.25).max(7).nullable().optional(),
     position: position.optional(),
     poster: z.string().optional(),
     /** An extra class on the figure, styled in css/projects.css. */
     variant: z.string().optional(),
+    prominence: z.enum(["low", "normal", "portraitBoost", "featured"]).optional(),
   })
   .strict();
 
-const EngineeringProject = z
+const Project = z
   .object({
     id: z.string().regex(/^[A-Za-z][A-Za-z0-9_-]*$/, "must be a page anchor"),
+    /** `main` is the Engineering page and `archive` the Design page. */
+    place: z.enum(["main", "archive"]),
+    visible: z.boolean(),
     title: z.string(),
     heading: z.string(),
     context: z.string(),
@@ -82,50 +92,31 @@ const EngineeringProject = z
     coverPosition: position,
     /** CSS background-size of the cover, such as "145% auto". */
     coverSize: z.string().optional(),
-    media: z.array(EngineeringMedia),
-    visible: z.boolean(),
+    headerMinHeight: z.string().optional(),
+    media: z.array(ProjectMedia),
     expanded: z.boolean(),
     hero: z.boolean(),
   })
   .strict();
 
-export const EngineeringCatalog = z
-  .object({ schemaVersion: z.literal(1), projects: z.array(EngineeringProject) })
-  .strict();
-
-const ArchiveMedia = z
-  .object({
-    id: z.string(),
-    src: z.string().min(1),
-    alt: description,
-    caption: z.string(),
-    credit: z.string(),
-    cropMode: z.enum(["natural", "square"]),
-    /** The width-to-height ratio the gallery uses instead of the image's own; square sets 1. */
-    displayRatio: z.number().min(0.25).max(7).nullable(),
-    position,
-    prominence: z.enum(["low", "normal", "portraitBoost", "featured"]),
-  })
-  .strict();
-
-const ArchiveCollection = z
-  .object({
-    id: z.string().regex(/^[A-Za-z][A-Za-z0-9_-]*$/, "must be a page anchor"),
-    title: z.string(),
-    heading: z.string(),
-    context: z.string(),
-    cover: z.string(),
-    coverPosition: position,
-    coverSize: z.string(),
-    headerMinHeight: z.string(),
-    expanded: z.boolean(),
-    media: z.array(ArchiveMedia),
-  })
-  .strict();
-
-export const ArchiveCatalog = z
-  .object({ schemaVersion: z.literal(1), collections: z.array(ArchiveCollection) })
-  .strict();
+export const ProjectCatalog = z
+  .object({ schemaVersion: z.literal(1), projects: z.array(Project) })
+  .strict()
+  .superRefine(({ projects }, context) => {
+    projects.forEach((project, index) => {
+      const problem = (message: string, ...path: (string | number)[]) =>
+        context.addIssue({ code: "custom", path: ["projects", index, ...path], message });
+      if (projects.findIndex((other) => other.id === project.id) !== index)
+        problem("is used by another project", "id");
+      if (project.place !== "archive") return;
+      // The Design page requires a description and can't show video.
+      project.media.forEach((media, at) => {
+        if (media.alt.trim() === "") problem("description is required", "media", at, "alt");
+        if (media.kind !== "image")
+          problem("the Design page takes images only", "media", at, "kind");
+      });
+    });
+  });
 
 const HomeImage = z
   .object({
@@ -209,8 +200,7 @@ export const MediaLibrary = z
 
 export const Catalogs = z.object({
   photography: PhotoCatalog,
-  engineering: EngineeringCatalog,
-  archive: ArchiveCatalog,
+  projects: ProjectCatalog,
   home: HomeCatalog,
   library: MediaLibrary,
 });

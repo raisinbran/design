@@ -1,4 +1,18 @@
+import type { Catalogs } from "../../backend/api/api";
 import { isVideo } from "../../shared/library";
+
+type Project = Catalogs["projects"]["projects"][number];
+
+/** Applies `change` to one place's projects; the file keeps `main` before `archive`. */
+export function editPlace(
+  projects: Project[],
+  place: Project["place"],
+  change: (here: Project[]) => Project[],
+): Project[] {
+  const here = change(projects.filter((project) => project.place === place));
+  const others = projects.filter((project) => project.place !== place);
+  return place === "main" ? [...here, ...others] : [...others, ...here];
+}
 
 /** What every media item inside a project has, on any page. */
 export interface MediaBase {

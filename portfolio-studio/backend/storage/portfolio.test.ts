@@ -68,18 +68,18 @@ describe("savePortfolio", () => {
     },
     {
       name: "engineering body",
-      edit: (catalogs: Catalogs) => (catalogs.engineering.projects[6].bodyHtml = NEW_BODY),
+      edit: (catalogs: Catalogs) => (catalogs.projects.projects[6].bodyHtml = NEW_BODY),
       changes: {
-        "data/engineering-catalog.json": [JSON.stringify(CLIP_IT_BODY), JSON.stringify(NEW_BODY)],
+        "data/projects-catalog.json": [JSON.stringify(CLIP_IT_BODY), JSON.stringify(NEW_BODY)],
         "engineeringdesign.html": [CLIP_IT_BODY, NEW_BODY],
       },
     },
     {
       name: "archive caption",
       edit: (catalogs: Catalogs) =>
-        (catalogs.archive.collections[0].media[2].caption = "Deering Library, Evanston"),
+        (catalogs.projects.projects[7].media[2].caption = "Deering Library, Evanston"),
       changes: {
-        "data/archive-catalog.json": [
+        "data/projects-catalog.json": [
           '"caption": "Deering Library"',
           '"caption": "Deering Library, Evanston"',
         ],
@@ -110,7 +110,7 @@ describe("savePortfolio", () => {
   // so pasted text cannot run code on the site.
   it("strips scripts and handlers from bodies", async () => {
     const view = await loadPortfolio(folder);
-    view.catalogs.engineering.projects[6].bodyHtml =
+    view.catalogs.projects.projects[6].bodyHtml =
       '<p>Clip<script>alert(1)</script><img src="x" onerror="alert(2)"><a href="javascript:alert(3)" onclick="alert(4)">It</a></p>';
 
     const saved = await savePortfolio(folder, view.revision, view.catalogs);
@@ -119,7 +119,7 @@ describe("savePortfolio", () => {
     const page = read("engineeringdesign.html");
     expect(page).toContain('<div class="project-prose"><p>Clip<a>It</a></p></div>');
     expect(page).not.toContain("alert");
-    expect(read("data/engineering-catalog.json")).not.toContain("alert");
+    expect(read("data/projects-catalog.json")).not.toContain("alert");
   });
 
   // A save after a pull in GitHub Desktop must not overwrite the pulled changes.
@@ -182,16 +182,24 @@ describe("loadPortfolio", () => {
     );
   });
 
+  // A checkout that has not been pulled since the project catalogs merged is still the website.
+  it("asks for a pull when the folder has the two old project catalogs", async () => {
+    rmSync(path.join(folder, "data/projects-catalog.json"));
+    writeFileSync(path.join(folder, "data/engineering-catalog.json"), "{}");
+
+    await expect(loadPortfolio(folder)).rejects.toThrow(/older than this app.*Pull the latest/);
+  });
+
   // A checkout from before the catalog cleanup gets one line naming the file, not many problems.
   it("names catalogs in the old format", async () => {
-    const archive = JSON.parse(read("data/archive-catalog.json")) as object;
+    const catalog = JSON.parse(read("data/projects-catalog.json")) as object;
     writeFileSync(
-      path.join(folder, "data/archive-catalog.json"),
-      JSON.stringify({ ...archive, sourceHtml: "<html></html>" }),
+      path.join(folder, "data/projects-catalog.json"),
+      JSON.stringify({ ...catalog, sourceHtml: "<html></html>" }),
     );
 
     await expect(loadPortfolio(folder)).rejects.toThrow(
-      /old apps' format: data\/archive-catalog\.json\./,
+      /old apps' format: data\/projects-catalog\.json\./,
     );
   });
 });

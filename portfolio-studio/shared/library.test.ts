@@ -33,6 +33,7 @@ const engineeringImage = (src: string, alt = "") => ({
 });
 const project = {
   id: "p",
+  place: "main" as const,
   title: "Caltrain",
   heading: "",
   context: "",
@@ -50,8 +51,7 @@ const base: Catalogs = {
     photoTags: [],
     photos: [photo("x.jpg", "x.webp"), photo("old.jpg")],
   },
-  engineering: { schemaVersion: 1, projects: [project] },
-  archive: { schemaVersion: 1, collections: [] },
+  projects: { schemaVersion: 1, projects: [project] },
   home: {
     schemaVersion: 1,
     blocks: [
@@ -141,7 +141,7 @@ describe("library", () => {
 
     const shared = setAlt(withLibrary, "photography/thumbnails/x.webp", "ridge");
     expect(shared.photography.photos[0].alt).toBe("ridge");
-    expect(shared.engineering.projects[0].media[1].alt).toBe("ridge");
+    expect(shared.projects.projects[0].media[1].alt).toBe("ridge");
     expect(descriptionOf(shared, shared.library.items[0])).toBe("ridge");
 
     const coverOnly = setAlt(withLibrary, "images/cover.webp", "cover text");
@@ -189,8 +189,8 @@ describe("library", () => {
     const withTag = {
       ...base,
       photography: { ...base.photography, photoTags: ["Day"] },
-      engineering: {
-        ...base.engineering,
+      projects: {
+        ...base.projects,
         projects: [{ ...project, media: [engineeringImage("images/Cat/a.jpg", "a cat")] }],
       },
     };
@@ -223,8 +223,8 @@ describe("library", () => {
         ...base.photography,
         photos: [{ ...photo("a.jpg", "images/Cat/a.jpg"), alt: "a cat" }, photo("old.jpg")],
       },
-      engineering: {
-        ...base.engineering,
+      projects: {
+        ...base.projects,
         projects: [{ ...project, media: [engineeringImage("images/Cat/a.jpg", "a cat")] }],
       },
     };
@@ -247,7 +247,7 @@ describe("library", () => {
         ...base.photography,
         photos: [{ ...photo("a.jpg", "images/Cat/a.jpg"), alt: "a cat" }],
       },
-      engineering: { ...base.engineering, projects: [] },
+      projects: { ...base.projects, projects: [] },
     };
     const left = leavePhotography(
       { ...content, library: deriveLibrary(content) },

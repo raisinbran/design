@@ -3,6 +3,8 @@
   "projects": [
     {
       "id": "collapseSignal",
+      "place": "main",
+      "visible": true,
       "title": "Positive Train Control and Signal Systems",
       "heading": "Caltrain",
       "context": "at RSE, Inc.",
@@ -46,12 +48,13 @@
           "credit": ""
         }
       ],
-      "visible": true,
       "expanded": true,
       "hero": true
     },
     {
       "id": "collapseFiltran",
+      "place": "main",
+      "visible": true,
       "title": "Automotive Filtration Systems",
       "heading": "Filtran",
       "context": "",
@@ -114,12 +117,13 @@
           "credit": "Ford"
         }
       ],
-      "visible": true,
       "expanded": false,
       "hero": false
     },
     {
       "id": "collapseBolt",
+      "place": "main",
+      "visible": true,
       "title": "Prototype Low-Cost Motorized Peeler",
       "heading": "Trees That Feed Foundation",
       "context": "with Northwestern University",
@@ -236,12 +240,13 @@
           "position": "100% 45%"
         }
       ],
-      "visible": true,
       "expanded": false,
       "hero": false
     },
     {
       "id": "collapseSegal-OutletCovers",
+      "place": "main",
+      "visible": true,
       "title": "Redesigned Floor Outlet Covers",
       "heading": "Segal Design Institute",
       "context": "at Northwestern University",
@@ -307,12 +312,13 @@
           "credit": "CNC plywood prototype, after a successful 6-month test run in one of the classrooms."
         }
       ],
-      "visible": true,
       "expanded": false,
       "hero": false
     },
     {
       "id": "collapseSegal-WarmingPad",
+      "place": "main",
+      "visible": true,
       "title": "Infant Surgery Warming Pad Prototype",
       "heading": "Segal Design Institute & University of Ibadan",
       "context": "",
@@ -357,12 +363,13 @@
           "credit": ""
         }
       ],
-      "visible": true,
       "expanded": false,
       "hero": false
     },
     {
       "id": "collapseSombrero",
+      "place": "main",
+      "visible": true,
       "title": "Computer-Aided Manufactured Toy",
       "heading": "CPS STEM Outreach Program",
       "context": "with Northwestern University",
@@ -421,12 +428,13 @@
           "credit": "Siemens NX"
         }
       ],
-      "visible": true,
       "expanded": false,
       "hero": false
     },
     {
       "id": "collapseClipIt",
+      "place": "main",
+      "visible": true,
       "title": "Quality-of-Life Kitchen Product",
       "heading": "",
       "context": "Northwestern University",
@@ -492,7 +500,256 @@
           "credit": ""
         }
       ],
+      "expanded": false,
+      "hero": false
+    },
+    {
+      "id": "collapseArt",
+      "place": "archive",
       "visible": true,
+      "title": "Art",
+      "heading": "Art",
+      "context": "",
+      "bodyHtml": "",
+      "cover": "images/Creative/The Cost v.1.0_th.jpg",
+      "coverPosition": "50% 30%",
+      "coverSize": "cover",
+      "headerMinHeight": "10em",
+      "media": [
+        {
+          "id": "collapseArt-media-01",
+          "kind": "image",
+          "src": "images/Creative/The Cost v.1.0 sd.jpg",
+          "alt": "2018. Inkscape/Adobe Illustrator.",
+          "caption": "2018. Inkscape/Adobe Illustrator.",
+          "credit": "",
+          "cropMode": "natural",
+          "displayRatio": null,
+          "position": "50% 50%",
+          "prominence": "normal"
+        },
+        {
+          "id": "collapseArt-media-02",
+          "kind": "image",
+          "src": "images/Creative/Brantor, Arnaskor icon_sd.jpg",
+          "alt": "2012. Pencil",
+          "caption": "2012. Pencil",
+          "credit": "",
+          "cropMode": "natural",
+          "displayRatio": null,
+          "position": "50% 50%",
+          "prominence": "normal"
+        },
+        {
+          "id": "collapseArt-media-03",
+          "kind": "image",
+          "src": "images/Creative/IMG_3092_edit-B_sd.jpg",
+          "alt": "Deering Library",
+          "caption": "Deering Library",
+          "credit": "2015. Pencil.",
+          "cropMode": "natural",
+          "displayRatio": null,
+          "position": "50% 50%",
+          "prominence": "normal"
+        },
+        {
+          "id": "collapseArt-media-04",
+          "kind": "image",
+          "src": "images/Creative/IMG_3035_sd.jpg",
+          "alt": "Deering Library reference",
+          "caption": "Deering Library reference",
+          "credit": "",
+          "cropMode": "natural",
+          "displayRatio": null,
+          "position": "50% 50%",
+          "prominence": "normal"
+        },
+        {
+          "id": "collapseArt-media-05",
+          "kind": "image",
+          "src": "images/Creative/IMG_3036_edit.jpg",
+          "alt": "Scrap sculpture",
+          "caption": "Scrap sculpture",
+          "credit": "2015. Charcoal",
+          "cropMode": "natural",
+          "displayRatio": null,
+          "position": "50% 50%",
+          "prominence": "normal"
+        },
+        {
+          "id": "collapseArt-media-06",
+          "kind": "image",
+          "src": "images/Creative/IMG_2984_edit_sd.jpg",
+          "alt": "Scrap sculpture reference",
+          "caption": "Scrap sculpture reference",
+          "credit": "",
+          "cropMode": "natural",
+          "displayRatio": null,
+          "position": "50% 50%",
+          "prominence": "normal"
+        },
+        {
+          "id": "collapseArt-media-07",
+          "kind": "image",
+          "src": "images/Creative/Forgotten 2nd Map v.1.1.7 icon.jpg",
+          "alt": "2012. Pencil/Adobe Photoshop",
+          "caption": "2012. Pencil/Adobe Photoshop",
+          "credit": "",
+          "cropMode": "natural",
+          "displayRatio": null,
+          "position": "50% 50%",
+          "prominence": "normal"
+        }
+      ],
+      "expanded": false,
+      "hero": false
+    },
+    {
+      "id": "collapseID",
+      "place": "archive",
+      "visible": true,
+      "title": "Industrial Design",
+      "heading": "Industrial Design",
+      "context": "Sketches, CAD, & renderings",
+      "bodyHtml": "",
+      "cover": "images/Ind Dsgn/Furniture 1_sd.jpg",
+      "coverPosition": "100% 40%",
+      "coverSize": "cover",
+      "headerMinHeight": "8em",
+      "media": [
+        {
+          "id": "collapseID-media-01",
+          "kind": "image",
+          "src": "images/325/Toothbrush construction.jpg",
+          "alt": "Toothbrush",
+          "caption": "Toothbrush",
+          "credit": "SolidWorks",
+          "cropMode": "square",
+          "displayRatio": 1,
+          "position": "15% 90%",
+          "prominence": "normal"
+        },
+        {
+          "id": "collapseID-media-02",
+          "kind": "image",
+          "src": "images/325/Chen_Toothbrush_Rend_f_edit_th.jpg",
+          "alt": "Toothbrush",
+          "caption": "Toothbrush",
+          "credit": "SolidWorks",
+          "cropMode": "natural",
+          "displayRatio": null,
+          "position": "50% 50%",
+          "prominence": "normal"
+        },
+        {
+          "id": "collapseID-media-03",
+          "kind": "image",
+          "src": "images/325/method - Side.jpg",
+          "alt": "Method shampoo bottle reference",
+          "caption": "Method shampoo bottle reference",
+          "credit": "",
+          "cropMode": "square",
+          "displayRatio": 1,
+          "position": "50% 25%",
+          "prominence": "normal"
+        },
+        {
+          "id": "collapseID-media-04",
+          "kind": "image",
+          "src": "images/325/Chen_MethodBottleRend_e_edited_b_sd.jpg",
+          "alt": "Method shampoo bottle",
+          "caption": "Method shampoo bottle",
+          "credit": "SolidWorks",
+          "cropMode": "natural",
+          "displayRatio": null,
+          "position": "50% 50%",
+          "prominence": "normal"
+        },
+        {
+          "id": "collapseID-media-05",
+          "kind": "image",
+          "src": "images/325/Coca-Cola-OGB.jpg",
+          "alt": "Cola bottle reference image",
+          "caption": "Cola bottle reference image",
+          "credit": "",
+          "cropMode": "natural",
+          "displayRatio": null,
+          "position": "50% 50%",
+          "prominence": "normal"
+        },
+        {
+          "id": "collapseID-media-06",
+          "kind": "image",
+          "src": "images/325/Chen_BottleRend_c_sd.jpg",
+          "alt": "Customized cola bottle",
+          "caption": "Customized cola bottle",
+          "credit": "SolidWorks",
+          "cropMode": "natural",
+          "displayRatio": null,
+          "position": "50% 50%",
+          "prominence": "normal"
+        },
+        {
+          "id": "collapseID-media-07",
+          "kind": "image",
+          "src": "images/Ind Dsgn/Furniture Boards 1_sd.jpg",
+          "alt": "Wicker stool, prior art board",
+          "caption": "Wicker stool, prior art board",
+          "credit": "",
+          "cropMode": "natural",
+          "displayRatio": null,
+          "position": "50% 50%",
+          "prominence": "normal"
+        },
+        {
+          "id": "collapseID-media-08",
+          "kind": "image",
+          "src": "images/Ind Dsgn/Furniture Boards 2_sd.jpg",
+          "alt": "Wicker stool, mood board",
+          "caption": "Wicker stool, mood board",
+          "credit": "",
+          "cropMode": "natural",
+          "displayRatio": null,
+          "position": "50% 50%",
+          "prominence": "normal"
+        },
+        {
+          "id": "collapseID-media-09",
+          "kind": "image",
+          "src": "images/Ind Dsgn/Furniture merge_sd.jpg",
+          "alt": "Wicker stool, concept board",
+          "caption": "Wicker stool, concept board",
+          "credit": "SolidWorks",
+          "cropMode": "natural",
+          "displayRatio": null,
+          "position": "50% 50%",
+          "prominence": "normal"
+        },
+        {
+          "id": "collapseID-media-10",
+          "kind": "image",
+          "src": "images/Ind Dsgn/Furniture Design Stool B Render B crop_sd.jpg",
+          "alt": "Wicker stool product rendering",
+          "caption": "Wicker stool product rendering",
+          "credit": "SolidWorks",
+          "cropMode": "natural",
+          "displayRatio": null,
+          "position": "50% 50%",
+          "prominence": "normal"
+        },
+        {
+          "id": "collapseID-media-11",
+          "kind": "image",
+          "src": "images/Ind Dsgn/Furniture 1_sd.jpg",
+          "alt": "Wicker stool product sketch",
+          "caption": "Wicker stool product sketch",
+          "credit": "",
+          "cropMode": "natural",
+          "displayRatio": null,
+          "position": "50% 50%",
+          "prominence": "normal"
+        }
+      ],
       "expanded": false,
       "hero": false
     }

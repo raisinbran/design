@@ -1,8 +1,8 @@
 import type { Catalogs } from "../catalogs/schema";
 import { photoSrc } from "../../shared/library";
 
-type Engineering = Catalogs["engineering"];
-type Archive = Catalogs["archive"];
+type Projects = Catalogs["projects"];
+type Project = Projects["projects"][number];
 type Home = Catalogs["home"];
 type CardsBlock = Extract<Home["blocks"][number], { type: "cards" }>;
 
@@ -22,7 +22,7 @@ function figcaption(caption: string, credit: string): string {
 const image = (src: string, alt: string) =>
   `<img src="${escapeAttribute(src)}" alt="${escapeAttribute(alt)}" loading="lazy" decoding="async">`;
 
-function engineeringProject(project: Engineering["projects"][number]): string {
+function engineeringProject(project: Project): string {
   const size = project.coverSize ? `; background-size: ${project.coverSize}` : "";
   const cover = `background-image: url('${project.cover}'); background-position: ${project.coverPosition}${size}`;
   const figures = project.media.map((media) => {
@@ -49,27 +49,27 @@ function engineeringProject(project: Engineering["projects"][number]): string {
   );
 }
 
-function archiveCollection(collection: Archive["collections"][number]): string {
-  const cover = `background-image:url("${collection.cover}");background-position:${collection.coverPosition};background-size:${collection.coverSize}`;
-  const figures = collection.media.map((media) => {
-    const ratio = media.displayRatio === null ? "" : ` data-display-ratio="${media.displayRatio}"`;
+function archiveProject(project: Project): string {
+  const cover = `background-image:url("${project.cover}");background-position:${project.coverPosition};background-size:${project.coverSize ?? "cover"}`;
+  const figures = project.media.map((media) => {
+    const ratio = media.displayRatio == null ? "" : ` data-display-ratio="${media.displayRatio}"`;
     const crop = media.cropMode === "square" ? ' data-crop-mode="square"' : "";
     const style =
-      media.position === "50% 50%"
+      !media.position || media.position === "50% 50%"
         ? ""
         : ` style="--media-position:${escapeAttribute(media.position)}"`;
     return `<figure class="project-media"${ratio}${crop} ${style}>${image(media.src, media.alt)}${figcaption(media.caption, media.credit)}</figure>`;
   });
   return [
-    `<details class="project" id="${collection.id}"${collection.expanded ? " open" : ""}>`,
-    `<summary class="project-header" style="min-height:${escapeAttribute(collection.headerMinHeight)}">`,
+    `<details class="project" id="${project.id}"${project.expanded ? " open" : ""}>`,
+    `<summary class="project-header" style="min-height:${escapeAttribute(project.headerMinHeight ?? "8em")}">`,
     `<span class="project-header-bg" style="${escapeAttribute(cover)}" aria-hidden="true"></span>`,
     `<span class="project-header-shade" aria-hidden="true"></span>`,
-    `<span class="project-header-text">${escapeText(collection.title)}</span>`,
+    `<span class="project-header-text">${escapeText(project.title)}</span>`,
     `<span class="project-chevron-wrap" aria-hidden="true"><span class="project-chevron"></span></span>`,
     `</summary>`,
-    `<div class="project-body"><h2>${escapeText(collection.heading)}</h2>` +
-      (collection.context ? `<p class="lead">${escapeText(collection.context)}</p>` : "") +
+    `<div class="project-body"><h2>${escapeText(project.heading)}</h2>` +
+      (project.context ? `<p class="lead">${escapeText(project.context)}</p>` : "") +
       `<hr class="project-title-divider"><div class="project-gallery" data-justified-gallery>${figures.join("\n")}</div></div>`,
     `</details>`,
   ].join("\n");
@@ -129,22 +129,26 @@ function replaceRegion(page: string, name: string, source: string, items: string
   );
 }
 
-export function engineeringPage(page: string, catalog: Engineering): string {
-  const visible = catalog.projects.filter((project) => project.visible);
+const shown = (catalog: Projects, place: Project["place"]) =>
+  catalog.projects.filter((project) => project.place === place && project.visible);
+
+// The markers and the archive settings header still name the two old catalogs, so that replacing
+// those with one left the generated files byte for byte the same.
+export function engineeringPage(page: string, catalog: Projects): string {
   return replaceRegion(
     page,
     "engineering",
     "data/engineering-catalog.json",
-    visible.map(engineeringProject),
+    shown(catalog, "main").map(engineeringProject),
   );
 }
 
-export function archivePage(page: string, catalog: Archive): string {
+export function archivePage(page: string, catalog: Projects): string {
   return replaceRegion(
     page,
     "archive",
     "data/archive-catalog.json",
-    catalog.collections.map(archiveCollection),
+    shown(catalog, "archive").map(archiveProject),
   );
 }
 
@@ -204,10 +208,10 @@ export function photographyScript(catalog: Catalogs["photography"]): string {
 }
 
 /** js/projects.js reads prominence by lowercase file name. */
-export function archiveSettingsScript(catalog: Archive): string {
-  const entries = catalog.collections
-    .flatMap((collection) => collection.media)
-    .filter((media) => media.prominence !== "normal")
+export function archiveSettingsScript(catalog: Projects): string {
+  const entries = shown(catalog, "archive")
+    .flatMap((project) => project.media)
+    .filter((media) => media.prominence && media.prominence !== "normal")
     .map((media) => [fileKey(media.src), media.prominence])
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
   return (

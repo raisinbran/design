@@ -31,10 +31,20 @@ describe("new blocks and cards", () => {
 });
 
 describe("linkChoices", () => {
-  const project = (id: string, visible: boolean) => ({ id, title: `Title ${id}`, visible });
+  const project = (id: string, place: string, visible: boolean) => ({
+    id,
+    place,
+    title: `Title ${id}`,
+    visible,
+  });
   const catalogs = {
-    engineering: { projects: [project("a", true), project("b", false)] },
-    archive: { collections: [project("c", true)] },
+    projects: {
+      projects: [
+        project("a", "main", true),
+        project("b", "main", false),
+        project("c", "archive", true),
+      ],
+    },
   } as unknown as Catalogs;
   const values = (href: string) => linkChoices(catalogs, href).map((choice) => choice.value);
 

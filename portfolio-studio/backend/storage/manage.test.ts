@@ -265,7 +265,7 @@ describe("published photo management", () => {
   describe("a file another page uses", () => {
     async function useOnEngineering() {
       const view = await loadPortfolio(folder);
-      const [first, ...rest] = view.catalogs.engineering.projects;
+      const [first, ...rest] = view.catalogs.projects.projects;
       const media = {
         kind: "image" as const,
         src: "photography/thumbnails/DSCF4154_crop.webp",
@@ -275,8 +275,8 @@ describe("published photo management", () => {
       };
       const saved = await savePortfolio(folder, view.revision, {
         ...view.catalogs,
-        engineering: {
-          ...view.catalogs.engineering,
+        projects: {
+          ...view.catalogs.projects,
           projects: [{ ...first, media: [...first.media, media] }, ...rest],
         },
       });
@@ -309,7 +309,7 @@ describe("published photo management", () => {
 
       expect(renamed.ok).toBe(true);
       const { catalogs } = await loadPortfolio(folder);
-      const sources = catalogs.engineering.projects.flatMap((project) =>
+      const sources = catalogs.projects.projects.flatMap((project) =>
         project.media.map((media) => media.src),
       );
       expect(sources).toContain("photography/thumbnails/DSCF4154_fix.webp");

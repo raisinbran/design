@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DESIGN } from "../archive/ArchiveView";
 import { ENGINEERING } from "../engineering/EngineeringView";
-import { addMedia, mediaKeys, replaceSource } from "./media";
+import { addMedia, editPlace, mediaKeys, replaceSource } from "./media";
 
 const describeFile = (src: string) => `about ${src}`;
 const engineering = ENGINEERING.newProject("collapseBolt", "Bolt");
@@ -43,13 +43,25 @@ describe("replaceSource", () => {
     expect(replaced.poster).toBeUndefined();
   });
 
-  // The Design catalog refuses unknown fields, so a stray kind or poster would block every save.
+  // The catalog refuses video on the Design page, so a video kind would block every save.
   it("adds no video fields in Design", () => {
     const image = DESIGN.newMedia(design, "a.webp", "A");
 
     const replaced = replaceSource(DESIGN, image, "b.webp", "B");
 
     expect(Object.keys(replaced)).toEqual(Object.keys(image));
+  });
+});
+
+describe("editPlace", () => {
+  // Each screen lists one place, so an edit there must not drop or reorder the other's projects.
+  it("changes one place and keeps main before archive", () => {
+    const second = DESIGN.newProject("collapseID", "ID");
+
+    const edited = editPlace([engineering, design, second], "archive", (here) => here.reverse());
+
+    expect(edited).toEqual([engineering, second, design]);
+    expect(editPlace(edited, "main", () => [])).toEqual([second, design]);
   });
 });
 

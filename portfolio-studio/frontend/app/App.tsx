@@ -120,10 +120,8 @@ export function App() {
             }}
           />
         )}
-        {catalogs && section === "engineering" && (
-          <EngineeringView catalog={catalogs.engineering} />
-        )}
-        {catalogs && section === "archive" && <ArchiveView catalog={catalogs.archive} />}
+        {catalogs && section === "engineering" && <EngineeringView catalog={catalogs.projects} />}
+        {catalogs && section === "archive" && <ArchiveView catalog={catalogs.projects} />}
         {catalogs && section === "media" && <MediaView catalogs={catalogs} />}
         {/* Hidden rather than unmounted, so switching sections keeps the photo being edited. */}
         {view && (

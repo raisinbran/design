@@ -51,6 +51,8 @@ export interface ProjectPage<P, M> extends MediaRules<P, M> {
 interface ProjectsViewProps<P, M> {
   page: ProjectPage<P, M>;
   projects: P[];
+  /** Every project's id, including the other page's, because ids are unique across both. */
+  takenIds: string[];
   onEdit: (change: (projects: P[]) => P[]) => void;
 }
 
@@ -58,6 +60,7 @@ interface ProjectsViewProps<P, M> {
 export function ProjectsView<M extends MediaBase, P extends ProjectBase<M>>({
   page,
   projects,
+  takenIds,
   onEdit,
 }: ProjectsViewProps<P, M>) {
   const [selected, setSelected] = useState(0);
@@ -65,10 +68,7 @@ export function ProjectsView<M extends MediaBase, P extends ProjectBase<M>>({
   const project = projects[selected];
 
   function addProject() {
-    const id = newId(
-      title,
-      projects.map((item) => item.id),
-    );
+    const id = newId(title, takenIds);
     onEdit((items) => [...items, page.newProject(id, title.trim())]);
     setSelected(projects.length);
     setTitle("");
