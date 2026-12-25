@@ -8,7 +8,7 @@ Last updated: 2026-12-24, about 9 PM Pacific. All times below are Pacific.
 
 - **Decided** means the owner chose it. A reason is given only where one was stated.
 - **Open** means nothing has been chosen.
-- **Suggested** means the assistant proposed it and the owner has not accepted it. Do not build it as if it were decided.
+- **Suggested** means it was proposed to the owner and has not been accepted. Do not build it as if it were decided.
 - **Judgment** marks an opinion that no cited source supports.
 - To update: change the sections below, move items out of Open when the owner answers, add a line to the [log](#log), and set the date above. Keep this file free of private material: the repository is public.
 
@@ -41,7 +41,7 @@ Last updated: 2026-12-24, about 9 PM Pacific. All times below are Pacific.
 |---|---|
 | Carry the day-to-night idea and hover behavior further than the home page, as a prototype. | The "day to night" home direction seemed "pretty cool". |
 | Prototype it on Engineering and Photography without losing content. | Unclear whether Engineering could keep its projects in the new form, and Photography is designed very differently today. |
-| The page color stays light on Engineering. It does not change with the selected project. | No separate reason stated. The assistant had argued that long text reads more easily on light. |
+| The page color stays light on Engineering. It does not change with the selected project. | No separate reason stated. The case made for light was that long text reads more easily on it. |
 | The navigation bar does not change color. It stays off-white for now. | Accepted with "sure", after asking for reasoning. The reasoning given: it stays neutral while the page changes tone, and the logo and text already suit it. **Judgment.** |
 
 ### Projects as "bookmarks"
@@ -51,7 +51,7 @@ Last updated: 2026-12-24, about 9 PM Pacific. All times below are Pacific.
 | Decision | Reason |
 |---|---|
 | One menu. A bookmark opens its project directly below. The old horizontal accordion strips go. | Having both at once did not make sense. |
-| The project area is plain light, with no tone accent. | No reason stated. The assistant had suggested a thin line in the project's color instead. |
+| The project area is plain light, with no tone accent. | No reason stated. It was chosen over a suggested thin line in the project's color. |
 | The bookmarks stay fixed at the top, like part of the navigation bar. They shrink to a narrow height and grow to full height on hover. | Scrolling down a long project and all the way back up to pick another is not ideal. |
 
 ### Photography
@@ -120,7 +120,7 @@ The sub-bookmark design above may make Photography fit a single page too. That h
 
 This is the path to the current prototype. The mockups were never on the live site.
 
-1. **Banner and three options (Dec 23).** A: three big photos. B: one edge-to-edge photo. C: a wall of captioned work, which the assistant recommended.
+1. **Banner and three options (Dec 23).** A: three big photos. B: one edge-to-edge photo. C: a wall of captioned work, the recommended one.
 2. **Evidence check.** Sources support removing a decorative banner and showing labeled work early. They do not settle a layout, a number of pieces or a background color. Details and sources: [home page directions findings](../261223_home-page-directions-findings.md).
 3. **Trimmed wall, six labeled tiles. Rejected** as "even more genericized". Three big photos and the wall of work had "some promise, but imperfect", and were not to be tunneled on.
 4. **Five directions** built from things particular to the owner: reworked photos and wall, sketch beside built object, day-to-night slices, and a fantasy map.
