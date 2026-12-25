@@ -28,27 +28,9 @@ body {
   color: var(--ink) !important;
 }
 
-/* Navigation and position bar */
+/* Position bar. The navigation bar above it keeps its own color on every page tone. */
 .site-nav-2026 {
-  background: var(--sky);
   border-bottom: 0;
-}
-
-.site-nav-2026 .nav-brand,
-.site-nav-2026 .nav-links a,
-.site-nav-2026 .nav-links a:hover,
-.site-nav-2026 .nav-links a[aria-current=page] {
-  color: var(--ink);
-}
-
-/* The grape logo is dark, so it keeps a white disc behind it. */
-.site-nav-2026 .nav-logo {
-  background: #fff;
-  border-radius: 50%;
-}
-
-.site-nav-2026 .nav-logo img {
-  padding: 12%;
 }
 
 .daylight-bar {
@@ -73,7 +55,6 @@ html body .site-section-intro > .site-section-description {
   color: var(--ink) !important;
 }
 
-.site-nav-2026 a:focus-visible,
 .project-header:focus-visible,
 .footer-2026 .footer-2026-links a.footer-2026-social:focus-visible,
 .photography-page .photo-filter-chip:focus-visible {
@@ -142,14 +123,51 @@ html body .site-section-intro > .site-section-description {
   border-top-color: var(--line);
 }
 
+/* With slices the projects lose their banners: the selected one shows directly below. Closed projects
+   have no height but are not display:none, so the browser's page search still finds and opens them. */
+.project-name {
+  display: none;
+}
+
+[data-slices] .project {
+  margin: 0;
+  border: 0;
+}
+
+[data-slices] .project-header {
+  display: none;
+}
+
+[data-slices] .project-body {
+  padding: 0 0 38px;
+}
+
+[data-slices] .project-body > .project-name {
+  display: block;
+  font-size: clamp(28px, 3.6vw, 44px);
+}
+
+[data-slices] .project-body > h2:not(.project-name),
+[data-slices] .project-body > .lead {
+  margin: 0;
+  font-size: clamp(17px, 1.6vw, 20px);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+
+[data-slices] .project-title-divider {
+  margin-top: 18px;
+}
+
 /* Engineering slices */
 .slices {
   position: relative;
   display: flex;
   gap: 4px;
-  height: min(58vh, 560px);
-  min-height: 280px;
-  margin-bottom: 32px;
+  height: min(44vh, 420px);
+  min-height: 260px;
+  margin-bottom: 28px;
 }
 
 .slice-group {
@@ -161,7 +179,8 @@ html body .site-section-intro > .site-section-description {
   color: #fff;
 }
 
-.slice-group-name {
+.slice-band {
+  display: block;
   margin: 0;
   padding: 9px 12px;
   font-size: 15px;
@@ -169,10 +188,15 @@ html body .site-section-intro > .site-section-description {
   line-height: 1.2;
 }
 
-.slice-group-name small {
+.slice-band small {
   margin-left: 6px;
   font-size: 13px;
   font-weight: 400;
+}
+
+.slice > .slice-band {
+  position: relative;
+  background: #0b0a12;
 }
 
 .slice-row {
@@ -191,7 +215,7 @@ html body .site-section-intro > .site-section-description {
   overflow: hidden;
   color: #fff;
   text-decoration: none;
-  transition: flex-grow .5s cubic-bezier(.3, .7, .2, 1), width .3s ease;
+  transition: flex-grow .5s cubic-bezier(.3, .7, .2, 1);
 }
 
 .slice-group .slice {
@@ -260,7 +284,7 @@ html body .site-section-intro > .site-section-description {
 /* Seven slices do not fit side by side here, so they become a strip that swipes sideways. */
 @media (max-width: 1023px) {
   .slices {
-    height: min(52vh, 420px);
+    height: min(38vh, 320px);
     overflow-x: auto;
     scroll-snap-type: x proximity;
     -webkit-overflow-scrolling: touch;
@@ -274,7 +298,7 @@ html body .site-section-intro > .site-section-description {
     font-size: 17px;
   }
 
-  .slice-group-name {
+  .slice-group .slice-band {
     position: sticky;
     left: 0;
     width: max-content;

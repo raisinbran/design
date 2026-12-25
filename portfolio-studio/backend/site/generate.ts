@@ -41,7 +41,9 @@ function engineeringProject(project: Engineering["projects"][number]): string {
     `<summary class="project-header"><span class="project-header-bg" style="${escapeAttribute(cover)}" aria-hidden="true"></span>` +
     `<span class="project-header-shade" aria-hidden="true"></span><span class="project-header-text">${escapeText(project.title)}</span>` +
     `<span class="project-chevron-wrap" aria-hidden="true"><span class="project-chevron"></span></span></summary>` +
-    `<div class="project-body"><h2>${escapeText(project.heading)}</h2>` +
+    // The slices replace the banner that names the project, so css/daylight.css shows the name here.
+    `<div class="project-body"><h2 class="project-name">${escapeText(project.title)}</h2>` +
+    `<h2>${escapeText(project.heading)}</h2>` +
     (project.context ? `<p class="lead">${escapeText(project.context)}</p>` : "") +
     `<hr class="project-title-divider"><div class="project-prose">${project.bodyHtml}</div>` +
     `<div class="project-gallery" data-justified-gallery>${figures.join("")}</div></div></details>`
@@ -80,12 +82,12 @@ function engineeringSlices(projects: Engineering["projects"]): string {
   const dated = projects
     .map((project) => ({ project, years: projectYears(project) }))
     .sort((a, b) => (b.years?.last ?? 0) - (a.years?.last ?? 0));
-  const slice = ({ project, years }: (typeof dated)[number]) => {
+  const slice = ({ project, years }: (typeof dated)[number], band = "") => {
     const cover = `background-image: url('${project.sliceImage ?? project.cover}'); background-position: ${project.slicePosition ?? project.coverPosition}`;
     return (
       `<a class="slice" href="#${project.id}" data-tone="${yearTone(years?.last ?? 0).toFixed(3)}"${project.expanded ? ' aria-current="true"' : ""} draggable="false">` +
-      `<span class="slice-cover" style="${escapeAttribute(cover)}" aria-hidden="true"></span>` +
-      `<span class="slice-text"><b>${escapeText(project.title)}</b>${years ? escapeText(years.label) : ""}</span></a>`
+      `<span class="slice-cover" style="${escapeAttribute(cover)}" aria-hidden="true"></span>${band}` +
+      `<span class="slice-text"><b>${escapeText(project.title)}</b>${years && !band ? escapeText(years.label) : ""}</span></a>`
     );
   };
   const isRecent = ({ years }: (typeof dated)[number]) =>
@@ -95,13 +97,15 @@ function engineeringSlices(projects: Engineering["projects"]): string {
   const count = `${older.length} ${older.length === 1 ? "project" : "projects"}`;
   return [
     `<nav class="slices" aria-label="Projects, newest first">`,
-    ...dated.filter(isRecent).map(slice),
+    ...dated
+      .filter(isRecent)
+      .map((entry) => slice(entry, `<span class="slice-band">${entry.years?.label}</span>`)),
     ...(older.length
       ? [
           `<div class="slice-group" role="group" aria-label="${name}, ${count}">`,
-          `<p class="slice-group-name" aria-hidden="true">${name} <small>${count}</small></p>`,
+          `<p class="slice-band" aria-hidden="true">${name} <small>${count}</small></p>`,
           `<div class="slice-row">`,
-          ...older.map(slice),
+          ...older.map((entry) => slice(entry)),
           `</div>`,
           `</div>`,
         ]

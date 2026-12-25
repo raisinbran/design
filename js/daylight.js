@@ -15,7 +15,7 @@
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   }
 
-  function setTone(tone) {
+  function colorsAt(tone) {
     const position = clamp(tone) * (STOPS.length - 1);
     const from = Math.min(STOPS.length - 2, Math.floor(position));
     const sky = STOPS[from].map((value, i) =>
@@ -23,7 +23,12 @@
     const light = luminance(sky);
     // Between gold and grape only pure black or white text reaches 4.5:1 contrast.
     const ink = light > 0.25 ? "#17131f" : light > 0.179 ? "#000" : "#fff";
-    root.style.setProperty("--sky", `rgb(${sky.join(",")})`);
+    return { sky: `rgb(${sky.join(",")})`, ink };
+  }
+
+  function setTone(tone, pageTone = tone) {
+    const { sky, ink } = colorsAt(pageTone);
+    root.style.setProperty("--sky", sky);
     root.style.setProperty("--ink", ink);
     root.style.setProperty("--tone", clamp(tone).toFixed(4));
     root.dataset.ink = ink === "#fff" ? "light" : "dark";
@@ -31,29 +36,59 @@
 
   const nav = document.querySelector(".slices");
   if (nav) {
+    // Without this script the projects stay a plain accordion under the slices.
+    root.dataset.slices = "";
+    // To compare: engineeringdesign.html?light keeps the page on the day color.
+    const staysLight = new URLSearchParams(location.search).has("light");
     const slices = [...nav.querySelectorAll(".slice")];
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const behavior = () =>
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+    const linked = () => slices.find(slice => slice.hash === location.hash);
+
+    for (const slice of slices) {
+      const band = slice.querySelector(".slice-band");
+      if (!band) continue;
+      const { sky, ink } = colorsAt(Number(slice.dataset.tone));
+      band.style.background = sky;
+      band.style.color = ink;
+    }
+
     const select = slice => {
       slices.forEach(other => other.removeAttribute("aria-current"));
       slice.setAttribute("aria-current", "true");
-      setTone(Number(slice.dataset.tone));
+      const tone = Number(slice.dataset.tone);
+      setTone(tone, staysLight ? 0 : tone);
       // On narrow screens the slices are a sideways strip, so keep the selected one in view.
-      nav.scrollTo({ left: slice.offsetLeft - 16, behavior: reducedMotion.matches ? "instant" : "smooth" });
+      nav.scrollTo({ left: slice.offsetLeft - 16, behavior: behavior() });
     };
-    const first = slices.find(slice => slice.hasAttribute("aria-current")) || slices[0];
-    if (first) setTone(Number(first.dataset.tone));
+    // Opens the project; js/projects.js then closes the others. The page moves so that the slices and
+    // the start of the project are both on screen.
+    const show = slice => {
+      document.getElementById(slice.hash.slice(1)).open = true;
+      const bar = document.querySelector(".site-nav-2026");
+      const covered = getComputedStyle(bar).position === "sticky" ? bar.offsetHeight : 0;
+      const top = window.scrollY + nav.getBoundingClientRect().top - covered;
+      window.scrollTo({ top, behavior: behavior() });
+    };
+
+    const first = linked() || nav.querySelector("[aria-current]") || slices[0];
+    if (first) select(first);
+    document.addEventListener("DOMContentLoaded", () => {
+      if (linked()) show(linked());
+      else if (first) document.getElementById(first.hash.slice(1)).open = true;
+    });
+    window.addEventListener("hashchange", () => linked() && show(linked()));
 
     nav.addEventListener("click", event => {
       const slice = event.target.closest(".slice");
       if (!slice || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      const project = document.getElementById(slice.hash.slice(1));
-      if (!project) return;
       event.preventDefault();
-      // js/projects.js closes the other projects and scrolls to one that opens.
-      if (project.open) project.scrollIntoView({ behavior: reducedMotion.matches ? "instant" : "smooth" });
-      else project.open = true;
+      show(slice);
+      // Browsers can refuse this for a page opened straight from a folder.
+      if (location.protocol !== "file:") history.replaceState(null, "", slice.hash);
     });
-    // The accordion banners can open a project too. toggle does not bubble, so listen in capture.
+    // Also runs when the browser's own page search opens a project. toggle does not bubble, so
+    // listen in capture.
     document.addEventListener("toggle", event => {
       const slice = event.target.open && slices.find(item => item.hash === `#${event.target.id}`);
       if (slice && !slice.hasAttribute("aria-current")) select(slice);
