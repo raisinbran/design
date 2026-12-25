@@ -159,7 +159,7 @@ function homeBlock(
     return [
       `<figure class="home-hero"><img src="${escapeAttribute(block.src)}" alt="${escapeAttribute(block.alt)}" width="${block.width}" height="${block.height}" style="object-position:${escapeAttribute(block.position)}" ${leading ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'}></figure>`,
     ];
-  if (block.type === "cards")
+  if (block.type === "cards" && block.entries.length)
     return [
       `<nav class="home-entries" aria-label="Explore the portfolio">`,
       ...block.entries.map((entry) => homeEntry(entry, photography)),

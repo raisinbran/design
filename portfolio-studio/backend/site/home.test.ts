@@ -1,6 +1,10 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { Catalogs, HomeCatalog } from "../catalogs/schema";
 import { homePage } from "./generate";
+import { homePreview } from "./preview";
 
 const START =
   "<!-- portfolio-studio:home start: generated from data/home-catalog.json; edits here are replaced on save -->";
@@ -112,5 +116,34 @@ describe("homePage", () => {
 
     expect(html).toContain('src="photography/thumbnails/shown.webp"');
     expect(html.match(/data-crossfade/g)).toHaveLength(1);
+  });
+
+  it("leaves out a cards block that has no cards yet", () => {
+    const blocks = [...home.blocks, { id: "new", type: "cards" as const, entries: [] }];
+    const html = homePage(page, { ...home, blocks }, photography);
+
+    expect(html).toBe(homePage(page, home, photography));
+  });
+});
+
+describe("homePreview", () => {
+  it("returns the page a save would write, with the css files it links and no others", async () => {
+    const folder = mkdtempSync(path.join(os.tmpdir(), "portfolio-studio-preview-"));
+    try {
+      const links = ["css/a.css?v=1", "css/b.css", "css/../secret.css", "https://x.test/c.css"];
+      const head = links.map((href) => `<link rel="stylesheet" href="${href}">`).join("\n");
+      mkdirSync(path.join(folder, "css"));
+      writeFileSync(path.join(folder, "css", "a.css"), "a{}");
+      writeFileSync(path.join(folder, "css", "b.css"), "b{}");
+      writeFileSync(path.join(folder, "secret.css"), "secret{}");
+      writeFileSync(path.join(folder, "index.html"), head + page);
+
+      const preview = await homePreview(folder, home, photography);
+
+      expect(preview.styles).toBe("a{}\nb{}");
+      expect(preview.html).toBe(homePage(head + page, home, photography));
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
   });
 });

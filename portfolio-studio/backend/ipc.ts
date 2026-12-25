@@ -23,6 +23,7 @@ export const METHODS = [
   "photos.saveDraft",
   "photos.discardDraft",
   "site.open",
+  "home.preview",
   "settings.get",
   "settings.set",
   "app.info",

@@ -147,6 +147,11 @@ export function removeItem<T>(items: T[], index: number): T[] {
 export function newId(title: string, taken: string[]): string {
   const words = title.match(/[A-Za-z0-9]+/g) ?? [];
   const base = "collapse" + words.map((word) => word[0].toUpperCase() + word.slice(1)).join("");
+  return uniqueId(base, taken);
+}
+
+/** Returns `base`, with "-2", "-3" added when it is taken. */
+export function uniqueId(base: string, taken: string[]): string {
   let id = base;
   for (let n = 2; taken.includes(id); n++) id = `${base}-${n}`;
   return id;

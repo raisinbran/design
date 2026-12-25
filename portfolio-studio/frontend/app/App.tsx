@@ -1,9 +1,10 @@
 import { AppShell, Button, Group, Modal, Text } from "@mantine/core";
 import { useHotkeys } from "@mantine/hooks";
 import { useEffect, useState } from "react";
-import type { ApiError, Page, PortfolioView } from "../../backend/api/api";
+import type { ApiError, PortfolioView, SitePage } from "../../backend/api/api";
 import { ArchiveView } from "../archive/ArchiveView";
 import { EngineeringView } from "../engineering/EngineeringView";
+import { HomeView } from "../home/HomeView";
 import { PhotoEditor } from "../photo-editor/PhotoEditor";
 import { PhotographyView } from "../photography/PhotographyView";
 import { HelpView } from "../help/HelpView";
@@ -39,7 +40,7 @@ export function App() {
   }
 
   const reload = () => run(async () => loadView(await call(window.portfolio["portfolio.load"]())));
-  const preview = (page: Page) =>
+  const preview = (page: SitePage) =>
     run(async () => void (await call(window.portfolio["site.open"](page))));
 
   async function save() {
@@ -104,6 +105,7 @@ export function App() {
         <Sidebar section={section} hasFolder={!!view} onSelect={setSection} />
       </AppShell.Navbar>
       <AppShell.Main>
+        {catalogs && section === "home" && <HomeView catalogs={catalogs} />}
         {catalogs && section === "photography" && (
           <PhotographyView
             catalog={catalogs.photography}

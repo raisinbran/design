@@ -62,7 +62,7 @@ export function replaceSource<M extends MediaBase>(
 }
 
 /** One key per row: the path, numbered because a project may use a file twice. */
-export function mediaKeys(media: MediaBase[]): string[] {
+export function mediaKeys(media: Pick<MediaBase, "src">[]): string[] {
   const seen = new Map<string, number>();
   return media.map(({ src }) => {
     const count = seen.get(src) ?? 0;
