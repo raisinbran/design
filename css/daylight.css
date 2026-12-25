@@ -417,6 +417,114 @@ html:has(.slices:focus-within) {
   }
 }
 
+/* Photography's sections use the same bookmarks, lower, so the first photos stay near the top. */
+.slices.photo-sections {
+  --full: 190px;
+}
+
+.photo-sections .slice[hidden] {
+  display: none;
+}
+
+/* The bookmarks are the thing that stays in view here; the tag filters scroll away with the page. */
+[data-slices] .photo-filter-bar {
+  position: relative;
+  top: auto;
+}
+
+/* On a phone the sections are one slim bar naming the current one, which opens a vertical list. */
+.section-menu {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .slices.photo-sections {
+    display: none;
+  }
+
+  .section-menu {
+    display: block;
+    position: sticky;
+    top: var(--dock-top, 0px);
+    z-index: 1040;
+    margin-bottom: 12px;
+    background: #f8f8f6;
+    color: #17131f;
+    box-shadow: 0 4px 12px rgba(8, 6, 14, .22);
+  }
+
+  .section-menu button,
+  .section-menu a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    text-decoration: none;
+  }
+
+  .section-menu button {
+    min-height: 48px;
+    padding: 6px 16px;
+  }
+
+  .section-menu button::after {
+    content: "\25BE";
+    margin-left: auto;
+  }
+
+  .section-menu button[aria-expanded="true"]::after {
+    content: "\25B4";
+  }
+
+  .section-menu ul {
+    position: absolute;
+    inset: 100% 0 auto;
+    max-height: 62svh;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: #f8f8f6;
+    box-shadow: 0 10px 20px rgba(8, 6, 14, .3);
+  }
+
+  .section-menu a {
+    min-height: 56px;
+    padding: 6px 16px;
+    border-top: 1px solid #d8d6d2;
+  }
+
+  .section-menu a[aria-current] {
+    box-shadow: inset 4px 0 0 #4f2a7f;
+    background: #ebe8f1;
+  }
+
+  .section-menu .slice-cover {
+    position: static;
+    flex: none;
+    width: 56px;
+    height: 40px;
+    background-position: center;
+  }
+
+  .section-menu button .slice-cover {
+    width: 44px;
+    height: 32px;
+  }
+
+  .section-menu small {
+    margin-left: auto;
+    font-weight: 400;
+  }
+}
+
+
 @media (prefers-reduced-motion: reduce) {
   [data-slices] .slices[data-ease],
   :root:has(.slices) .daylight-bar i,
