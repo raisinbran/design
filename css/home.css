@@ -295,11 +295,6 @@
     margin: 0;
     min-height: 72px;
   }
-
-  .has-bookmarks .bookmark[aria-current] img {
-    width: 80px;
-    height: 72px;
-  }
 }
 
 .bookmark-bar {
@@ -325,11 +320,16 @@
   border: 0;
 }
 
-/* The copy crops its pictures without rescaling them: each keeps the row's height, centred. */
-.bookmark-bar > .bookmarks .bookmark img {
-  inset: 50% 0 auto;
-  height: var(--row-picture-height);
-  transform: translateY(-50%);
+/* A picture is sized once, for the largest frame its bookmark takes, so it never rescales:
+   smaller frames crop it from the centre. js/bookmarks.js sets the two sizes. */
+@media (min-width: 721px) and (min-height: 501px) {
+  .has-bookmarks .bookmark img {
+    inset: 50% auto auto 50%;
+    width: var(--picture-width, 100%);
+    max-width: none;
+    height: var(--picture-height, 100%);
+    transform: translate(-50%, -50%);
+  }
 }
 
 .bookmark-bar .bookmark-text {
