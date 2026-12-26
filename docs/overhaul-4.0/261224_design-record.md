@@ -2,7 +2,7 @@
 
 The fourth major overhaul of this website, with changes to Portfolio Studio where the site depends on them. This record holds the design decisions, the reasoning behind them, and what is still undecided. It is updated until the overhaul is complete.
 
-Last updated: 2026-12-25, about 8 PM Pacific. All times below are Pacific. The [overhaul plan](261224_overhaul-plan.md) gives the build order. Where the two differ, this record is newer.
+Last updated: 2026-12-25, about 8 PM Pacific. The loading light entries were added Dec 26, about 2 AM. All times below are Pacific. The [overhaul plan](261224_overhaul-plan.md) gives the build order. Where the two differ, this record is newer.
 
 ## How to read and update this
 
@@ -83,9 +83,21 @@ The owner approved building on Dec 25.
 
 | Decision | Reason |
 |---|---|
-| On load, titles appear from left to right across the whole row, sideways titles included. | No reason stated. Length is still open. |
+| On load, titles appear from left to right across the whole row, sideways titles included. The light and the titles should take no longer than about 2 seconds, with the light just ahead. The length was offered as "prob", on Dec 26. | So that the light "just barely precedes" the titles. |
 | On load, a subtle sheen crosses the photos just ahead of the titles, like sunlight on a glossy print or on water. | No reason stated. |
+| The loading light does not swirl or writhe (Dec 26). | It looked like a computer animation. |
+| The edge-anchored bloom seems best of three effects, but is too bright and large as drawn. The softer light orange of the split-tone wash is preferred. The bloom is still being tuned and is not final (Dec 26). | The bloom came off "a bit strong". |
 | On a phone, one line names the current project. Tapping it opens the list over the page without pushing content down. | The list should not take permanent space. |
+
+#### Loading light effects, kept for reuse
+
+One or more may be used later, here or in another project (Dec 26). Their working mockup is not in this repository.
+
+| Effect | How it looks | Standing |
+|---|---|---|
+| Edge-anchored bloom | A warm light leak that starts at the left edge and fades as it settles. The photo stays sharp. | Preferred, being tuned. |
+| Split-tone highlight wash | A color wash across the whole row that shifts from cool blue to warm light orange, then clears. | Kept in reserve, mainly for its orange. |
+| Film breath | No light shape. Each photo starts slightly bright and soft, then settles into focus. | Noted for possible reuse. |
 
 ### Photography
 
@@ -172,3 +184,4 @@ Read while comparing the project area and long-project navigation:
 |---|---|
 | 2026-12-24 | Record started. Covers Dec 23, 10:50 AM through Dec 24, 9 PM, plus the Home editor layout from Dec 22. |
 | 2026-12-25 | Added one main page, the bookmark design, Photography on the main page, videos, and the state of the build. |
+| 2026-12-26 | Added the loading light choice and the three effects kept for reuse. |
