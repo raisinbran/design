@@ -25,6 +25,7 @@ The owner approved building on Dec 25.
 | Video step in Studio ([PR 98](https://github.com/raisinbran/raisinbran.github.io/pull/98)) | Open draft |
 | Bookmark row ([PR 100](https://github.com/raisinbran/raisinbran.github.io/pull/100)) | Merged into `feature/overhaul-4.0`, not on the live site |
 | Bookmark behavior ([PR 101](https://github.com/raisinbran/raisinbran.github.io/pull/101)) | Open draft against the feature branch while the design is still changing |
+| Loading bloom on the bookmark row ([PR 103](https://github.com/raisinbran/raisinbran.github.io/pull/103)) | Open draft, not on the live site |
 | Photography inside the main page | Not built. Waiting for its layout to settle |
 
 ## Decided
@@ -69,7 +70,7 @@ The owner approved building on Dec 25.
 | Closed bookmarks' photos are grey until the pointer is over the bar. Titles are never grey. | To mark which bookmark is open. |
 | The open bookmark's extra height stays modest (Dec 25). | The difference had become "a bit too much". |
 | Bookmark titles are centered. | Some looked off center. |
-| Photos keep one zoom in every state, including scroll, selection and home. Smaller frames crop from the center. Bookmark frames still resize on hover and click. | No reason stated. |
+| Photos resize with their bookmark on hover and click. When the whole bar changes height (on scroll, after choosing a project, or on returning home), they keep one zoom, centered, and smaller frames crop from the center. | No reason stated. |
 | The small title strip is an optional subtitle, edited in Studio. It shows no years. Caltrain's says "Caltrain" if anything. | No reason stated. |
 | Bookmark titles and text can be changed in Studio. | No reason stated. |
 
