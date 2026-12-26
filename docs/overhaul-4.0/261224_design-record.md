@@ -45,6 +45,8 @@ The owner approved building on Dec 25.
 | Decision | Reason |
 |---|---|
 | One main page of projects. | No separate reason stated. The case made: it puts projects one click from the front page and drops a page with nothing new. |
+| Projects run from left to right, newest and most important first. | No reason stated. |
+| Portfolio Studio can move projects between the main page and the archive, as an ongoing activity. | Which projects are current will keep changing. |
 | Photography is part of that page, not a page of its own. This replaces the Dec 24 choice to keep it separate, which the plan still shows. | No reason stated. |
 | Older work is grouped as "Archival Work", one slim bookmark per project. The name must be editable in Studio. "Before 2017" is not used. | That wording was never asked for. |
 | Engineering, Photography and Archival Work have a slightly wider gap between them. | To show they are separate groups. |
@@ -58,8 +60,9 @@ The owner approved building on Dec 25.
 | Decision | Reason |
 |---|---|
 | One menu. A bookmark opens its project directly below. The old horizontal accordion strips go. | Having both at once did not make sense. |
+| The open project's bookmark is wider than the others. | To make the selection stand out. |
 | The project area is plain light, with no tone accent. | No reason stated. It was chosen over a suggested thin line in the project's color. |
-| On scroll or after opening a bookmark, the bar stays at the top, shorter but looking like it did on first load, group titles included. This replaces the Dec 24 shrink to a narrow strip. | Keeping some height is more striking. |
+| On scroll or after opening a bookmark, the bar stays at the top, shorter but looking like it did on first load, group titles included. This replaces the Dec 24 shrink to a narrow strip. Growing to full height on hover, also decided Dec 24, has not been withdrawn. | Keeping some height is more striking. |
 | The bar has a navigation-bar color fill behind it and a stripe of that color below, thick enough to hold the enlarged bookmark. This replaces a ruling to thin the stripe. | Page content should not show through the gaps. |
 | The open bookmark is slightly larger on the left, right and bottom, and has a drop shadow, not a light border. | Visitors need to tell it apart. |
 | Changing the open bookmark is animated: one shrinks as the other grows. | The instant switch was not wanted. |
@@ -68,6 +71,13 @@ The owner approved building on Dec 25.
 | Photos resize on hover and click, but keep their zoom, centered by default, when the bar shortens. | No reason stated. |
 | The small title strip is an optional subtitle, edited in Studio. It shows no years. Caltrain's says "Caltrain" if anything. | No reason stated. |
 | Bookmark titles and text can be changed in Studio. | No reason stated. |
+
+### Color
+
+| Decision | Reason |
+|---|---|
+| The page stays light behind projects. It does not change color with the selected project. | No separate reason stated. The case made for light was that long text reads more easily on it. |
+| The navigation bar does not change color. It stays off-white for now. Whether the bar itself stays is [open](#open). | Accepted with "sure", after asking for reasoning. The reasoning given: it stays neutral while the page changes tone, and the logo and text already suit it. **Judgment.** |
 
 ### Loading and phones
 
@@ -81,7 +91,7 @@ The owner approved building on Dec 25.
 
 | Decision | Reason |
 |---|---|
-| The Photography bookmark expands, animated, into time-of-day sub-bookmarks as tall as other enlarged bookmarks. The one in view activates as the visitor scrolls, and clicking one jumps to it. | It fits Photography into the bookmark design and keeps one continuous run from day to night. |
+| The Photography bookmark expands, animated, into time-of-day sub-bookmarks as tall as other enlarged bookmarks. The one in view activates as the visitor scrolls, and clicking one jumps to it. There may be more than three themes. | It fits Photography into the bookmark design and keeps one continuous run from day to night. |
 | Photo sections have no visible headings. They exist only as targets for the sub-bookmarks. | No reason stated. |
 | Tags filter the photos under the times of day. The Day, Dusk and Night tags are dropped. | They repeat the times. |
 | Tag filters must not make the bookmarks shorter. If nothing better is found, they sit in their own bar just below, not touching. | The bookmarks should keep their height. |
@@ -94,6 +104,14 @@ The owner approved building on Dec 25.
 | Studio gets a fixed, non-AI way to make videos smaller, and ships ffmpeg for it. | Wanted: an established method. |
 | Sound is off by default in imported videos and can be kept. | No reason stated. |
 | The re-encoded Caltrain clips are accepted. | Judged fine. |
+
+### Web address
+
+| Decision | Reason |
+|---|---|
+| The site is served at `raisinbran.github.io`, and `/design` links redirect there. | Removes `/design` from the address at no cost. |
+
+No new repository named `design` should be created, because that would break the redirect from the old repository address.
 
 ### Home editor in Portfolio Studio
 
@@ -123,7 +141,8 @@ The owner approved building on Dec 25.
 | How does the Photography background get its colors? | It should follow the photos, perhaps as a moving average, and Spotify's album colors were raised as a model. **Suggested:** pick strong colors the way Android's Palette tool does, in the darker variant. It can work in the visitor's browser without Studio. |
 | When does the new main page go live? | **Suggested:** when at least two newer projects have content that may be shown. **Judgment.** |
 | Is the fixed video setting right (long side 1280 px, 30 frames, 2.5 Mbit/s)? | Not confirmed. |
-| Lift the hold on `npm ci` in `portfolio-studio/`? | Not answered. |
+| When is `npm ci` run in `portfolio-studio/` locally? | Approved on Dec 24, "potentially only after" the app is overhauled. On hold until then. |
+| A link to one project leaves it closed on the live page. | Fixed on the prototype branch. Opening projects from the bookmarks is in the draft [PR 101](https://github.com/raisinbran/raisinbran.github.io/pull/101). |
 
 ## How the home page directions went
 
