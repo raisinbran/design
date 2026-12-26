@@ -2,7 +2,7 @@
 
 The fourth major overhaul of this website, with changes to Portfolio Studio where the site depends on them. This record holds the design decisions, the reasoning behind them, and what is still undecided. It is updated until the overhaul is complete.
 
-Last updated: 2026-12-24, about 9 PM Pacific. All times below are Pacific.
+Last updated: 2026-12-25, about 8 PM Pacific. All times below are Pacific. The [overhaul plan](261224_overhaul-plan.md) gives the build order. Where the two differ, this record is newer.
 
 ## How to read and update this
 
@@ -14,13 +14,18 @@ Last updated: 2026-12-24, about 9 PM Pacific. All times below are Pacific.
 
 ## Where things stand
 
+The owner approved building on Dec 25.
+
 | Part | State |
 |---|---|
-| Home page stored as blocks (stage 1 of the Home editor, [PR 74](https://github.com/raisinbran/design/pull/74)) | Merged |
-| Home section in Portfolio Studio (stage 2, [PR 91](https://github.com/raisinbran/design/pull/91)) | Open pull request |
-| Site at the root address ([PR 92](https://github.com/raisinbran/design/pull/92)) | Open pull request |
-| Day-to-night theme and bookmarks ([`proto/daylight-theme`](https://github.com/raisinbran/design/tree/proto/daylight-theme)) | Prototype only, not on the live site |
-| Page structure (one main page or three) | Open |
+| Home page stored as blocks and its section in Portfolio Studio ([PR 74](https://github.com/raisinbran/raisinbran.github.io/pull/74), [PR 91](https://github.com/raisinbran/raisinbran.github.io/pull/91)) | Merged |
+| Site at the root address ([PR 92](https://github.com/raisinbran/raisinbran.github.io/pull/92)) | Merged, and the repository is renamed |
+| Smaller Caltrain videos ([PR 95](https://github.com/raisinbran/raisinbran.github.io/pull/95)) | Merged |
+| One projects catalog, one page template, one Projects section in Studio ([PR 96](https://github.com/raisinbran/raisinbran.github.io/pull/96), [PR 97](https://github.com/raisinbran/raisinbran.github.io/pull/97), [PR 99](https://github.com/raisinbran/raisinbran.github.io/pull/99)) | Merged |
+| Video step in Studio ([PR 98](https://github.com/raisinbran/raisinbran.github.io/pull/98)) | Open draft |
+| Bookmark row ([PR 100](https://github.com/raisinbran/raisinbran.github.io/pull/100)) | Merged into `feature/overhaul-4.0`, not on the live site |
+| Bookmark behavior ([PR 101](https://github.com/raisinbran/raisinbran.github.io/pull/101)) | Open draft against the feature branch while the design is still changing |
+| Photography inside the main page | Not built. Waiting for its layout to settle |
 
 ## Decided
 
@@ -31,20 +36,22 @@ Last updated: 2026-12-24, about 9 PM Pacific. All times below are Pacific.
 | The home page needs to change. | It looks sterile, and the shrunken banner photo seems extraneous and useless. |
 | Design page work is near-archival and gets little weight. | It has had nothing new since 2018 or 2019 and is not representative of current work. |
 | Older projects, especially before 2017, are not over-shown. | Same concern: they do not represent current work. |
-| Caltrain must not take much space. | It is not the latest project. Newer ones are not on the site yet. |
+| Caltrain must not take much space. It gets no wider bookmark than other projects. | It is not the latest project. |
 | No banners or popups, consent banners included. | Standing rule for the site. |
 | Proposals are backed by evidence or strong portfolios, and reference sites are judged on stated, objective criteria. | So that a direction does not rest on taste alone without saying so. |
 
-### Theme
+### Page structure
 
 | Decision | Reason |
 |---|---|
-| Carry the day-to-night idea and hover behavior further than the home page, as a prototype. | The "day to night" home direction seemed "pretty cool". |
-| Prototype it on Engineering and Photography without losing content. | Unclear whether Engineering could keep its projects in the new form, and Photography is designed very differently today. |
-| The page color stays light on Engineering. It does not change with the selected project. | No separate reason stated. The case made for light was that long text reads more easily on it. |
-| The navigation bar does not change color. It stays off-white for now. | Accepted with "sure", after asking for reasoning. The reasoning given: it stays neutral while the page changes tone, and the logo and text already suit it. **Judgment.** |
+| One main page of projects. | No separate reason stated. The case made: it puts projects one click from the front page and drops a page with nothing new. |
+| Photography is part of that page, not a page of its own. This replaces the Dec 24 choice to keep it separate, which the plan still shows. | No reason stated. |
+| Older work is grouped as "Archival Work", one slim bookmark per project. The name must be editable in Studio. "Before 2017" is not used. | That wording was never asked for. |
+| Engineering, Photography and Archival Work have a slightly wider gap between them. | To show they are separate groups. |
+| The Photography bookmark sits left of Archival Work. | No reason stated. |
+| No counts such as "8 pieces" or "8 projects". | Not liked. |
 
-### Projects as "bookmarks"
+### Bookmarks
 
 "Bookmarks" are the tall slices that select a project.
 
@@ -52,25 +59,43 @@ Last updated: 2026-12-24, about 9 PM Pacific. All times below are Pacific.
 |---|---|
 | One menu. A bookmark opens its project directly below. The old horizontal accordion strips go. | Having both at once did not make sense. |
 | The project area is plain light, with no tone accent. | No reason stated. It was chosen over a suggested thin line in the project's color. |
-| The bookmarks stay fixed at the top, like part of the navigation bar. They shrink to a narrow height and grow to full height on hover. | Scrolling down a long project and all the way back up to pick another is not ideal. |
+| On scroll or after opening a bookmark, the bar stays at the top, shorter but looking like it did on first load, group titles included. This replaces the Dec 24 shrink to a narrow strip. | Keeping some height is more striking. |
+| The bar has a navigation-bar color fill behind it and a stripe of that color below, thick enough to hold the enlarged bookmark. This replaces a ruling to thin the stripe. | Page content should not show through the gaps. |
+| The open bookmark is slightly larger on the left, right and bottom, and has a drop shadow, not a light border. | Visitors need to tell it apart. |
+| Changing the open bookmark is animated: one shrinks as the other grows. | The instant switch was not wanted. |
+| Closed bookmarks' photos are grey until the pointer is over the bar. Titles are never grey. | To mark which bookmark is open. |
+| Bookmark titles are centered. | Some looked off center. |
+| Photos resize on hover and click, but keep their zoom, centered by default, when the bar shortens. | No reason stated. |
+| The small title strip is an optional subtitle, edited in Studio. It shows no years. Caltrain's says "Caltrain" if anything. | No reason stated. |
+| Bookmark titles and text can be changed in Studio. | No reason stated. |
+
+### Loading and phones
+
+| Decision | Reason |
+|---|---|
+| On load, titles appear from left to right across the whole row, sideways titles included. | No reason stated. Length is still open. |
+| On load, a subtle sheen crosses the photos just ahead of the titles, like sunlight on a glossy print or on water. | No reason stated. |
+| On a phone, one line names the current project. Tapping it opens the list over the page without pushing content down. | The list should not take permanent space. |
 
 ### Photography
 
 | Decision | Reason |
 |---|---|
-| Keep one continuous day-to-night scroll. Each theme gets a sub-bookmark that becomes active as its section is reached, and clicking one jumps to that section. There may be more than three themes. | It keeps the whole day-to-night run, which separate bookmarks per time of day would have broken up. |
+| The Photography bookmark expands, animated, into time-of-day sub-bookmarks as tall as other enlarged bookmarks. The one in view activates as the visitor scrolls, and clicking one jumps to it. | It fits Photography into the bookmark design and keeps one continuous run from day to night. |
+| Photo sections have no visible headings. They exist only as targets for the sub-bookmarks. | No reason stated. |
+| Tags filter the photos under the times of day. The Day, Dusk and Night tags are dropped. | They repeat the times. |
+| Tag filters must not make the bookmarks shorter. If nothing better is found, they sit in their own bar just below, not touching. | The bookmarks should keep their height. |
+| The background starts at the site's default color in the morning. | The morning brown was not liked and reads as dusk. |
 
-### Web address
+### Videos
 
 | Decision | Reason |
 |---|---|
-| Serve the site at `raisinbran.github.io`, with `/design` redirecting. Redirects for subpages are optional. | Removes `/design` from the address at no cost. Only the main page is likely to have been bookmarked. |
-
-The repository has to be renamed to `raisinbran.github.io` after PR 92 merges. No new repository named `design` should be created afterwards, because that would break the redirect from the old repository address.
+| Studio gets a fixed, non-AI way to make videos smaller, and ships ffmpeg for it. | Wanted: an established method. |
+| Sound is off by default in imported videos and can be kept. | No reason stated. |
+| The re-encoded Caltrain clips are accepted. | Judged fine. |
 
 ### Home editor in Portfolio Studio
-
-These were chosen on 2026-12-22, before this record starts, and still apply.
 
 | Decision | Reason |
 |---|---|
@@ -79,42 +104,26 @@ These were chosen on 2026-12-22, before this record starts, and still apply.
 
 ### Privacy in this public repository
 
-- Personal names appear only where the public site already shows them. Cover names in screenshots.
+- Personal names appear only where the public site already shows them. Cover names in screenshots that go into the repository.
 - A certain VK "MIXED" portfolio, used as a reference, is not identified.
-- For newer projects, only public material or photos the owner may release are used.
+- For newer projects, only public material or photos the owner may release are used. They are not named or located here.
+- The owner fills in their missing text, dates and photos in Studio once it is ready.
 
 ## Open
 
-### Site structure: the larger overhaul
-
-The owner is considering this and has **not** decided it.
-
-- Treat most current Engineering projects as archive, since most are over a decade old and from student years. They might move to the Design page, or sit under one bookmark at the far right.
-- Let Portfolio Studio move projects between pages by dragging or tagging, as an ongoing activity.
-- Possibly make one main page nearly the only page, with the selected project's bookmark double width and standing out, and bookmark titles typing in from left to right on load. Newest and most important would be on the left.
-- Bookmark titles and text editable in Studio, with the app's layout and experience overhauled to match.
-- If the three pages stay, whether each has enough to feel alive. The Design page has two sections and looks bare next to the others.
-- If Photography stays separate, the navigation bar keeps two page buttons on the right. It is also open whether two quite different experiences are acceptable, though the site is not meant to win awards.
-
-**Suggested** (all judgment):
-
-- One main page with the archive as the last bookmark, Photography separate, and Design folded into the archive. Photography has 29 photos and is browsed by scrolling, not by opening projects.
-- Two layouts are acceptable if both share the navigation bar, fonts, colors, day-to-night idea and hover feel.
-- Objection: moving pre-2017 work out today would leave Engineering with only Caltrain, so a row of bookmarks needs the newer projects first.
-- Typewriter titles are fine if quick, run once and respect reduced motion.
-
-The sub-bookmark design above may make Photography fit a single page too. That has not been decided.
-
-### Other open questions
-
 | Question | State |
 |---|---|
-| How does all of this work on a phone, which has no hover? | **Suggested:** a slim bar naming the current section, opening a top-to-bottom list when tapped. The prototype now opens the shrunken strip on a first tap and picks on a second. |
-| What should the home page be? | No layout is approved. The day-to-night slices are the only direction received warmly. |
-| Run `npm ci` in `portfolio-studio/` to test the generator change? | Approved, "potentially only after" the app is overhauled. On hold. |
-| Three newer projects | Likely to be added. The test branch holds placeholders with no material. |
-| A link to one project scrolls to it but leaves it closed on the live Engineering page. | Fixed on the test branch only. |
-| Photography prototype: the color turns a dull mauve between gold and grape, and the gold is strong behind blue daytime photos. | Noted, not answered. |
+| How long should the title animation take? | 1.8 seconds felt nicer than 1. **Suggested:** 1.8, once per visit, off for reduced motion, although an earlier limit was 1 second. |
+| How wide is the bookmark bar? | Leaning slightly wider than the page content, so it does not blend in. Narrower is not ruled out. **Suggested:** wider, with the navigation text widened to match. |
+| Does the top navigation bar stay, now that bookmarks replace its links? | **Suggested:** drop it and put the logo and name at the left of the bookmarks. |
+| Is there something better than sideways titles on slim bookmarks? | **Suggested:** keep them, and widen the one pointed at. |
+| Should bookmarks have a shape, such as a notched ribbon? | **Suggested:** keep them square. |
+| Do slim bookmarks keep the "Archival Work" title strip? | Not decided. |
+| Is the open bookmark distinct enough, and does a dark one blend into dark content below? | Raised. Height and shadow have been adjusted since. A thin light outline was proposed, and a white border was then rejected. |
+| How does the Photography background get its colors? | It should follow the photos, perhaps as a moving average, and Spotify's album colors were raised as a model. **Suggested:** pick strong colors the way Android's Palette tool does, in the darker variant. It can work in the visitor's browser without Studio. |
+| When does the new main page go live? | **Suggested:** when at least two newer projects have content that may be shown. **Judgment.** |
+| Is the fixed video setting right (long side 1280 px, 30 frames, 2.5 Mbit/s)? | Not confirmed. |
+| Lift the hold on `npm ci` in `portfolio-studio/`? | Not answered. |
 
 ## How the home page directions went
 
@@ -127,6 +136,8 @@ This is the path to the current prototype. The mockups were never on the live si
 5. **Design and pre-2017 work de-emphasized.** This dropped the directions that leaned on student work. Two replacements were shown: one led by transit work, one by two large photos.
 6. **Caltrain kept small.** A layout that leaves room for newer projects was shown. It got no direct answer.
 7. **Day-to-night slices** "actually seems pretty cool". A four-page prototype followed, then work on Engineering and Photography.
+8. **Bookmarks and one main page (Dec 24).** The slices became the project menu, then the whole site's structure.
+9. **Drawings for open choices (Dec 25).** Several rounds settled the bookmark bar and brought Photography onto the main page. Building began alongside.
 
 ## Outside references for the open-project design
 
@@ -141,3 +152,4 @@ Read while comparing the project area and long-project navigation:
 | Date | Change |
 |---|---|
 | 2026-12-24 | Record started. Covers Dec 23, 10:50 AM through Dec 24, 9 PM, plus the Home editor layout from Dec 22. |
+| 2026-12-25 | Added one main page, the bookmark design, Photography on the main page, videos, and the state of the build. |
