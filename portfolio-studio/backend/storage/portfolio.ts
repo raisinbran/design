@@ -204,7 +204,7 @@ export async function savePortfolio(
       [SITE_FILES.photographyScript]: photographyScript(photography),
       [SITE_FILES.engineeringPage]: engineeringPage(current[SITE_FILES.engineeringPage], projects),
       [SITE_FILES.archivePage]: archivePage(current[SITE_FILES.archivePage], projects),
-      [SITE_FILES.homePage]: homePage(current[SITE_FILES.homePage], home, photography),
+      [SITE_FILES.homePage]: homePage(current[SITE_FILES.homePage], home, photography, projects),
       [LIBRARY_FILE]: libraryText,
     };
     await replaceFiles(

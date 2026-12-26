@@ -65,10 +65,55 @@ const photography: Catalogs["photography"] = {
   ],
 };
 
+const projects: Catalogs["projects"] = { schemaVersion: 1, projects: [] };
+const project = (id: string, place: "main" | "archive", visible: boolean) => ({
+  id,
+  place,
+  visible,
+  title: id,
+  heading: "",
+  context: "",
+  bodyHtml: "",
+  cover: `images/${id}.webp`,
+  coverPosition: "50% 50%",
+  media: [],
+  expanded: false,
+  hero: false,
+});
+
 describe("homePage", () => {
+  // The row is the main page's menu, so a hidden or archived project must not get a bookmark.
+  it("gives each listed main project a bookmark in list order, then Archive", () => {
+    const row = {
+      id: "row",
+      type: "projects" as const,
+      archive: { title: "Archive", text: "", image: "", position: "50% 50%" },
+      photography: false,
+    };
+    const html = homePage(page, { ...home, blocks: [home.blocks[0], row] }, photography, {
+      schemaVersion: 1,
+      projects: [
+        { ...project("new", "main", true), years: { first: 2019, last: 2021 } },
+        project("hidden", "main", false),
+        project("old", "archive", true),
+      ],
+    });
+
+    expect([...html.matchAll(/href="([^"]+)"/g)].map((match) => match[1])).toEqual([
+      "engineeringdesign.html#new",
+      "creativedesign.html",
+    ]);
+    expect(html).toContain("new<small>2019\u20132021</small>");
+  });
+
   it("keeps the blocks in order inside main and the intro above it", () => {
     const [first, second] = home.blocks.slice(1);
-    const html = homePage(page, { ...home, blocks: [home.blocks[0], second, first] }, photography);
+    const html = homePage(
+      page,
+      { ...home, blocks: [home.blocks[0], second, first] },
+      photography,
+      projects,
+    );
 
     expect(html.indexOf("<h1>")).toBeLessThan(html.indexOf("<main"));
     expect(html.indexOf("home-entries")).toBeLessThan(html.indexOf("home-hero"));
@@ -80,6 +125,7 @@ describe("homePage", () => {
       page,
       { ...home, blocks: [...home.blocks, { ...image, id: "second", src: "images/Home/2.jpg" }] },
       photography,
+      projects,
     );
 
     expect(html.match(/fetchpriority="high"/g)).toHaveLength(1);
@@ -101,7 +147,7 @@ describe("homePage", () => {
   });
 
   it("writes the intro, hero and one banner link per entry between the markers", () => {
-    const html = homePage(page, home, photography);
+    const html = homePage(page, home, photography, projects);
 
     expect(html).toContain("<h1>A &amp; B</h1>");
     expect(html).toContain('width="4" height="3" style="object-position:50% 40%"');
@@ -112,7 +158,7 @@ describe("homePage", () => {
   });
 
   it("starts a photography card on the first listed photo and leaves a still card still", () => {
-    const html = homePage(page, home, photography);
+    const html = homePage(page, home, photography, projects);
 
     expect(html).toContain('src="photography/thumbnails/shown.webp"');
     expect(html.match(/data-crossfade/g)).toHaveLength(1);
@@ -120,9 +166,9 @@ describe("homePage", () => {
 
   it("leaves out a cards block that has no cards yet", () => {
     const blocks = [...home.blocks, { id: "new", type: "cards" as const, entries: [] }];
-    const html = homePage(page, { ...home, blocks }, photography);
+    const html = homePage(page, { ...home, blocks }, photography, projects);
 
-    expect(html).toBe(homePage(page, home, photography));
+    expect(html).toBe(homePage(page, home, photography, projects));
   });
 });
 
@@ -152,16 +198,18 @@ describe("homePreview", () => {
     write("secret.css", "secret{}");
     write("index.html", linked);
 
-    const preview = await homePreview(folder, home, photography);
+    const preview = await homePreview(folder, home, photography, projects);
 
     expect(preview.styles).toBe("a{}\nb{}");
-    expect(preview.html).toBe(homePage(linked, home, photography));
+    expect(preview.html).toBe(homePage(linked, home, photography, projects));
   });
 
   it("refuses a css folder that links outside the website folder", async () => {
     symlinkSync(outside, path.join(folder, "css"), "junction");
 
-    await expect(homePreview(folder, home, photography)).rejects.toThrow("css/a.css is not a file");
+    await expect(homePreview(folder, home, photography, projects)).rejects.toThrow(
+      "css/a.css is not a file",
+    );
   });
 
   // Windows lets only administrators and developer mode create links to files.
@@ -171,7 +219,7 @@ describe("homePreview", () => {
       mkdirSync(path.join(folder, "css"));
       symlinkSync(path.join(outside, "a.css"), path.join(folder, "css", "a.css"));
 
-      await expect(homePreview(folder, home, photography)).rejects.toThrow(
+      await expect(homePreview(folder, home, photography, projects)).rejects.toThrow(
         "css/a.css is not a file",
       );
     },

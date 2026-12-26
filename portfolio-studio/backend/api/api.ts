@@ -49,7 +49,11 @@ export interface PortfolioApi {
   /** Opens the saved page in the default browser. */
   "site.open"(page: SitePage): R<null>;
   /** The home page these unsaved catalogs would make, written nowhere. */
-  "home.preview"(home: Catalogs["home"], photography: Catalogs["photography"]): R<HomePreview>;
+  "home.preview"(
+    home: Catalogs["home"],
+    photography: Catalogs["photography"],
+    projects: Catalogs["projects"],
+  ): R<HomePreview>;
   "settings.get"(): R<AppSettings>;
   /** Changes the image settings; only "Choose folder" changes the folder. */
   "settings.set"(settings: ImageSettings): R<AppSettings>;

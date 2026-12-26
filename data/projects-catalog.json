@@ -11,6 +11,10 @@
       "bodyHtml": "<p class=\"card-text\">​<strong>The Rail Safety Improvement Act of 2008</strong> mandated the use of PTC (positive train control) technology to prevent accidents on US railroads. In September 2019, Caltrain began the Revenue Service Demonstration phase, operating PTC on regular passenger trains, on the San Francisco Peninsula. PTC interoperability work continues with the adjacent Union Pacific, Altamont Corridor Express, and Amtrak railways.</p><p class=\"card-text\"><strong>Year</strong> &rtrif; 2019-2021</p><p class=\"card-text\"><strong>Signals and Crossings</strong><br>&rtrif; Updated signal diagram drawings systemwide<br>&rtrif; Worked with client in conjunction with the upcoming track and train electrification, positive train control, and ongoing construction projects<br>&rtrif; Assigned tasks to other engineers as needed</p><p class=\"card-text\"><strong>\"I-EMTS\" PTC System</strong><br>&rtrif; Represented client as a witness and test engineer during contractor field equipment verification</p>",
       "cover": "images/PCJPB/IMG_1242_edit.jpg",
       "coverPosition": "50% 40%",
+      "years": {
+        "first": 2019,
+        "last": 2021
+      },
       "media": [
         {
           "kind": "video",
@@ -61,6 +65,10 @@
       "bodyHtml": "<p class=\"card-text\">​<strong>Filtran is a leading global supplier </strong> of automatic transmission filtration solutions to automotive OEM's and the automotive aftermarket. Filtran is ISO-9000, ISO-14001, &amp; TS-16949 certified.</p><p class=\"card-text\"><strong>Year</strong> &rtrif; 2016</p><p class=\"card-text\"><strong>Responsibilities</strong><br>&rtrif; Designed conceptual transmission fluid filters for major auto manufacturing clients, including an exclusivity contract with Ford Motor Company<br>&rtrif; Redesigned testing equipment and shortened turnaround times of QA department's performance qualification and vibration tests</p>",
       "cover": "images/Filtran/160803 Ford 6F35 Helical 2 wide.jpg",
       "coverPosition": "70% 25.5%",
+      "years": {
+        "first": 2016,
+        "last": 2016
+      },
       "coverSize": "145% auto",
       "media": [
         {
@@ -132,6 +140,10 @@
       "bodyHtml": "<p class=\"card-text\" style=\"hyphens:auto;\">​<strong>A common sight in Jamaica and Haiti, breadfruit</strong> can potentially strengthen food security and en&shy;tre&shy;pre&shy;neurial ventures on the island. ​The <a href=\"http://treesthatfeed.org/\" target=\"_blank\" rel=\"noopener\">Trees That Feed Foundation</a> aims to improve the throughput of breadfruit processing, which involves peeling, shredding, drying, and packaging.<br><br>The \"Bolt\", our motorized prototype peeler, removes the breadfruit's sticky, rough skin in as little as 10 seconds compared to up to a minute with hand-peeling. For material selection and complexity of assembly, local manu&shy;fac&shy;tur&shy;ing and supply costs as well as an alternative manual operation feature were taken into consideration.</p><p class=\"card-text\"><strong>Year</strong> &rtrif; 2016</p><p class=\"card-text\"><strong>Lead</strong><br>&rtrif; Mockup builds, computer modeling design and file management, material procurement, and construction of a prototype deliverable to the client and end users</p><p class=\"card-text\"><strong>Contributor</strong><br>&rtrif; User interviews, user testing and performance testing</p><p class=\"card-text\"><strong>Also...</strong> We were featured in <a href=\"http://ideas.northwestern.edu/projects/breadfruit-peeler.html\" target=\"_blank\" rel=\"noopener\">Northwestern Ideas: Breadfruit Peeler</a>.</p><p class=\"card-text\"><strong>For more on breadfruit's role</strong> in a changing world, refer to <a href=\"https://news.northwestern.edu/stories/2022/08/climate-resilient-breadfruit-might-be-the-food-of-the-future\" target=\"_blank\" rel=\"noopener\">an August 2022 study</a> between the university and the Chicago Botanic Garden.</p>",
       "cover": "images/Bolt/Bolt Final C Render A_sd.jpg",
       "coverPosition": "0% 55%",
+      "years": {
+        "first": 2016,
+        "last": 2016
+      },
       "coverSize": "125%",
       "media": [
         {
@@ -256,6 +268,10 @@
       "bodyHtml": "<p class=\"card-text\" style=\"hyphens:auto\">​<strong>At the time, the Segal building was approaching</strong> its 10th year of operation. One of the signs of age were the worn-out and broken floor power outlet covers, part of a more unusual below-floor utilities design meant for more flexible classroom layouts and efficient HVAC. As a first step, the school procured some in-house solutions.​​</p><p class=\"card-text\"><strong>Year</strong> &rtrif; 2015</p><p class=\"card-text\"><strong>Lead</strong> &rtrif; Ideation, product design, materials selection and prototype building</p><p class=\"card-text\"><strong>Contributor</strong> &rtrif; User interviews, user testing and performance testing</p>",
       "cover": "images/ford-motor-company-engineering-design-center.jpg",
       "coverPosition": "50% 65%",
+      "years": {
+        "first": 2015,
+        "last": 2015
+      },
       "coverSize": "100%",
       "media": [
         {
@@ -328,6 +344,10 @@
       "bodyHtml": "<div class=\"row my-2\">\n            <div class=\"col-12 col-xl-6\">\n              <p class=\"card-text\" style=\"hyphens:auto\">​​<strong>In Lagos, Nigeria, some infants are unable </strong>to undergo gastrointestinal surgery in a timely fashion due to financial and infrastructural complications. To address this need, doctors at the University of Ibadan are looking into alternatives to high-end operating room equipment. One particular concern was high heat loss from the patient's body during an operation, with practical or inexpensive solutions few to none.</p>\n            </div>\n            <div class=\"col-12 col-xl-6\">\n              <p class=\"card-text\" style=\"hyphens:auto\">The prototype Infant Warming Pad is a low-cost, mass-manufacturable, and sanitary closed-system bed that maintains an infant's body temperature with convective heat during surgery.</p>\n\n            </div>\n          </div><p><br></p><p class=\"card-text\"><strong>Year</strong> &rtrif; 2015</p><p class=\"card-text\"><strong>Lead</strong> &rtrif; Power supply unit designing and building</p><p class=\"card-text\"><strong>Contributor</strong> &rtrif; Hardware manufacturing &amp; assembly, quality verification</p>",
       "cover": "images/Segal Intern/10_edit_sd.jpg",
       "coverPosition": "0% 55%",
+      "years": {
+        "first": 2015,
+        "last": 2015
+      },
       "coverSize": "100%",
       "media": [
         {

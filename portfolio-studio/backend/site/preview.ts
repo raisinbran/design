@@ -9,11 +9,12 @@ export async function homePreview(
   folder: string,
   home: Catalogs["home"],
   photography: Catalogs["photography"],
+  projects: Catalogs["projects"],
 ): Promise<HomePreview> {
   const page = await readFile(path.join(folder, "index.html"), "utf8");
   const links = page.matchAll(/<link rel="stylesheet" href="css\/([\w.-]+\.css)(?:\?[^"]*)?">/g);
   const styles = await Promise.all([...links].map(([, name]) => readStylesheet(folder, name)));
-  return { html: homePage(page, home, photography), styles: styles.join("\n") };
+  return { html: homePage(page, home, photography, projects), styles: styles.join("\n") };
 }
 
 /** Reads a file in css/, and throws when it is, or lies behind, a link that leaves that folder. */

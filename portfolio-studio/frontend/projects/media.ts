@@ -118,7 +118,11 @@ export function moveProject(catalogs: Catalogs, from: number, to: number, place:
   );
   const next = { ...moved, home: { ...moved.home, blocks } };
 
-  const files = new Set([project.cover, ...project.media.flatMap((m) => [m.src, m.poster])]);
+  const files = new Set([
+    project.cover,
+    project.bookmark?.image,
+    ...project.media.flatMap((m) => [m.src, m.poster]),
+  ]);
   const oldPage = PLACE_PAGE[project.place];
   const uses = usesByFile(next);
   const items = next.library.items.map((item) =>

@@ -10,6 +10,7 @@ export const BLOCK_LABELS: Record<Block["type"], string> = {
   intro: "Intro",
   image: "Image",
   cards: "Cards",
+  projects: "Projects",
 };
 
 /** Moves a block, keeping the intro first: it is the page title, so nothing goes above it. */

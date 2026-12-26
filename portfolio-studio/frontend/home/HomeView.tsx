@@ -1,4 +1,4 @@
-import { Button, Group, Select, Stack, Text, TextInput } from "@mantine/core";
+import { Button, Checkbox, Group, Select, Stack, Text, TextInput } from "@mantine/core";
 import { useState } from "react";
 import type { Catalogs } from "../../backend/api/api";
 import { describeSource, setAlt, setPage } from "../../shared/library";
@@ -37,7 +37,7 @@ async function readImage(src: string) {
 export function HomeView({ catalogs }: { catalogs: Catalogs }) {
   const { blocks } = catalogs.home;
   const [selected, setSelected] = useState(0);
-  const [type, setType] = useState<"image" | "cards">("image");
+  const [type, setType] = useState<"image" | "cards" | "projects">("image");
   const [picking, setPicking] = useState<"add" | "replace" | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
   const block = blocks[selected];
@@ -57,7 +57,10 @@ export function HomeView({ catalogs }: { catalogs: Catalogs }) {
     if (picking === "add")
       add((id) => ({ id, type: "image", ...image.value, position: "50% 50%" }));
     else if (block)
-      editBlock(block.id, (item) => (item.type === "image" ? { ...item, ...image.value } : item));
+      editBlock(block.id, (item) => {
+        if (item.type === "projects") return { ...item, archive: { ...item.archive, image: src } };
+        return item.type === "image" ? { ...item, ...image.value } : item;
+      });
     editCatalogs((current) => setPage(current, src, "home", true));
   }
 
@@ -84,6 +87,11 @@ export function HomeView({ catalogs }: { catalogs: Catalogs }) {
               data={[
                 { value: "image", label: "Image block" },
                 { value: "cards", label: "Cards block" },
+                {
+                  value: "projects",
+                  label: "Projects block",
+                  disabled: blocks.some((item) => item.type === "projects"),
+                },
               ]}
               value={type}
               allowDeselect={false}
@@ -91,11 +99,18 @@ export function HomeView({ catalogs }: { catalogs: Catalogs }) {
             />
             <Button
               variant="default"
-              onClick={() =>
-                type === "image"
-                  ? setPicking("add")
-                  : add((id) => ({ id, type: "cards", entries: [] }))
-              }
+              disabled={type === "projects" && blocks.some((item) => item.type === "projects")}
+              onClick={() => {
+                if (type === "image") setPicking("add");
+                else if (type === "cards") add((id) => ({ id, type: "cards", entries: [] }));
+                else
+                  add((id) => ({
+                    id,
+                    type: "projects",
+                    archive: { title: "Archive", text: "", image: "", position: "50% 50%" },
+                    photography: true,
+                  }));
+              }}
             >
               Add
             </Button>
@@ -123,7 +138,12 @@ export function HomeView({ catalogs }: { catalogs: Catalogs }) {
         </Stack>
       }
       preview={
-        <HomePreview selected={block?.id} home={catalogs.home} photography={catalogs.photography} />
+        <HomePreview
+          selected={block?.id}
+          home={catalogs.home}
+          photography={catalogs.photography}
+          projects={catalogs.projects}
+        />
       }
       details={
         <>
@@ -168,6 +188,74 @@ export function HomeView({ catalogs }: { catalogs: Catalogs }) {
                   }
                 />
               )}
+              {block.type === "projects" && (
+                <>
+                  <Text size="sm" c="dimmed">
+                    One bookmark for each listed Main project, in the Projects list's order.
+                  </Text>
+                  <TextInput
+                    label="Archive title"
+                    value={block.archive.title}
+                    onChange={(event) => {
+                      const title = event.currentTarget.value;
+                      editBlock(block.id, (item) =>
+                        item.type === "projects"
+                          ? { ...item, archive: { ...item.archive, title } }
+                          : item,
+                      );
+                    }}
+                  />
+                  <TextInput
+                    label="Archive text"
+                    description="The small line under the title"
+                    value={block.archive.text}
+                    onChange={(event) => {
+                      const text = event.currentTarget.value;
+                      editBlock(block.id, (item) =>
+                        item.type === "projects"
+                          ? { ...item, archive: { ...item.archive, text } }
+                          : item,
+                      );
+                    }}
+                  />
+                  <Group align="flex-end" wrap="nowrap">
+                    <TextInput
+                      flex={1}
+                      readOnly
+                      label="Archive picture"
+                      value={block.archive.image}
+                    />
+                    <Button variant="default" onClick={() => setPicking("replace")}>
+                      Replace from library
+                    </Button>
+                  </Group>
+                  <TextInput
+                    label="Position"
+                    description="The point of the picture kept in view"
+                    placeholder="50% 50%"
+                    value={block.archive.position}
+                    onChange={(event) => {
+                      const position = event.currentTarget.value;
+                      editBlock(block.id, (item) =>
+                        item.type === "projects"
+                          ? { ...item, archive: { ...item.archive, position } }
+                          : item,
+                      );
+                    }}
+                  />
+                  <Checkbox
+                    label="Photography bookmark"
+                    description="Leaves for the Photography page"
+                    checked={block.photography}
+                    onChange={(event) => {
+                      const photography = event.currentTarget.checked;
+                      editBlock(block.id, (item) =>
+                        item.type === "projects" ? { ...item, photography } : item,
+                      );
+                    }}
+                  />
+                </>
+              )}
               {block.type === "cards" && (
                 <CardsEditor
                   catalogs={catalogs}
@@ -207,6 +295,7 @@ export function HomeView({ catalogs }: { catalogs: Catalogs }) {
 function blockLabel(block: Block): string {
   if (block.type === "intro") return `${BLOCK_LABELS.intro}: ${block.title}`;
   if (block.type === "image") return `${BLOCK_LABELS.image}: ${block.alt || block.src}`;
+  if (block.type === "projects") return `${BLOCK_LABELS.projects}: bookmark row`;
   const titles = block.entries.map((card) => card.title).join(", ");
   return `${BLOCK_LABELS.cards}: ${titles || "none yet"}`;
 }
@@ -216,7 +305,9 @@ function blockImage(block: Block, photography: Catalogs["photography"]): string 
   const src =
     block.type === "image"
       ? block.src
-      : block.entries[0] && cardImage(block.entries[0], photography);
+      : block.type === "projects"
+        ? block.archive.image
+        : block.entries[0] && cardImage(block.entries[0], photography);
   return src && siteImage(src);
 }
 
