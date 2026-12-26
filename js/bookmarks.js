@@ -96,4 +96,7 @@ const fromAddress = () => {
 addEventListener("popstate", fromAddress);
 fromAddress();
 update();
+// Two frames: the first selection has been drawn before transitions are switched on.
+requestAnimationFrame(() => requestAnimationFrame(() =>
+  document.documentElement.classList.add("bookmarks-animate")));
 })();

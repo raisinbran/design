@@ -89,7 +89,7 @@
   height: clamp(300px, 52vh, 460px);
   margin-bottom: 32px;
   /* Fills the gaps in the navigation bar's colour, with a thin stripe of it below. */
-  padding-bottom: 1px;
+  padding-bottom: 8px;
   background: #f8f8f6;
   border-bottom: 1px solid #dce1e2;
 }
@@ -228,6 +228,13 @@
 }
 
 /* With js/bookmarks.js, the row and the bar replace the project headers. */
+/* The script adds this after the first selection, so nothing moves on page load. */
+@media (prefers-reduced-motion: no-preference) {
+  .bookmarks-animate .bookmark {
+    transition: flex-grow .35s ease, margin .35s ease, box-shadow .35s ease;
+  }
+}
+
 /* The script's scroll padding already clears both bars. */
 .has-bookmarks #pilot-projects {
   scroll-margin-top: 0;
@@ -288,7 +295,7 @@
 .bookmark-bar > .bookmarks {
   height: clamp(160px, 25vh, 210px);
   margin: 0 auto;
-  padding-block: 4px 1px;
+  padding-block: 4px 8px;
   border: 0;
 }
 
