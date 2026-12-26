@@ -188,10 +188,6 @@
     margin-left: 0;
   }
 
-  .bookmark.bookmark--logo {
-    display: none;
-  }
-
   .bookmark--photography {
     margin: 12px 0 0;
   }
@@ -293,11 +289,21 @@
   text-align: center;
 }
 
-/* The row replaces the navigation bar. A project open makes it 232 px tall, the open bookmark 262. */
-@media (min-width: 721px) and (min-height: 501px) {
+/* From 992 px the row replaces the navigation bar. Narrower, the logo would squeeze the projects. */
+@media (min-width: 992px) and (min-height: 501px) {
   .has-bookmarks .site-nav-2026 {
     display: none;
   }
+}
+
+@media (max-width: 991px), (max-height: 500px) {
+  .has-bookmarks .bookmark.bookmark--logo {
+    display: none;
+  }
+}
+
+/* A project open makes the row 232 px tall, the open or hovered bookmark 262. */
+@media (min-width: 721px) and (min-height: 501px) {
 
   .has-bookmarks .bookmarks--page {
     height: 271px;
@@ -312,6 +318,12 @@
   }
 
   .has-bookmarks .bookmarks--home .bookmark:not([aria-current]) {
+    margin-bottom: 0;
+  }
+}
+
+@media (min-width: 721px) and (min-height: 501px) and (hover: hover) {
+  .has-bookmarks .bookmarks--page .bookmark:not([aria-current], .bookmark--logo):hover {
     margin-bottom: 0;
   }
 }
