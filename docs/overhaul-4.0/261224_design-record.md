@@ -95,9 +95,16 @@ One or more may be used later, here or in another project (Dec 26). Their workin
 
 | Effect | How it looks | Standing |
 |---|---|---|
-| Edge-anchored bloom | A warm light leak that starts at the left edge and fades as it settles. The photo stays sharp. | Preferred, being tuned. |
-| Split-tone highlight wash | A color wash across the whole row that shifts from cool blue to warm light orange, then clears. | Kept in reserve, mainly for its orange. |
-| Film breath | No light shape. Each photo starts slightly bright and soft, then settles into focus. | Noted for possible reuse. |
+| Edge-anchored bloom | A soft front of warm light enters from the left and crosses the photos, with a slight lens bend and faint glass streaks. The photo stays sharp. | Preferred, being tuned. |
+| Split-tone highlight wash | A wash that is cool blue ahead and turns warm light orange behind as it crosses. | Kept in reserve, mainly for its orange. |
+| Film breath | No light shape. Each photo, left to right, starts brighter, soft and slightly enlarged, then settles. | Noted for possible reuse. |
+
+Settings in the mockup on Dec 26, to rebuild from. The whole sequence takes about 2 seconds, each title fades in over 0.35 seconds just behind the light, and nothing plays for visitors who reduce motion.
+
+- Light position across a 1220 px row, `t` in seconds: `x(t) = -330 + 1000t + 40 sin(3.6t)` px.
+- Bloom: screen blend. Core half-width about 65 to 78 px, trail 95 px, rgb(214,122,70) to rgb(238,172,104), peak alpha 165 of 255, brightness 1.04.
+- Split-tone: hard-light blend. rgb(91,127,166) to rgb(232,168,92), core about 100 px, trail 150 px, peak alpha about 175 of 255.
+- Film breath: brightness 1.45, blur 3 px, scale 1.03, settling over 0.7 seconds.
 
 ### Photography
 
