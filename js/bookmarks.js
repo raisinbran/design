@@ -96,6 +96,25 @@ const fromAddress = () => {
 addEventListener("popstate", fromAddress);
 fromAddress();
 update();
+
+// On load the titles fade in from left to right in 1.8 s, with a faint shimmer just ahead.
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const box = row.getBoundingClientRect();
+  for (const title of row.querySelectorAll(".bookmark-text")) {
+    const at = (title.parentElement.getBoundingClientRect().left - box.left) / box.width;
+    title.animate({ opacity: [0, 1] }, { duration: 500, delay: 150 + at * 1150, fill: "backwards" });
+  }
+  const shimmer = document.createElement("div");
+  shimmer.style.cssText = "position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none";
+  const band = document.createElement("div");
+  band.style.cssText = "width:100%;height:100%;background:linear-gradient(100deg,"
+    + "transparent 42%,rgba(255,255,255,.28) 50%,transparent 58%)";
+  shimmer.append(band);
+  row.append(shimmer);
+  // The band's centre crosses the row in the 1150 ms that the titles' start times span.
+  band.animate({ transform: ["translateX(-58%)", "translateX(58%)"] }, { duration: 1334, fill: "both" })
+    .finished.then(() => shimmer.remove());
+}
 // Two frames: the first selection has been drawn before transitions are switched on.
 requestAnimationFrame(() => requestAnimationFrame(() =>
   document.documentElement.classList.add("bookmarks-animate")));

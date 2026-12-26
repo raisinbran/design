@@ -178,9 +178,7 @@ function bookmarkRow(
     );
   return [
     `<nav class="bookmarks" aria-label="Projects">`,
-    ...shown.map((project, at) =>
-      projectBookmark(project, at === 0 ? " bookmark--first" : "", "engineeringdesign.html"),
-    ),
+    ...shown.map((project) => projectBookmark(project, "", "engineeringdesign.html")),
     ...(block.photography
       ? [
           bookmark(
