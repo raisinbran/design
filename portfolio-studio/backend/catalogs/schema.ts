@@ -96,7 +96,7 @@ const Project = z
     bookmark: z
       .object({
         title: z.string().optional(),
-        /** Blank shows the years. */
+        /** A subtitle under the title; blank shows none. */
         text: z.string().optional(),
         image: z.string().optional(),
         position: position.optional(),
@@ -170,15 +170,14 @@ const ImageBlock = z.object({ id: blockId, type: z.literal("image"), ...HomeImag
 const CardsBlock = z
   .object({ id: blockId, type: z.literal("cards"), entries: z.array(HomeEntry) })
   .strict();
-/** The row of project bookmarks, which ends with the Archive bookmark. */
+/** The row of project bookmarks, which ends with one slim bookmark for each archive project. */
 const ProjectsBlock = z
   .object({
     id: blockId,
     type: z.literal("projects"),
-    archive: z
-      .object({ title: z.string().min(1), text: z.string(), image: z.string(), position })
-      .strict(),
-    /** Adds a bookmark that leaves for the Photography page. */
+    /** The heading over the archive bookmarks. */
+    archiveTitle: z.string().min(1),
+    /** Adds a bookmark that leaves for the Photography page, left of the archive group. */
     photography: z.boolean(),
   })
   .strict();

@@ -82,12 +82,17 @@
   }
 }
 
-/* The project bookmarks: tall crops in one row, the newest twice as wide. */
+/* The project bookmarks: tall crops in one row. */
 .bookmarks {
+  position: relative;
   display: flex;
   gap: 4px;
   height: clamp(300px, 52vh, 460px);
   margin-bottom: 32px;
+  /* Fills the gaps in the navigation bar's colour, with a thin stripe of it below. */
+  padding-bottom: 8px;
+  background: #f8f8f6;
+  border-bottom: 1px solid #dce1e2;
 }
 
 .bookmark {
@@ -101,13 +106,36 @@
   container-type: inline-size;
 }
 
-.bookmark--first {
-  flex-grow: 2;
-}
-
-.bookmark--archive,
 .bookmark--photography {
   flex: 0 0 72px;
+  margin-left: 12px;
+}
+
+/* One slim bookmark for each archive project, under one heading. */
+.bookmarks-archive {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 4px;
+  margin-left: 12px;
+}
+
+.bookmarks-archive-title {
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  color: #56656d;
+}
+
+.bookmarks-archive-row {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+}
+
+.bookmarks-archive .bookmark {
+  flex: none;
+  width: 56px;
 }
 
 .bookmark img {
@@ -140,7 +168,7 @@
 @container (max-width: 140px) {
   .bookmark-text {
     inset: 0;
-    justify-content: flex-end;
+    justify-content: center;
     writing-mode: vertical-rl;
     transform: rotate(180deg);
     padding: 14px 10px;
@@ -156,8 +184,28 @@
     height: auto;
   }
 
+  .bookmarks-archive {
+    margin-left: 0;
+  }
+
+  .bookmark--photography {
+    margin: 12px 0 0;
+  }
+
+  .bookmarks-archive-title {
+    margin-top: 8px;
+    text-align: left;
+  }
+
+  .bookmarks-archive-row {
+    flex-direction: column;
+  }
+
+  .bookmarks-archive .bookmark {
+    width: auto;
+  }
+
   .bookmark,
-  .bookmark--archive,
   .bookmark--photography {
     display: flex;
     flex: none;
@@ -178,5 +226,214 @@
     transform: none;
     padding: 8px 12px;
     background: none;
+  }
+}
+
+/* With js/bookmarks.js, the row and the bar replace the project headers. */
+/* Where there is a pointer, the other pictures stay grey until it is over the row. */
+@media (hover: hover) {
+  .has-bookmarks .bookmarks:not(:hover, :focus-within) .bookmark:not([aria-current]) img {
+    filter: grayscale(1);
+  }
+}
+
+/* The script adds this after the first selection, so nothing moves on page load. */
+@media (prefers-reduced-motion: no-preference) {
+  .bookmarks-animate .bookmark {
+    transition: flex-grow .35s ease, margin .35s ease, box-shadow .35s ease;
+  }
+
+  .bookmarks-animate .bookmark img {
+    transition: filter .35s ease, transform .35s ease;
+  }
+}
+
+/* The script's scroll padding already clears both bars. */
+.has-bookmarks #pilot-projects {
+  scroll-margin-top: 0;
+}
+
+/* Nothing open, as on first load: a wider, taller row. */
+@media (min-width: 721px) and (min-height: 501px) {
+  .has-bookmarks .bookmarks--home {
+    width: min(1600px, 100vw - 48px);
+    height: clamp(440px, 72vh, 700px);
+    margin-left: calc(50% - min(800px, 50vw - 24px));
+  }
+}
+
+.has-bookmarks .bookmark-projects details:not([open]) {
+  display: none;
+}
+
+.has-bookmarks .bookmark-projects summary {
+  display: none;
+}
+
+/* The open project's bookmark sticks out past its neighbours on the left, right and bottom. */
+.has-bookmarks .bookmark {
+  margin-bottom: 4px;
+}
+
+.has-bookmarks .bookmark[aria-current] {
+  z-index: 1;
+  flex-grow: 2;
+  margin: 0 -4px;
+  box-shadow: 0 2px 10px rgba(10, 18, 23, .35);
+}
+
+@media (max-width: 720px), (max-height: 500px) {
+  .has-bookmarks .bookmark {
+    margin: 0 6px;
+  }
+
+  .has-bookmarks .bookmark--photography {
+    margin-top: 12px;
+  }
+
+  .has-bookmarks .bookmark[aria-current] {
+    margin: 0;
+    min-height: 72px;
+  }
+}
+
+.bookmark-bar {
+  position: fixed;
+  z-index: 1040;
+  inset-inline: 0;
+  background: #f8f8f6;
+  border-bottom: 1px solid #dce1e2;
+}
+
+.bookmark-bar[hidden] {
+  display: none;
+}
+
+.bookmark-bar > button {
+  display: none;
+}
+
+.bookmark-bar > .bookmarks {
+  height: clamp(160px, 25vh, 210px);
+  margin: 0 auto;
+  padding-block: 4px 8px;
+  border: 0;
+}
+
+/* A picture is sized once, for the largest frame its bookmark takes, so it never rescales:
+   smaller frames crop it from the centre. js/bookmarks.js sets the two sizes. */
+@media (min-width: 721px) and (min-height: 501px) {
+  .has-bookmarks .bookmark img {
+    inset: 50% auto auto 50%;
+    width: var(--picture-width, 100%);
+    max-width: none;
+    height: var(--picture-height, 100%);
+    transform: translate(-50%, -50%) scale(var(--picture-scale, 1));
+  }
+
+  /* The picture grows with its own bookmark, on hover and when chosen, not with the row. */
+  .has-bookmarks .bookmark[aria-current] {
+    --picture-scale: 1.13;
+  }
+}
+
+@media (min-width: 721px) and (min-height: 501px) and (hover: hover) {
+  .has-bookmarks .bookmark:hover {
+    --picture-scale: 1.13;
+    margin-bottom: 0;
+  }
+}
+
+.bookmark-bar .bookmark-text {
+  gap: 2px;
+  font-size: 13px;
+}
+
+.bookmark-bar .bookmark small {
+  display: none;
+}
+
+@container (min-width: 141px) {
+  .bookmark-bar .bookmark-text {
+    padding: 24px 10px 8px;
+  }
+}
+
+@container (max-width: 140px) {
+  .bookmark-bar .bookmark-text {
+    padding: 6px 4px;
+  }
+}
+
+.bookmark-bar > .bookmark-list {
+  display: none;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 12px;
+}
+
+.bookmark-list a {
+  flex: 0 1 auto;
+  overflow: hidden;
+  padding: 8px 10px;
+  color: #33434c;
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Archive and Photography stay readable; the project titles give way. */
+.bookmark-list a:nth-last-child(-n+2) {
+  flex-shrink: 0;
+}
+
+.bookmark-list a[aria-current] {
+  flex-shrink: 0;
+  color: #fff;
+  background: #24333c;
+}
+
+@media (max-width: 720px), (max-height: 500px) {
+  .bookmark-bar > .bookmarks {
+    display: none;
+  }
+
+  .bookmark-bar > .bookmark-list {
+    display: flex;
+  }
+}
+
+@media (max-width: 720px) {
+  .bookmark-bar > button {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 8px 16px;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: left;
+  }
+
+  .bookmark-bar > button::after {
+    content: " \25BE";
+  }
+
+  .bookmark-bar > .bookmark-list {
+    display: none;
+    flex-direction: column;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+
+  .bookmark-bar.is-open > .bookmark-list {
+    display: flex;
+  }
+
+  .bookmark-list a {
+    flex-shrink: 0;
+    padding: 12px 10px;
   }
 }

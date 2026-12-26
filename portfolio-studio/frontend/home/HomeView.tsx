@@ -57,10 +57,7 @@ export function HomeView({ catalogs }: { catalogs: Catalogs }) {
     if (picking === "add")
       add((id) => ({ id, type: "image", ...image.value, position: "50% 50%" }));
     else if (block)
-      editBlock(block.id, (item) => {
-        if (item.type === "projects") return { ...item, archive: { ...item.archive, image: src } };
-        return item.type === "image" ? { ...item, ...image.value } : item;
-      });
+      editBlock(block.id, (item) => (item.type === "image" ? { ...item, ...image.value } : item));
     editCatalogs((current) => setPage(current, src, "home", true));
   }
 
@@ -107,7 +104,7 @@ export function HomeView({ catalogs }: { catalogs: Catalogs }) {
                   add((id) => ({
                     id,
                     type: "projects",
-                    archive: { title: "Archive", text: "", image: "", position: "50% 50%" },
+                    archiveTitle: "Archival Work",
                     photography: true,
                   }));
               }}
@@ -194,52 +191,13 @@ export function HomeView({ catalogs }: { catalogs: Catalogs }) {
                     One bookmark for each listed Main project, in the Projects list's order.
                   </Text>
                   <TextInput
-                    label="Archive title"
-                    value={block.archive.title}
+                    label="Archive heading"
+                    description="Over the bookmarks of the Archive projects"
+                    value={block.archiveTitle}
                     onChange={(event) => {
-                      const title = event.currentTarget.value;
+                      const archiveTitle = event.currentTarget.value;
                       editBlock(block.id, (item) =>
-                        item.type === "projects"
-                          ? { ...item, archive: { ...item.archive, title } }
-                          : item,
-                      );
-                    }}
-                  />
-                  <TextInput
-                    label="Archive text"
-                    description="The small line under the title"
-                    value={block.archive.text}
-                    onChange={(event) => {
-                      const text = event.currentTarget.value;
-                      editBlock(block.id, (item) =>
-                        item.type === "projects"
-                          ? { ...item, archive: { ...item.archive, text } }
-                          : item,
-                      );
-                    }}
-                  />
-                  <Group align="flex-end" wrap="nowrap">
-                    <TextInput
-                      flex={1}
-                      readOnly
-                      label="Archive picture"
-                      value={block.archive.image}
-                    />
-                    <Button variant="default" onClick={() => setPicking("replace")}>
-                      Replace from library
-                    </Button>
-                  </Group>
-                  <TextInput
-                    label="Position"
-                    description="The point of the picture kept in view"
-                    placeholder="50% 50%"
-                    value={block.archive.position}
-                    onChange={(event) => {
-                      const position = event.currentTarget.value;
-                      editBlock(block.id, (item) =>
-                        item.type === "projects"
-                          ? { ...item, archive: { ...item.archive, position } }
-                          : item,
+                        item.type === "projects" ? { ...item, archiveTitle } : item,
                       );
                     }}
                   />
@@ -306,7 +264,7 @@ function blockImage(block: Block, photography: Catalogs["photography"]): string 
     block.type === "image"
       ? block.src
       : block.type === "projects"
-        ? block.archive.image
+        ? undefined
         : block.entries[0] && cardImage(block.entries[0], photography);
   return src && siteImage(src);
 }

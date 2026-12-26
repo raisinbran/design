@@ -10,12 +10,7 @@
     {
       "id": "projects",
       "type": "projects",
-      "archive": {
-        "title": "Archive",
-        "text": "",
-        "image": "images/Creative/The Cost v.1.0_th.jpg",
-        "position": "50% 30%"
-      },
+      "archiveTitle": "Archival Work",
       "photography": true
     },
     {

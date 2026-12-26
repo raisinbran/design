@@ -72,6 +72,7 @@ describe("savePortfolio", () => {
       changes: {
         "data/projects-catalog.json": [JSON.stringify(CLIP_IT_BODY), JSON.stringify(NEW_BODY)],
         "engineeringdesign.html": [CLIP_IT_BODY, NEW_BODY],
+        "index.html": [CLIP_IT_BODY, NEW_BODY],
       },
     },
     {
