@@ -18,6 +18,8 @@ describe("project bookmarks on the Home page", () => {
     });
     try {
       const page = await browser.firstWindow();
+      // Wide enough for the logo bookmark, which the test window is not by default.
+      await page.setViewportSize({ width: 1200, height: 800 });
       await page.waitForFunction(() => document.querySelector(".has-bookmarks"));
       const open = () =>
         page
@@ -57,7 +59,7 @@ describe("project bookmarks on the Home page", () => {
       await expect.poll(open).toEqual([]);
 
       await second.click();
-      await page.locator(".nav-brand").click();
+      await page.locator(".bookmarks .bookmark--logo").first().click();
       await expect.poll(open).toEqual([]);
       expect(page.url()).not.toContain("#");
     } finally {

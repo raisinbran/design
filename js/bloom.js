@@ -61,7 +61,7 @@ function play() {
   if (done) return;
   const area = row.getBoundingClientRect();
   const sx = WIDTH / area.width, sy = HEIGHT / area.height;
-  const boxes = [...row.querySelectorAll("a.bookmark")].map((element, index) => {
+  const boxes = [...row.querySelectorAll("a.bookmark:not(.bookmark--logo)")].map((element, index) => {
     const r = element.getBoundingClientRect();
     return {
       element, x: r.left - area.left, y: r.top - area.top, w: r.width, h: r.height,
