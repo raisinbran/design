@@ -244,7 +244,7 @@
   }
 
   .bookmarks-animate .bookmark img {
-    transition: filter .35s ease;
+    transition: filter .35s ease, transform .35s ease;
   }
 }
 
@@ -328,7 +328,19 @@
     width: var(--picture-width, 100%);
     max-width: none;
     height: var(--picture-height, 100%);
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%) scale(var(--picture-scale, 1));
+  }
+
+  /* The picture grows with its own bookmark, on hover and when chosen, not with the row. */
+  .has-bookmarks .bookmark[aria-current] {
+    --picture-scale: 1.13;
+  }
+}
+
+@media (min-width: 721px) and (min-height: 501px) and (hover: hover) {
+  .has-bookmarks .bookmark:hover {
+    --picture-scale: 1.13;
+    margin-bottom: 0;
   }
 }
 

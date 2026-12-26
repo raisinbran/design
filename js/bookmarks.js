@@ -112,10 +112,13 @@ for (const container of [row, strip, list]) {
   });
 }
 
+const addressId = () => {
+  try { return decodeURIComponent(location.hash.slice(1)); } catch { return ""; }
+};
+// Other endings, such as the "Skip to content" link's, leave the open project alone.
 const fromAddress = () => {
-  let id = "";
-  try { id = decodeURIComponent(location.hash.slice(1)); } catch { /* A malformed address opens nothing. */ }
-  select(id);
+  const id = addressId();
+  if (!id || here(id)) select(id);
 };
 // The logo returns to the page as it first loaded.
 document.querySelector(".nav-brand")?.addEventListener("click", event => {
@@ -128,7 +131,7 @@ document.querySelector(".nav-brand")?.addEventListener("click", event => {
   update();
 });
 addEventListener("popstate", fromAddress);
-fromAddress();
+select(addressId());
 sizePictures();
 update();
 

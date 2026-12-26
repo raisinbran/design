@@ -32,6 +32,11 @@ describe("project bookmarks on the Home page", () => {
       expect(page.url()).toContain(`index.html#${id}`);
       expect(await second.getAttribute("aria-current")).toBe("true");
 
+      // A link within the page is not a choice of project.
+      await page.evaluate(() => (location.hash = "main"));
+      await expect.poll(open).toEqual([id]);
+      await page.evaluate(() => history.back());
+
       await page.evaluate(() => history.back());
       await expect.poll(open).toEqual([]);
 
