@@ -24,6 +24,19 @@ describe("project bookmarks on the Home page", () => {
           .locator("#pilot-projects details[open]")
           .evaluateAll((items) => items.map((item) => item.id));
       const [first] = await open();
+      // The load bloom hides the titles for a moment; they must all come back.
+      await expect
+        .poll(() =>
+          page
+            .locator(".bookmarks")
+            .first()
+            .evaluate((row) =>
+              [...row.querySelectorAll(".bookmark-text, .bookmark-text span")].every(
+                (title) => getComputedStyle(title).color === "rgb(255, 255, 255)",
+              ),
+            ),
+        )
+        .toBe(true);
       const second = page.locator(".bookmarks a.bookmark").nth(1);
       const id = (await second.getAttribute("href"))!.split("#")[1];
 
