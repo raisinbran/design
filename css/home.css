@@ -188,6 +188,10 @@
     margin-left: 0;
   }
 
+  .bookmark.bookmark--logo {
+    display: none;
+  }
+
   .bookmark--photography {
     margin: 12px 0 0;
   }
@@ -232,7 +236,7 @@
 /* With js/bookmarks.js, the row and the bar replace the project headers. */
 /* Where there is a pointer, the other pictures stay grey until it is over the row. */
 @media (hover: hover) {
-  .has-bookmarks .bookmarks:not(:hover, :focus-within) .bookmark:not([aria-current]) img {
+  .has-bookmarks .bookmarks:not(.bookmarks--home, :hover, :focus-within) .bookmark:not([aria-current], .bookmark--logo) img {
     filter: grayscale(1);
   }
 }
@@ -257,8 +261,58 @@
 @media (min-width: 721px) and (min-height: 501px) {
   .has-bookmarks .bookmarks--home {
     width: min(1600px, 100vw - 48px);
-    height: clamp(440px, 72vh, 700px);
     margin-left: calc(50% - min(800px, 50vw - 24px));
+  }
+}
+
+/* The logo bookmark: first in the row, never wider and never the open one. */
+.bookmark.bookmark--logo {
+  flex: 0 0 82px;
+  margin-right: 16px;
+  color: #1f2a30;
+  background: #e9eef1;
+  box-shadow: inset 0 0 0 1.5px #bdc8cf;
+}
+
+/* The artwork fills only part of the file: these keep its weight on the bookmark's centre. */
+.has-bookmarks .bookmark.bookmark--logo img {
+  inset: 50% auto auto 50%;
+  width: 81px;
+  max-width: none;
+  height: 81px;
+  filter: none;
+  transform: translate(-46.9%, -48.8%);
+}
+
+.bookmark-name {
+  position: absolute;
+  inset: auto 0 20px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* The row replaces the navigation bar. A project open makes it 232 px tall, the open bookmark 262. */
+@media (min-width: 721px) and (min-height: 501px) {
+  .has-bookmarks .site-nav-2026 {
+    display: none;
+  }
+
+  .has-bookmarks .bookmarks--page {
+    height: 271px;
+  }
+
+  .has-bookmarks .bookmarks--page .bookmark:not([aria-current]) {
+    margin-bottom: 30px;
+  }
+
+  .has-bookmarks .bookmarks--page.bookmarks--home {
+    height: 429px;
+  }
+
+  .has-bookmarks .bookmarks--home .bookmark:not([aria-current]) {
+    margin-bottom: 0;
   }
 }
 

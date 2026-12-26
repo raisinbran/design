@@ -21,13 +21,31 @@ current.type = "button";
 current.setAttribute("aria-expanded", "false");
 const list = document.createElement("div");
 list.className = "bookmark-list";
-for (const link of row.querySelectorAll("a.bookmark")) {
+// The logo bookmark stands in for the navigation bar wherever the row shows.
+const brand = document.querySelector(".nav-brand");
+if (brand) {
+  const logo = document.createElement("a");
+  logo.className = "bookmark bookmark--logo";
+  logo.href = brand.getAttribute("href");
+  logo.setAttribute("aria-label", brand.getAttribute("aria-label"));
+  const picture = brand.querySelector("img").cloneNode();
+  picture.removeAttribute("width");
+  picture.removeAttribute("height");
+  const name = document.createElement("span");
+  name.className = "bookmark-name";
+  const [first, ...rest] = brand.querySelector(".nav-name").textContent.split(" ");
+  name.append(first, document.createElement("br"), rest.join(" "));
+  logo.append(picture, name);
+  row.prepend(logo);
+}
+for (const link of row.querySelectorAll("a.bookmark:not(.bookmark--logo)")) {
   const copy = document.createElement("a");
   copy.href = link.getAttribute("href");
   copy.textContent = link.querySelector(".bookmark-text").firstChild.textContent;
   list.append(copy);
 }
 const strip = row.cloneNode(true);
+row.classList.add("bookmarks--page");
 bar.append(strip, current, list);
 document.body.append(bar);
 
@@ -118,7 +136,7 @@ const fromAddress = () => {
   select(id);
 };
 // The logo returns to the page as it first loaded.
-document.querySelector(".nav-brand")?.addEventListener("click", event => {
+function goHome(event) {
   if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   if (location.hash) history.pushState(null, "", location.pathname + location.search);
@@ -126,7 +144,8 @@ document.querySelector(".nav-brand")?.addEventListener("click", event => {
   setOpen(false);
   scrollTo(0, 0);
   update();
-});
+}
+for (const home of document.querySelectorAll(".nav-brand, .bookmark--logo")) home.addEventListener("click", goHome);
 addEventListener("popstate", fromAddress);
 fromAddress();
 sizePictures();

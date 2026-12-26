@@ -52,7 +52,7 @@ describe("project bookmarks on the Home page", () => {
       await expect.poll(open).toEqual([]);
 
       await second.click();
-      await page.locator(".nav-brand").click();
+      await page.locator(".bookmarks .bookmark--logo").first().click();
       await expect.poll(open).toEqual([]);
       expect(page.url()).not.toContain("#");
     } finally {
