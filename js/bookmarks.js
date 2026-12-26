@@ -60,10 +60,6 @@ const navHeight = () => {
 function update() {
   bar.style.top = navHeight() + "px";
   strip.style.width = row.offsetWidth + "px";
-  const originals = row.querySelectorAll("a.bookmark");
-  strip.querySelectorAll("a.bookmark").forEach((copy, index) => {
-    copy.style.setProperty("--row-picture-height", originals[index].offsetHeight + "px");
-  });
   // The copy takes over once the row's lower edge reaches where the copy's would be.
   bar.hidden = false;
   bar.hidden = row.getBoundingClientRect().bottom > navHeight() + bar.offsetHeight;
@@ -71,8 +67,35 @@ function update() {
   // Keeps a focused or linked element from landing behind the two bars.
   document.documentElement.style.scrollPaddingTop = navHeight() + (bar.hidden ? 0 : bar.offsetHeight) + 8 + "px";
 }
+// Measures each bookmark at its largest: in the home state, and open in the smaller row.
+function sizePictures() {
+  const originals = [...row.querySelectorAll("a.bookmark")];
+  const copies = [...strip.querySelectorAll("a.bookmark")];
+  const home = row.classList.contains("bookmarks--home");
+  const open = originals.find(link => link.hasAttribute("aria-current"));
+  const animated = document.documentElement.classList.contains("bookmarks-animate");
+  document.documentElement.classList.remove("bookmarks-animate");
+  open?.removeAttribute("aria-current");
+  row.classList.add("bookmarks--home");
+  const sizes = originals.map(link => [link.offsetWidth, link.offsetHeight]);
+  row.classList.remove("bookmarks--home");
+  links[0].setAttribute("aria-current", "true");
+  const openWidth = links[0].offsetWidth;
+  links[0].removeAttribute("aria-current");
+  open?.setAttribute("aria-current", "true");
+  row.classList.toggle("bookmarks--home", home);
+  originals.forEach((link, index) => {
+    const [width, height] = sizes[index];
+    for (const element of [link, copies[index]]) {
+      element.style.setProperty("--picture-width",
+        (links.includes(link) ? Math.max(width, openWidth) : width) + "px");
+      element.style.setProperty("--picture-height", height + "px");
+    }
+  });
+  if (animated) document.documentElement.classList.add("bookmarks-animate");
+}
 addEventListener("scroll", update, { passive: true });
-addEventListener("resize", update, { passive: true });
+addEventListener("resize", () => { sizePictures(); update(); }, { passive: true });
 
 for (const container of [row, strip, list]) {
   container.addEventListener("click", event => {
@@ -106,6 +129,7 @@ document.querySelector(".nav-brand")?.addEventListener("click", event => {
 });
 addEventListener("popstate", fromAddress);
 fromAddress();
+sizePictures();
 update();
 // Two frames: the first selection has been drawn before transitions are switched on.
 requestAnimationFrame(() => requestAnimationFrame(() =>
