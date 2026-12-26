@@ -89,7 +89,7 @@
   height: clamp(300px, 52vh, 460px);
   margin-bottom: 32px;
   /* Fills the gaps in the navigation bar's colour, with a thin stripe of it below. */
-  padding-bottom: 6px;
+  padding-bottom: 1px;
   background: #f8f8f6;
   border-bottom: 1px solid #dce1e2;
 }
@@ -243,7 +243,7 @@
 
 /* The open project's bookmark sticks out past its neighbours on the left, right and bottom. */
 .has-bookmarks .bookmark {
-  margin-bottom: 10px;
+  margin-bottom: 4px;
 }
 
 .has-bookmarks .bookmark[aria-current] {
@@ -288,8 +288,15 @@
 .bookmark-bar > .bookmarks {
   height: clamp(160px, 25vh, 210px);
   margin: 0 auto;
-  padding-block: 6px;
+  padding-block: 4px 1px;
   border: 0;
+}
+
+/* The copy crops its pictures without rescaling them: each keeps the row's height, centred. */
+.bookmark-bar > .bookmarks .bookmark img {
+  inset: 50% 0 auto;
+  height: var(--row-picture-height);
+  transform: translateY(-50%);
 }
 
 .bookmark-bar .bookmark-text {

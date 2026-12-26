@@ -60,6 +60,10 @@ const navHeight = () => {
 function update() {
   bar.style.top = navHeight() + "px";
   strip.style.width = row.offsetWidth + "px";
+  const originals = row.querySelectorAll("a.bookmark");
+  strip.querySelectorAll("a.bookmark").forEach((copy, index) => {
+    copy.style.setProperty("--row-picture-height", originals[index].offsetHeight + "px");
+  });
   // The copy takes over once the row's lower edge reaches where the copy's would be.
   bar.hidden = false;
   bar.hidden = row.getBoundingClientRect().bottom > navHeight() + bar.offsetHeight;
