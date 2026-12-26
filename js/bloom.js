@@ -89,7 +89,8 @@ function play() {
   // Each closed picture regains some colour as the light passes over it.
   for (const box of boxes) {
     const picture = box.element.querySelector("img");
-    if (!picture || box.element.hasAttribute("aria-current")) continue;
+    // A picture already in colour (the open one, or on touch screens) would turn greyer.
+    if (!picture || getComputedStyle(picture).filter === "none") continue;
     let arrives = 0;
     while (arrives < DUR && position(arrives) < (box.x + box.w / 2) * sx) arrives += .005;
     picture.animate([{ offset: .4, filter: "grayscale(.2) brightness(1.04)" }],
