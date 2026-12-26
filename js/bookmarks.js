@@ -40,16 +40,16 @@ bar.addEventListener("keydown", event => {
   if (event.key === "Escape") { setOpen(false); current.focus(); }
 });
 
+// An id with no project, such as "", is the home state: nothing open and a larger row.
 function select(id) {
   const project = here(id);
-  if (!project) return false;
-  project.open = true;
+  for (const other of mount.querySelectorAll("details.project")) other.open = other === project;
+  row.classList.toggle("bookmarks--home", !project);
   for (const link of [...row.querySelectorAll("a"), ...strip.querySelectorAll("a"), ...list.children]) {
     if (idOf(link) === id) link.setAttribute("aria-current", "true");
     else link.removeAttribute("aria-current");
   }
-  current.textContent = list.querySelector("[aria-current]")?.textContent ?? "";
-  return true;
+  current.textContent = list.querySelector("[aria-current]")?.textContent ?? "Projects";
 }
 
 // The site's navigation bar is sticky on some screens; the bookmark bar sits under it.
@@ -79,7 +79,8 @@ for (const container of [row, strip, list]) {
     const link = event.target.closest("a");
     if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const id = idOf(link);
-    if (!id || !select(id)) return;
+    if (!id || !here(id)) return;
+    select(id);
     event.preventDefault();
     setOpen(false);
     if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);
@@ -90,9 +91,19 @@ for (const container of [row, strip, list]) {
 
 const fromAddress = () => {
   let id = "";
-  try { id = decodeURIComponent(location.hash.slice(1)); } catch { /* A malformed address opens the first project. */ }
-  if (!select(id)) select(idOf(links[0]));
+  try { id = decodeURIComponent(location.hash.slice(1)); } catch { /* A malformed address opens nothing. */ }
+  select(id);
 };
+// The logo returns to the page as it first loaded.
+document.querySelector(".nav-brand")?.addEventListener("click", event => {
+  if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if (location.hash) history.pushState(null, "", location.pathname + location.search);
+  select("");
+  setOpen(false);
+  scrollTo(0, 0);
+  update();
+});
 addEventListener("popstate", fromAddress);
 fromAddress();
 update();

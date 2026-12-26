@@ -253,6 +253,19 @@
   scroll-margin-top: 0;
 }
 
+/* Nothing open, as on first load: a wider, taller row. */
+@media (min-width: 721px) and (min-height: 501px) {
+  .has-bookmarks .bookmarks--home {
+    width: min(1600px, 100vw - 48px);
+    height: clamp(440px, 72vh, 700px);
+    margin-left: calc(50% - min(800px, 50vw - 24px));
+  }
+}
+
+.has-bookmarks .bookmark-projects details:not([open]) {
+  display: none;
+}
+
 .has-bookmarks .bookmark-projects summary {
   display: none;
 }

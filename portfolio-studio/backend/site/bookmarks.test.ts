@@ -7,7 +7,7 @@ const repositoryDir = path.resolve(import.meta.dirname, "../../..");
 describe("project bookmarks on the Home page", () => {
   // The row is the page's menu: a choice must open that project alone, and Back must undo it
   // instead of leaving the site.
-  it("opens the chosen project and follows Back", async () => {
+  it("starts with nothing open, opens the chosen project and follows Back and the logo", async () => {
     const browser = await electron.launch({
       // Without chromiumSandbox, Playwright turns the sandbox off on Linux.
       chromiumSandbox: true,
@@ -23,7 +23,7 @@ describe("project bookmarks on the Home page", () => {
         page
           .locator("#pilot-projects details[open]")
           .evaluateAll((items) => items.map((item) => item.id));
-      const [first] = await open();
+      expect(await open()).toEqual([]);
       // The load bloom hides the titles for a moment; they must all come back.
       // The default one second is shorter than the bloom.
       await expect
@@ -49,7 +49,12 @@ describe("project bookmarks on the Home page", () => {
       expect(await second.getAttribute("aria-current")).toBe("true");
 
       await page.evaluate(() => history.back());
-      await expect.poll(open).toEqual([first]);
+      await expect.poll(open).toEqual([]);
+
+      await second.click();
+      await page.locator(".nav-brand").click();
+      await expect.poll(open).toEqual([]);
+      expect(page.url()).not.toContain("#");
     } finally {
       await browser.close();
     }
