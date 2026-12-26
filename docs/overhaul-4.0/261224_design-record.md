@@ -2,7 +2,7 @@
 
 The fourth major overhaul of this website, with changes to Portfolio Studio where the site depends on them. This record holds the design decisions, the reasoning behind them, and what is still undecided. It is updated until the overhaul is complete.
 
-Last updated: 2026-12-25, about 8 PM Pacific. The loading light entries were added Dec 26, about 2 AM. All times below are Pacific. The [overhaul plan](261224_overhaul-plan.md) gives the build order. Where the two differ, this record is newer.
+Last updated: 2026-12-26, about 3:10 AM Pacific. All times below are Pacific. The [overhaul plan](261224_overhaul-plan.md) gives the build order. Where the two differ, this record is newer.
 
 ## How to read and update this
 
@@ -48,7 +48,7 @@ The owner approved building on Dec 25.
 | Projects run from left to right, newest and most important first. | No reason stated. |
 | Portfolio Studio can move projects between the main page and the archive, as an ongoing activity. | Which projects are current will keep changing. |
 | Photography is part of that page, not a page of its own. This replaces the Dec 24 choice to keep it separate, which the plan still shows. | No reason stated. |
-| Older work is grouped as "Archival Work", one slim bookmark per project. The name must be editable in Studio. "Before 2017" is not used. | That wording was never asked for. |
+| Older work is grouped as "Archival Work", one slim bookmark per project. The name must be editable in Studio. "Before 2017" is not used. | Chosen over a grid of cards. "Before 2017" was never asked for. |
 | Engineering, Photography and Archival Work have a slightly wider gap between them. | To show they are separate groups. |
 | The Photography bookmark sits left of Archival Work. | No reason stated. |
 | No counts such as "8 pieces" or "8 projects". | Not liked. |
@@ -63,48 +63,81 @@ The owner approved building on Dec 25.
 | The open project's bookmark is wider than the others. | To make the selection stand out. |
 | The project area is plain light, with no tone accent. | No reason stated. It was chosen over a suggested thin line in the project's color. |
 | On scroll or after opening a bookmark, the bar stays at the top, shorter but looking like it did on first load, group titles included. This replaces the Dec 24 shrink to a narrow strip. Growing to full height on hover, also decided Dec 24, has not been withdrawn. | Keeping some height is more striking. |
-| The bar has a navigation-bar color fill behind it and a stripe of that color below, thick enough to hold the enlarged bookmark. This replaces a ruling to thin the stripe. | Page content should not show through the gaps. |
+| The bar has an off-white fill behind it, the old navigation bar's color, and a stripe of that color below, thick enough to hold the enlarged bookmark. This replaces a ruling to thin the stripe. | Page content should not show through the gaps. |
 | The open bookmark is slightly larger on the left, right and bottom, and has a drop shadow, not a light border. | Visitors need to tell it apart. |
 | Changing the open bookmark is animated: one shrinks as the other grows. | The instant switch was not wanted. |
 | Closed bookmarks' photos are grey until the pointer is over the bar. Titles are never grey. | To mark which bookmark is open. |
+| The open bookmark's extra height stays modest (Dec 25). | The difference had become "a bit too much". |
 | Bookmark titles are centered. | Some looked off center. |
-| Photos resize on hover and click, but keep their zoom, centered by default, when the bar shortens. | No reason stated. |
+| Photos keep one zoom in every state, including scroll, selection and home. Smaller frames crop from the center. Bookmark frames still resize on hover and click. | No reason stated. |
 | The small title strip is an optional subtitle, edited in Studio. It shows no years. Caltrain's says "Caltrain" if anything. | No reason stated. |
 | Bookmark titles and text can be changed in Studio. | No reason stated. |
+
+### Logo bookmark and home
+
+The design was approved as final on Dec 26.
+
+| Decision | Reason |
+|---|---|
+| There is no top navigation bar. A logo bookmark is first in the row, set apart by the same gap as the other groups, and is the home control. This replaces the navigation bar rulings of Dec 24 and 25. | **Suggested** reason, accepted with the design: an almost empty bar costs height. |
+| Home, which is the first load at the root address or a click on the logo, has no project open and every bookmark extra tall and equal. | No reason stated. |
+| The logo bookmark never widens or shows the active shadow. It is as tall as the row's resting height. | No reason stated. |
+| The logo and name are both centered, and the name sits on the same line and margins as the other titles. | Mixed alignment looked like a mistake. |
+
+Sizes in the approved drawing, 1440 px wide: the logo bookmark is 82 px wide with 10 px side margins, the name is 15 px bold on two lines, the grape logo is 56 px wide and balanced by visual weight, the fill is `#e9eef1` with a 1.5 px `#bdc8cf` inner border. The row is 420 px tall at home, and 232 px with a project open (262 px for the open one).
 
 ### Color
 
 | Decision | Reason |
 |---|---|
 | The page stays light behind projects. It does not change color with the selected project. | No separate reason stated. The case made for light was that long text reads more easily on it. |
-| The navigation bar does not change color. It stays off-white for now. Whether the bar itself stays is [open](#open). | Accepted with "sure", after asking for reasoning. The reasoning given: it stays neutral while the page changes tone, and the logo and text already suit it. **Judgment.** |
 
 ### Loading and phones
 
 | Decision | Reason |
 |---|---|
-| On load, titles appear from left to right across the whole row, sideways titles included. The light and the titles should take no longer than about 2 seconds, with the light just ahead. The length was offered as "prob", on Dec 26. | So that the light "just barely precedes" the titles. |
-| On load, a subtle sheen crosses the photos just ahead of the titles, like sunlight on a glossy print or on water. | No reason stated. |
-| The loading light does not swirl or writhe (Dec 26). | It looked like a computer animation. |
-| The edge-anchored bloom seems best of three effects, but is too bright and large as drawn. The softer light orange of the split-tone wash is preferred. The bloom is still being tuned and is not final (Dec 26). | The bloom came off "a bit strong". |
+| The loading animation plays only when the main page loads, never when moving between bookmarks. | No reason stated. |
+| A bloom of warm light crosses the bookmarks from the left. It is final. | Purpose of the light: "to add some personality to the website while trying to keep it somewhat subdued to enhance and complement, but not overwhelm, the website's experience." **Suggested** reason for this effect, which the owner agreed "does seem best": it reads most like real light and leaves photos sharp. |
+| It takes 1.1 seconds. Earlier lengths were 1.8, at most 2, and 1.4 seconds. | No further reason stated. |
+| It is smaller and dimmer than first drawn, in the softer orange of the split-tone wash. | The first bloom was too bright and huge. |
+| The light is uneven enough not to look mechanical, with no swirling shapes. Its width varies by up to 20%. | It first looked too straight and even, then like computer animation. |
+| Some bookmarks lag behind the light, by up to 25% of its time on one bookmark, and never run early. | No reason stated. |
+| Titles uncover left to right, pixel by pixel, at the light's leaning trailing edge, with no delay or fade. | No reason stated. |
+| Titles appear in the light's color and turn white over 0.2 seconds. | **Suggested**, and chosen over 0.15: at 0.15 the orange reads more like a thin edge than text cooling from the light. |
+| A plain shimmer band is not used. | It looked goofy. The wish was for light like sun on a glossy print or on water. |
 | On a phone, one line names the current project. Tapping it opens the list over the page without pushing content down. | The list should not take permanent space. |
 
 #### Loading light effects, kept for reuse
 
-One or more may be used later, here or in another project (Dec 26). Their working mockup is not in this repository.
+The split-tone wash and film breath are not used here. They may be used later, here or in another project. No mockup is in this repository.
 
 | Effect | How it looks | Standing |
 |---|---|---|
-| Edge-anchored bloom | A soft front of warm light enters from the left and crosses the photos, with a slight lens bend and faint glass streaks. The photo stays sharp. | Preferred, being tuned. |
-| Split-tone highlight wash | A wash that is cool blue ahead and turns warm light orange behind as it crosses. | Kept in reserve, mainly for its orange. |
-| Film breath | No light shape. Each photo, left to right, starts brighter, soft and slightly enlarged, then settles. | Noted for possible reuse. |
+| Edge-anchored bloom | A soft front of warm light crosses the photos, with a slight lens bend and faint glass streaks. The photo stays sharp. | Used here. |
+| Split-tone highlight wash | A wash that is cool blue ahead and turns warm light orange behind. | Kept "in back pocket". |
+| Film breath | No light shape. Each photo, left to right, starts brighter, soft and slightly enlarged, then settles. | Kept. **Suggested** reservation: it can pass for slow loading. |
 
-Settings in the mockup on Dec 26, to rebuild from. The whole sequence takes about 2 seconds, each title fades in over 0.35 seconds just behind the light, and nothing plays for visitors who reduce motion.
+Settings for reuse, from the Dec 26 mockups:
 
-- Light position across a 1220 px row, `t` in seconds: `x(t) = -330 + 1000t + 40 sin(3.6t)` px.
-- Bloom: screen blend. Core half-width about 65 to 78 px, trail 95 px, rgb(214,122,70) to rgb(238,172,104), peak alpha 165 of 255, brightness 1.04.
-- Split-tone: hard-light blend. rgb(91,127,166) to rgb(232,168,92), core about 100 px, trail 150 px, peak alpha about 175 of 255.
+- Split-tone: hard-light blend, rgb(91,127,166) to rgb(232,168,92), core about 100 px and trail 150 px on a 1220 px row, peak alpha about 175 of 255.
 - Film breath: brightness 1.45, blur 3 px, scale 1.03, settling over 0.7 seconds.
+
+#### Final bloom settings
+
+Values are for a row 1220 px wide, with `t` in seconds. The site scales positions and speed to the real width so the run stays 1.1 seconds.
+
+- Light center `p(t) = -150 + 1370t + 28 sin(5.5t)`. No CSS easing. It starts when fonts are ready.
+- Per bookmark: `t_b = t - late`, where `late` is `[0,0,.7,0,1,0,.45,.85,0,.3,.9,0,.6]` times 0.065. It draws while `0 < t_b < 1.1`.
+- Shape: `u = x - p + bend - 0.35 (y - 130)`, with `bend = 55 ((y-110)/170)^2 + 36 (noise(x/240, y/130) - 0.5)`.
+- With `G(d,w) = exp(-(d/w)^2)` and `wide = 1 + 0.2 noise(p/190, 4.2)`: core is `G(u, (62 + 16 noise(y/110, 3)) wide)`, tail is `G(u + 105 wide, 95 wide)`.
+- Glass streaks: `ray = 0.5 + 0.5 sin((x + 0.55y + 22 noise(x/150, y/120)) / 17)`.
+- Strength: `v = min(1, fade (0.8 + 0.4 noise(x/230, y/150)) (0.85 core + 0.4 tail) (0.93 + 0.07 ray))`, with `fade = min(1, 8 t_b, 6 (1.1 - t_b))`.
+- Color rgb(214,122,70) to rgb(238,172,104) as `v` goes from 0 to 0.6, alpha `165 v / 255`.
+- Drawn at quarter size, smoothed up, clipped to the photos below the 36 px title strip, screen blend.
+- Photo under the light: 0.5 s ease-in-out, at 40% grayscale 0.2 and brightness 1.04, then back to rest. Delay is `max(0, time p reaches the bookmark's center - 0.2) + late`.
+- Title edge: `x = p(t_b) - 70 - bend + 0.35 (y - 130)`. A gradient clipped to the text: white at `edge - 275 px`, rgb(240,190,135) at `edge - 151`, rgb(238,160,85) at `edge - 6`, clear at `edge + 4`. Sideways titles add 180 degrees to the angle.
+
+The build must also keep titles readable without JavaScript, if the script fails and with reduced motion, and visible after the run, a resize or a hidden tab. Phones show a list, with no bloom unless asked.
 
 ### Photography
 
@@ -113,7 +146,7 @@ Settings in the mockup on Dec 26, to rebuild from. The whole sequence takes abou
 | The Photography bookmark expands, animated, into time-of-day sub-bookmarks as tall as other enlarged bookmarks. The one in view activates as the visitor scrolls, and clicking one jumps to it. There may be more than three themes. | It fits Photography into the bookmark design and keeps one continuous run from day to night. |
 | Photo sections have no visible headings. They exist only as targets for the sub-bookmarks. | No reason stated. |
 | Tags filter the photos under the times of day. The Day, Dusk and Night tags are dropped. | They repeat the times. |
-| Tag filters must not make the bookmarks shorter. If nothing better is found, they sit in their own bar just below, not touching. | The bookmarks should keep their height. |
+| Tag filters must not make the bookmarks shorter. They sit in their own floating bar just below, not touching. | The bookmarks should keep their height. |
 | The background starts at the site's default color in the morning. | The morning brown was not liked and reads as dusk. |
 
 ### Videos
@@ -150,12 +183,12 @@ No new repository named `design` should be created, because that would break the
 
 | Question | State |
 |---|---|
-| How long should the title animation take? | 1.8 seconds felt nicer than 1. **Suggested:** 1.8, once per visit, off for reduced motion, although an earlier limit was 1 second. |
-| How wide is the bookmark bar? | Leaning slightly wider than the page content, so it does not blend in. Narrower is not ruled out. **Suggested:** wider, with the navigation text widened to match. |
-| Does the top navigation bar stay, now that bookmarks replace its links? | **Suggested:** drop it and put the logo and name at the left of the bookmarks. |
+| How wide is the bookmark bar? | Leaning slightly wider than the page content, so it does not blend in. Narrower is not ruled out. **Suggested:** wider. |
 | Is there something better than sideways titles on slim bookmarks? | **Suggested:** keep them, and widen the one pointed at. |
 | Should bookmarks have a shape, such as a notched ribbon? | **Suggested:** keep them square. |
-| Do slim bookmarks keep the "Archival Work" title strip? | Not decided. |
+| Do title strips stay on every group, "Archival Work" included? | Not decided. |
+| Are the photos at home in color? | Drawn in color, since nothing is selected. No answer yet. |
+| How does the logo bookmark work on narrow screens and phones? | Not drawn. |
 | Is the open bookmark distinct enough, and does a dark one blend into dark content below? | Raised. Height and shadow have been adjusted since. A thin light outline was proposed, and a white border was then rejected. |
 | How does the Photography background get its colors? | It should follow the photos, perhaps as a moving average, and Spotify's album colors were raised as a model. **Suggested:** pick strong colors the way Android's Palette tool does, in the darker variant. It can work in the visitor's browser without Studio. |
 | When does the new main page go live? | **Suggested:** when at least two newer projects have content that may be shown. **Judgment.** |
@@ -191,4 +224,4 @@ Read while comparing the project area and long-project navigation:
 |---|---|
 | 2026-12-24 | Record started. Covers Dec 23, 10:50 AM through Dec 24, 9 PM, plus the Home editor layout from Dec 22. |
 | 2026-12-25 | Added one main page, the bookmark design, Photography on the main page, videos, and the state of the build. |
-| 2026-12-26 | Added the loading light choice and the three effects kept for reuse. |
+| 2026-12-26 | Added the loading light, the three effects, and the final logo bookmark and home state, which replace the navigation bar. |
