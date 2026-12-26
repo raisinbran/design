@@ -96,7 +96,7 @@ const Project = z
     bookmark: z
       .object({
         title: z.string().optional(),
-        /** Blank shows the years. */
+        /** A subtitle under the title; blank shows none. */
         text: z.string().optional(),
         image: z.string().optional(),
         position: position.optional(),

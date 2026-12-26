@@ -168,7 +168,7 @@
 @container (max-width: 140px) {
   .bookmark-text {
     inset: 0;
-    justify-content: flex-end;
+    justify-content: center;
     writing-mode: vertical-rl;
     transform: rotate(180deg);
     padding: 14px 10px;

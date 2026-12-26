@@ -153,9 +153,6 @@ function bookmark(
   );
 }
 
-const yearsText = ({ years }: Project) =>
-  !years ? "" : years.first === years.last ? `${years.first}` : `${years.first}\u2013${years.last}`;
-
 /** Main projects in list order, the first twice as wide, then Photography and the archive group. */
 function bookmarkRow(
   block: ProjectsBlock,
@@ -174,7 +171,7 @@ function bookmarkRow(
       project.bookmark?.image || project.cover,
       project.bookmark?.position || project.coverPosition,
       project.bookmark?.title || project.title,
-      project.bookmark?.text || yearsText(project),
+      project.bookmark?.text ?? "",
     );
   return [
     `<nav class="bookmarks" aria-label="Projects">`,

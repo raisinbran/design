@@ -93,7 +93,7 @@ describe("homePage", () => {
     const html = homePage(page, { ...home, blocks: [home.blocks[0], row] }, photography, {
       schemaVersion: 1,
       projects: [
-        { ...project("new", "main", true), years: { first: 2019, last: 2021 } },
+        { ...project("new", "main", true), bookmark: { text: "Caltrain" } },
         project("hidden", "main", false),
         project("old", "archive", true),
       ],
@@ -103,7 +103,7 @@ describe("homePage", () => {
       "engineeringdesign.html#new",
       "creativedesign.html#old",
     ]);
-    expect(html).toContain("new<small>2019\u20132021</small>");
+    expect(html).toContain("new<small>Caltrain</small>");
   });
 
   it("keeps the blocks in order inside main and the intro above it", () => {

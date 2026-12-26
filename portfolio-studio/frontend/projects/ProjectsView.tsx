@@ -223,6 +223,14 @@ function ProjectEditor({ project, onPlace, onEdit, onRemove }: ProjectEditorProp
         onChange={(event) => edit({ context: event.currentTarget.value })}
       />
       <TextInput
+        label="Bookmark subtitle"
+        description="A line under the title on the Home page, such as the location"
+        value={project.bookmark?.text ?? ""}
+        onChange={(event) =>
+          edit({ bookmark: { ...project.bookmark, text: event.currentTarget.value } })
+        }
+      />
+      <TextInput
         label="Cover path"
         placeholder="images/Folder/cover.jpg"
         value={project.cover}

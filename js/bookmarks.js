@@ -97,23 +97,27 @@ addEventListener("popstate", fromAddress);
 fromAddress();
 update();
 
-// On load the titles fade in from left to right in 1.8 s, with a faint shimmer just ahead.
+// On load a soft sheen, like sunlight on a glossy print, crosses the row, and the titles fade in
+// from left to right just behind it.
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const box = row.getBoundingClientRect();
   for (const title of row.querySelectorAll(".bookmark-text")) {
     const at = (title.parentElement.getBoundingClientRect().left - box.left) / box.width;
-    title.animate({ opacity: [0, 1] }, { duration: 500, delay: 150 + at * 1150, fill: "backwards" });
+    // Only the letters fade: the shade behind them stays.
+    title.animate({ color: ["transparent", "#fff"] }, { duration: 450, delay: 330 + at * 1100, fill: "backwards" });
   }
-  const shimmer = document.createElement("div");
-  shimmer.style.cssText = "position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none";
-  const band = document.createElement("div");
-  band.style.cssText = "width:100%;height:100%;background:linear-gradient(100deg,"
-    + "transparent 42%,rgba(255,255,255,.28) 50%,transparent 58%)";
-  shimmer.append(band);
-  row.append(shimmer);
-  // The band's centre crosses the row in the 1150 ms that the titles' start times span.
-  band.animate({ transform: ["translateX(-58%)", "translateX(58%)"] }, { duration: 1334, fill: "both" })
-    .finished.then(() => shimmer.remove());
+  const sheen = document.createElement("div");
+  sheen.style.cssText = "position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;"
+    + "mix-blend-mode:soft-light";
+  const light = document.createElement("div");
+  light.style.cssText = "width:100%;height:100%;background:linear-gradient(105deg,"
+    + "transparent 28%,rgba(255,255,255,.45) 40%,rgba(255,255,255,.15) 45%,rgba(255,255,255,.95) 52%,"
+    + "rgba(255,255,255,.2) 58%,rgba(255,255,255,.5) 63%,transparent 74%)";
+  sheen.append(light);
+  row.append(sheen);
+  // Its brightest part crosses the row in the 1100 ms that the titles' start times span.
+  light.animate({ transform: ["translateX(-72%)", "translateX(72%)"] }, { duration: 1584, fill: "both" })
+    .finished.then(() => sheen.remove());
 }
 // Two frames: the first selection has been drawn before transitions are switched on.
 requestAnimationFrame(() => requestAnimationFrame(() =>

@@ -55,7 +55,7 @@ export const MANUAL: ManualSection[] = [
       "One list holds every project. Those under Main show on the Engineering page, those under Archive on the Design page, in list order.",
       "- Move a project with Place, by dragging it under the other heading, or with the up and down buttons. Home cards that link to it follow.",
       "- Add (beside the New project title field) creates a project in the group of the selected one.",
-      "- Each project has a title, heading, context, a cover image with its position, and a body written in the rich text editor. Expanded and Hero control how it shows.",
+      "- Each project has a title, heading, context, a cover image with its position, and a body written in the rich text editor. Expanded and Hero control how it shows. Bookmark subtitle adds a line under its title on the Home page.",
       "- Unlist hides a project from its page. It is not private: the website's files can still be read by anyone.",
       "Media: Add from library lists the files assigned to that page in the Library and adds the ones you tick; the file path is read-only, and Replace from library swaps it. Import files picks images (and mp4 or webm videos), copies them into the website folder and adds them to the project. Images follow the same rules as photos: upright, at most 800 px on the long side, WebP, with the watermark and rights.",
       "- Each item has alt text, a caption, a credit line, a position, a prominence and a crop mode. Alt text is the same on every page that uses the file; an image without one is marked No description.",
